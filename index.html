@@ -1,3 +1,4 @@
+ 
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -46,20 +47,45 @@ overflow:auto;
 white-space:pre-wrap;
 line-height:1.8;
 }
+details{
+background:#191923;
+border:1px solid #444;
+border-radius:12px;
+padding:12px;
+margin:12px 0;
+}
+summary{
+color:#c49aff;
+font-weight:bold;
+cursor:pointer;
+}
+#status{color:#c49aff}
 </style>
 </head>
 <body>
 <main>
 <h1>AI WORLD</h1>
-<p style="text-align:center">あなただけの自由な物語</p>
+<p style="text-align:center">
+あなただけの自由な物語<br>
+Ver.1.1
+</p>
 
 <label>パスワード</label>
 <input id="password" type="password"
 placeholder="設定したパスワード">
 
-<label>世界観・ゲーム設定</label>
+<details open>
+<summary>世界観・ゲーム設定</summary>
 <textarea id="setting" rows="5"
 placeholder="異世界、戦国、ゾンビなど自由に設定"></textarea>
+</details>
+
+<details>
+<summary>AI自動記憶ノート</summary>
+<textarea id="memory" rows="10"
+placeholder="人物名、関係性、重要な出来事などが自動記録されます。"></textarea>
+<button onclick="save()">記憶を保存する</button>
+</details>
 
 <label>冒険の記録</label>
 <div id="story">ここから物語が始まります。</div>
@@ -70,6 +96,7 @@ placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
 <button onclick="save()">セーブ</button>
 <button onclick="load()">ロード</button>
+<button onclick="resetGame()">新しい物語を始める</button>
 
 <p id="status"></p>
 </main>
@@ -80,8 +107,17 @@ const api =
 
 const $ = id => document.getElementById(id);
 let history = "";
+let busy = false;
+
+function showStory(){
+$("story").textContent =
+history || "ここから物語が始まります。";
+$("story").scrollTop = $("story").scrollHeight;
+}
 
 async function play(){
+if(busy)return;
+
 const action = $("action").value.trim();
 const password = $("password").value;
 
@@ -91,26 +127,59 @@ $("status").textContent =
 return;
 }
 
+busy = true;
 $("send").disabled = true;
 $("status").textContent = "AIが物語を生成中…";
 
 try{
 const message = `
 あなたは自由度の高いAI RPGのゲームマスターです。
-必ず日本語だけで返答してください。
-説明は簡潔にしてください。
-NPCは自律的に行動します。
-設定や人物名を維持してください。
-プレイヤーの行動を勝手に決定しないでください。
 
-世界設定：
+【絶対ルール】
+・すべての物語、会話、説明、記録を日本語で出力する。
+・英語での説明は禁止する。
+・物語の説明は原則3文程度にする。
+・NPCは独自の性格、目的、意思を持ち自律的に行動する。
+・プレイヤーの行動やセリフを勝手に決めない。
+・既存の人物名、性格、関係性、世界設定を維持する。
+・死亡、負傷、移動、所持品などの変化を正確に反映する。
+・プレイヤーの質問や行動に直接対応する。
+・毎回同じ質問で締めくくらなくてよい。
+
+【世界設定】
 ${$("setting").value}
 
-これまでの物語：
-${history.slice(-12000)}
+【現在の記憶ノート】
+${$("memory").value}
 
-今回の行動：
+【直近の物語】
+${history.slice(-8000)}
+
+【今回の行動】
 ${action}
+
+【出力形式】
+必ず以下の形式で出力する。
+
+【物語】
+今回の行動に対する物語やNPCの会話。
+
+【記憶】
+更新後の記憶ノート全文。
+
+記憶ノートには以下の重要情報を簡潔に記録する。
+・主人公の情報
+・現在地と日時
+・登場人物の名前、性格、関係性
+・仲間の情報
+・所持金、所持品、能力
+・進行中の依頼や目的
+・重要な出来事
+・世界の変化
+
+不明な情報は勝手に確定しない。
+過去の重要な記憶を維持し、変化した情報を更新する。
+重複を整理し、記憶ノートは原則3000文字以内にまとめる。
 `;
 
 const response = await fetch(api,{
@@ -130,53 +199,109 @@ const reply = data.candidates?.[0]?.content?.parts
 .map(p => p.text || "").join("\n")
 || data.reply || data.text;
 
-if(!reply){
+if(!reply || typeof reply !== "string"){
 throw new Error("AIの返答を取得できませんでした。");
 }
 
-history += "\n\n【あなた】\n"+action+
-"\n\n【物語】\n"+reply;
+const parts = reply.split("【記憶】");
 
-$("story").textContent = history;
-$("story").scrollTop = $("story").scrollHeight;
+const storyText = parts[0]
+.replace(/^\s*【物語】\s*/,"")
+.trim();
+
+if(!storyText){
+throw new Error("物語を取得できませんでした。");
+}
+
+if(parts.length > 1){
+const newMemory = parts.slice(1).join("【記憶】").trim();
+if(newMemory){
+$("memory").value = newMemory;
+}
+}
+
+history += "\n\n【あなた】\n"+action+
+"\n\n【物語】\n"+storyText;
+
+showStory();
 $("action").value = "";
-$("status").textContent = "";
+
+if(save(true)){
+$("status").textContent = parts.length > 1
+? "記憶更新・自動セーブ完了！"
+: "自動セーブ完了。記憶は前回のままです。";
+}
 
 }catch(e){
 $("status").textContent = e.message;
 }finally{
+busy = false;
 $("send").disabled = false;
 }
 }
 
-function save(){
+function save(auto=false){
 try{
 localStorage.setItem("aiworld",JSON.stringify({
 setting:$("setting").value,
+memory:$("memory").value,
 history
 }));
+if(!auto){
 $("status").textContent = "セーブしました！";
+}
+return true;
 }catch(e){
-$("status").textContent = "保存できませんでした。";
+$("status").textContent =
+"保存できませんでした。端末の保存容量を確認してください。";
+return false;
 }
 }
 
 function load(){
+if(busy)return;
 try{
 const raw = localStorage.getItem("aiworld");
 if(!raw){
-$("status").textContent = "セーブデータがありません。";
+$("status").textContent =
+"セーブデータがありません。";
 return;
 }
 const data = JSON.parse(raw);
-$("setting").value = data.setting;
-history = data.history;
-$("story").textContent = history;
+$("setting").value = data.setting || "";
+$("memory").value = data.memory || "";
+history = data.history || "";
+showStory();
 $("status").textContent = "ロードしました！";
 }catch(e){
-$("status").textContent = "読み込みに失敗しました。";
+$("status").textContent =
+"読み込みに失敗しました。";
 }
 }
+
+function resetGame(){
+if(busy)return;
+if(!confirm("現在の物語とセーブデータを消去しますか？")){
+return;
+}
+try{
+localStorage.removeItem("aiworld");
+history = "";
+$("memory").value = "";
+$("action").value = "";
+showStory();
+$("status").textContent =
+"新しい物語を開始できます。";
+}catch(e){
+$("status").textContent = "初期化できませんでした。";
+}
+}
+
+try{
+if(localStorage.getItem("aiworld")){
+load();
+}
+}catch(e){}
 </script>
 </body>
 </html>
