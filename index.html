@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{
+background:#101018;
+color:#fff;
+font-family:sans-serif;
+margin:0;
+padding:16px;
+}
+main{max-width:800px;margin:auto}
+h1{text-align:center;color:#c49aff}
+label{display:block;margin-top:15px}
+input,textarea,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+font-size:16px;
+}
+input,textarea{
+background:#20202e;
+color:white;
+border:1px solid #555;
+}
+button{
+background:#7041ba;
+color:white;
+border:0;
+font-weight:bold;
+}
+button:disabled{opacity:.5}
+#story{
+background:#191923;
+border:1px solid #444;
+border-radius:12px;
+padding:16px;
+min-height:200px;
+max-height:55vh;
+overflow:auto;
+white-space:pre-wrap;
+line-height:1.8;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>AI WORLD</h1>
+<p style="text-align:center">あなただけの自由な物語</p>
+
+<label>パスワード</label>
+<input id="password" type="password"
+placeholder="設定したパスワード">
+
+<label>世界観・ゲーム設定</label>
+<textarea id="setting" rows="5"
+placeholder="異世界、戦国、ゾンビなど自由に設定"></textarea>
+
+<label>冒険の記録</label>
+<div id="story">ここから物語が始まります。</div>
+
+<textarea id="action" rows="3"
+placeholder="行動やセリフを自由に入力"></textarea>
+
+<button id="send" onclick="play()">行動する</button>
+<button onclick="save()">セーブ</button>
+<button onclick="load()">ロード</button>
+
+<p id="status"></p>
+</main>
+
+<script>
+const api =
+"https://ai-world-api.gauko0814.workers.dev";
+
+const $ = id => document.getElementById(id);
+let history = "";
+
+async function play(){
+const action = $("action").value.trim();
+const password = $("password").value;
+
+if(!password || !action){
+$("status").textContent =
+"パスワードと行動を入力してください。";
+return;
+}
+
+$("send").disabled = true;
+$("status").textContent = "AIが物語を生成中…";
+
+try{
+const message = `
+あなたは自由度の高いAI RPGのゲームマスターです。
+必ず日本語だけで返答してください。
+説明は簡潔にしてください。
+NPCは自律的に行動します。
+設定や人物名を維持してください。
+プレイヤーの行動を勝手に決定しないでください。
+
+世界設定：
+${$("setting").value}
+
+これまでの物語：
+${history.slice(-12000)}
+
+今回の行動：
+${action}
+`;
+
+const response = await fetch(api,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({password,message})
+});
+
+if(!response.ok){
+throw new Error("通信エラー："+response.status);
+}
+
+const data = await response.json();
+
+const reply = data.candidates?.[0]?.content?.parts
+?.filter(p => !p.thought)
+.map(p => p.text || "").join("\n")
+|| data.reply || data.text;
+
+if(!reply){
+throw new Error("AIの返答を取得できませんでした。");
+}
+
+history += "\n\n【あなた】\n"+action+
+"\n\n【物語】\n"+reply;
+
+$("story").textContent = history;
+$("story").scrollTop = $("story").scrollHeight;
+$("action").value = "";
+$("status").textContent = "";
+
+}catch(e){
+$("status").textContent = e.message;
+}finally{
+$("send").disabled = false;
+}
+}
+
+function save(){
+try{
+localStorage.setItem("aiworld",JSON.stringify({
+setting:$("setting").value,
+history
+}));
+$("status").textContent = "セーブしました！";
+}catch(e){
+$("status").textContent = "保存できませんでした。";
+}
+}
+
+function load(){
+try{
+const raw = localStorage.getItem("aiworld");
+if(!raw){
+$("status").textContent = "セーブデータがありません。";
+return;
+}
+const data = JSON.parse(raw);
+$("setting").value = data.setting;
+history = data.history;
+$("story").textContent = history;
+$("status").textContent = "ロードしました！";
+}catch(e){
+$("status").textContent = "読み込みに失敗しました。";
+}
+}
+</script>
+</body>
+</html>
