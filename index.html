@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -7,301 +7,635 @@
 <title>AI WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{
-background:#101018;
-color:#fff;
-font-family:sans-serif;
-margin:0;
-padding:16px;
-}
+body{margin:0;padding:16px;background:#101018;color:white;font-family:sans-serif}
 main{max-width:800px;margin:auto}
-h1{text-align:center;color:#c49aff}
-label{display:block;margin-top:15px}
-input,textarea,button{
-width:100%;
-padding:12px;
-margin:8px 0;
-border-radius:10px;
-font-size:16px;
-}
-input,textarea{
-background:#20202e;
-color:white;
-border:1px solid #555;
-}
-button{
-background:#7041ba;
-color:white;
-border:0;
-font-weight:bold;
-}
+h1{text-align:center;color:#c49aff;margin-bottom:5px}
+h2,h3{color:#d6baff}
+.subtitle{text-align:center;color:#aaa;font-size:13px}
+input,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;font-size:16px}
+input,textarea{background:#20202e;color:white;border:1px solid #555}
+button{background:#7041ba;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-#story{
-background:#191923;
-border:1px solid #444;
-border-radius:12px;
-padding:16px;
-min-height:200px;
-max-height:55vh;
-overflow:auto;
-white-space:pre-wrap;
-line-height:1.8;
-}
-details{
-background:#191923;
-border:1px solid #444;
-border-radius:12px;
-padding:12px;
-margin:12px 0;
-}
-summary{
-color:#c49aff;
-font-weight:bold;
-cursor:pointer;
-}
-#status{color:#c49aff}
+.secondary{background:#343044}
+.danger{background:#793345}
+.panel,details{background:#191923;border:1px solid #393344;border-radius:12px;padding:14px;margin:12px 0}
+summary{color:#c49aff;cursor:pointer;font-weight:bold}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.work{background:#201a2c;border:1px solid #443354;border-radius:12px;overflow:hidden}
+.cover{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:linear-gradient(135deg,#352052,#171321)}
+.workbody{padding:10px;overflow-wrap:anywhere}
+.workbody h3{margin:5px 0;font-size:16px}
+.small{font-size:12px;color:#bbb}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.bar{height:10px;background:#393044;border-radius:20px;overflow:hidden;margin:10px 0}
+#meter{height:100%;background:#a779ed}
+#remaining{font-size:30px;color:#c49aff;font-weight:bold}
+#story{background:#191923;border:1px solid #444;border-radius:12px;padding:16px;min-height:200px;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+#status{color:#c49aff;white-space:pre-wrap}
+label{display:block;margin-top:10px;color:#ddd}
 </style>
 </head>
 <body>
 <main>
+
 <h1>AI WORLD</h1>
-<p style="text-align:center">
-あなただけの自由な物語<br>
-Ver.1.1
-</p>
+<p class="subtitle">あなただけの世界へ ― Ver.2.0</p>
 
-<label>パスワード</label>
-<input id="password" type="password"
-placeholder="設定したパスワード">
-
-<details open>
-<summary>世界観・ゲーム設定</summary>
-<textarea id="setting" rows="5"
-placeholder="異世界、戦国、ゾンビなど自由に設定"></textarea>
-</details>
+<div class="panel">
+<div class="small">本日のメッセージ残量（独自上限）</div>
+<span id="remaining">0</span>
+<span id="limitText"></span>
+<div class="bar"><div id="meter"></div></div>
+<div id="usageText" class="small"></div>
+<div class="small">無料枠節約モード</div>
+</div>
 
 <details>
-<summary>AI自動記憶ノート</summary>
-<textarea id="memory" rows="10"
-placeholder="人物名、関係性、重要な出来事などが自動記録されます。"></textarea>
-<button onclick="save()">記憶を保存する</button>
+<summary>通信設定</summary>
+<label>パスワード</label>
+<input id="password" type="password" placeholder="設定したパスワード">
+<label>1日の送信上限</label>
+<input id="dailyLimit" type="number" min="1" max="1000" value="30">
+<button onclick="saveLimit()">上限を保存</button>
+<p class="small">独自の送信上限です。Gemini公式の残量ではありません。</p>
 </details>
 
-<label>冒険の記録</label>
-<div id="story">ここから物語が始まります。</div>
+<section id="home">
+<button onclick="openEditor()">＋ 新しい作品を作る</button>
+<h2>マイ作品一覧</h2>
+<div id="works" class="grid"></div>
+</section>
 
-<textarea id="action" rows="3"
-placeholder="行動やセリフを自由に入力"></textarea>
+<section id="editor" class="hidden">
+<h2 id="editorTitle">作品を作る</h2>
+<label>作品タイトル</label>
+<input id="titleInput" placeholder="作品名">
+<label>作品紹介</label>
+<textarea id="description" rows="2" placeholder="どんな世界か簡単に紹介"></textarea>
+<label>世界観・ゲーム設定</label>
+<textarea id="settingInput" rows="10" placeholder="世界観、主人公、ルール、登場人物など"></textarea>
+<label>サムネイル画像</label>
+<input id="imageInput" type="file" accept="image/*">
+<img id="preview" class="cover hidden">
+<button class="secondary" onclick="clearCover()">画像を外す</button>
+<button id="editorSave" onclick="saveWork()">作品を保存</button>
+<button class="secondary" onclick="goHome()">戻る</button>
+</section>
 
+<section id="game" class="hidden">
+<button class="secondary" onclick="goHome()">← 作品一覧へ</button>
+<h2 id="gameTitle"></h2>
+<details>
+<summary>世界観・ゲーム設定</summary>
+<textarea id="gameSetting" rows="6"></textarea>
+<button onclick="saveCurrent()">設定を保存</button>
+</details>
+<details>
+<summary>AI長期記憶ノート</summary>
+<textarea id="memory" rows="10"></textarea>
+<button onclick="saveCurrent()">記憶を保存</button>
+</details>
+<div id="story"></div>
+<textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
-<button onclick="save()">セーブ</button>
-<button onclick="load()">ロード</button>
-<button onclick="resetGame()">新しい物語を始める</button>
+<div class="row">
+<button onclick="saveCurrent()">セーブ</button>
+<button class="secondary" onclick="loadCurrent()">ロード</button>
+</div>
+<button class="danger" onclick="resetStory()">物語を初期化</button>
+</section>
 
 <p id="status"></p>
 </main>
 
 <script>
-const api =
-"https://ai-world-api.gauko0814.workers.dev";
+const api="https://ai-world-api.gauko0814.workers.dev";
+const KEY="aiworld_v2";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-let history = "";
-let busy = false;
+let db={
+works:[],
+limit:30,
+usage:{day:"",count:0}
+};
+
+let currentId=null;
+let editingId=null;
+let cover="";
+let busy=false;
+let imageBusy=false;
+let imageVersion=0;
+
+function status(text){
+$("status").textContent=text;
+}
+
+function uid(){
+return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(db));
+return true;
+}catch(e){
+status("保存に失敗しました。端末の保存容量を確認してください。");
+return false;
+}
+}
+
+function today(){
+return new Intl.DateTimeFormat("en-CA",{
+timeZone:"Asia/Tokyo",
+year:"numeric",
+month:"2-digit",
+day:"2-digit"
+}).format(new Date());
+}
+
+function refreshUsage(){
+if(db.usage.day!==today()){
+db.usage={day:today(),count:0};
+}
+const left=Math.max(0,db.limit-db.usage.count);
+$("remaining").textContent=left;
+$("limitText").textContent=" / "+db.limit+"回";
+$("meter").style.width=Math.min(100,left/db.limit*100)+"%";
+$("usageText").textContent="本日の送信回数："+db.usage.count+"回"+(left<=10?" ｜ 残量に注意":"");
+$("send").disabled=busy||left===0;
+}
+
+function saveLimit(){
+if(busy)return;
+const n=Number($("dailyLimit").value);
+if(!Number.isInteger(n)||n<1||n>1000){
+status("1〜1000の整数を入力してください。");
+return;
+}
+db.limit=n;
+refreshUsage();
+if(persist())status("送信上限を保存しました。");
+}
+
+function showPage(id){
+["home","editor","game"].forEach(name=>{
+$(name).classList.toggle("hidden",name!==id);
+});
+}
+
+function goHome(){
+if(busy)return;
+if(!$("game").classList.contains("hidden")){
+if(!saveCurrent(true))return;
+}
+imageVersion++;
+imageBusy=false;
+$("editorSave").disabled=false;
+currentId=null;
+showPage("home");
+renderWorks();
+status("");
+}
+
+function renderWorks(){
+const list=$("works");
+list.replaceChildren();
+
+if(!db.works.length){
+const p=document.createElement("p");
+p.textContent="まだ作品がありません。";
+list.appendChild(p);
+return;
+}
+
+db.works.forEach(w=>{
+const card=document.createElement("div");
+card.className="work";
+
+const image=document.createElement(w.cover?"img":"div");
+image.className="cover";
+if(w.cover)image.src=w.cover;
+image.onclick=()=>openGame(w.id);
+card.appendChild(image);
+
+const body=document.createElement("div");
+body.className="workbody";
+
+const title=document.createElement("h3");
+title.textContent=w.title;
+title.onclick=()=>openGame(w.id);
+body.appendChild(title);
+
+const desc=document.createElement("p");
+desc.className="small";
+desc.textContent=w.description||"自由な物語";
+body.appendChild(desc);
+
+const playBtn=document.createElement("button");
+playBtn.textContent=w.history?"続きから遊ぶ":"遊ぶ";
+playBtn.onclick=()=>openGame(w.id);
+body.appendChild(playBtn);
+
+const editBtn=document.createElement("button");
+editBtn.className="secondary";
+editBtn.textContent="編集";
+editBtn.onclick=()=>openEditor(w.id);
+body.appendChild(editBtn);
+
+const copyBtn=document.createElement("button");
+copyBtn.className="secondary";
+copyBtn.textContent="複製";
+copyBtn.onclick=()=>duplicateWork(w.id);
+body.appendChild(copyBtn);
+
+const delBtn=document.createElement("button");
+delBtn.className="danger";
+delBtn.textContent="削除";
+delBtn.onclick=()=>deleteWork(w.id);
+body.appendChild(delBtn);
+
+card.appendChild(body);
+list.appendChild(card);
+});
+}
+
+function openEditor(id=null){
+if(busy)return;
+imageVersion++;
+imageBusy=false;
+$("editorSave").disabled=false;
+editingId=id;
+const w=db.works.find(x=>x.id===id);
+
+$("editorTitle").textContent=w?"作品を編集":"新しい作品";
+$("titleInput").value=w?.title||"";
+$("description").value=w?.description||"";
+$("settingInput").value=w?.setting||"";
+$("imageInput").value="";
+cover=w?.cover||"";
+updatePreview();
+showPage("editor");
+status("");
+}
+
+function updatePreview(){
+$("preview").classList.toggle("hidden",!cover);
+if(cover)$("preview").src=cover;
+else $("preview").removeAttribute("src");
+}
+
+function clearCover(){
+imageVersion++;
+imageBusy=false;
+$("editorSave").disabled=false;
+cover="";
+$("imageInput").value="";
+updatePreview();
+}
+
+$("imageInput").addEventListener("change",async()=>{
+const file=$("imageInput").files[0];
+if(!file)return;
+
+const version=++imageVersion;
+imageBusy=true;
+$("editorSave").disabled=true;
+const url=URL.createObjectURL(file);
+
+try{
+const img=new Image();
+await new Promise((resolve,reject)=>{
+img.onload=resolve;
+img.onerror=reject;
+img.src=url;
+});
+
+if(version!==imageVersion)return;
+
+const scale=Math.min(1,600/Math.max(img.width,img.height));
+const canvas=document.createElement("canvas");
+canvas.width=Math.max(1,Math.round(img.width*scale));
+canvas.height=Math.max(1,Math.round(img.height*scale));
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#201a2c";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+cover=canvas.toDataURL("image/jpeg",0.65);
+updatePreview();
+status("画像を圧縮しました。");
+}catch(e){
+if(version===imageVersion)status("画像を読み込めませんでした。");
+}finally{
+URL.revokeObjectURL(url);
+if(version===imageVersion){
+imageBusy=false;
+$("editorSave").disabled=false;
+}
+}
+});
+
+function saveWork(){
+if(imageBusy)return;
+const title=$("titleInput").value.trim();
+if(!title){
+status("作品タイトルを入力してください。");
+return;
+}
+
+const old=db.works.find(w=>w.id===editingId);
+const work={
+id:old?.id||uid(),
+title,
+description:$("description").value,
+setting:$("settingInput").value,
+cover,
+memory:old?.memory||"",
+history:old?.history||""
+};
+
+const backup=db.works.slice();
+if(old){
+db.works=db.works.map(w=>w.id===old.id?work:w);
+}else{
+db.works.push(work);
+}
+
+if(persist())goHome();
+else db.works=backup;
+}
+
+function duplicateWork(id){
+const w=db.works.find(x=>x.id===id);
+if(!w)return;
+db.works.push({
+...w,
+id:uid(),
+title:w.title+"（コピー）",
+history:"",
+memory:""
+});
+if(persist())renderWorks();
+else db.works.pop();
+}
+
+function deleteWork(id){
+if(!confirm("この作品とセーブデータを削除しますか？"))return;
+const backup=db.works.slice();
+db.works=db.works.filter(w=>w.id!==id);
+if(persist())renderWorks();
+else db.works=backup;
+}
+
+function current(){
+return db.works.find(w=>w.id===currentId);
+}
+
+function openGame(id){
+if(busy)return;
+currentId=id;
+const w=current();
+if(!w)return;
+
+$("gameTitle").textContent=w.title;
+$("gameSetting").value=w.setting;
+$("memory").value=w.memory;
+$("action").value="";
+showStory();
+showPage("game");
+refreshUsage();
+status("");
+}
 
 function showStory(){
-$("story").textContent =
-history || "ここから物語が始まります。";
-$("story").scrollTop = $("story").scrollHeight;
+$("story").textContent=current()?.history||"ここから物語が始まります。";
+$("story").scrollTop=$("story").scrollHeight;
+}
+
+function saveCurrent(silent=false){
+const w=current();
+if(!w)return false;
+if(busy&&!silent)return false;
+w.setting=$("gameSetting").value;
+w.memory=$("memory").value;
+const ok=persist();
+if(ok&&!silent)status("セーブしました！");
+return ok;
+}
+
+function loadCurrent(){
+if(busy)return;
+try{
+const saved=JSON.parse(localStorage.getItem(KEY));
+const w=saved?.works.find(x=>x.id===currentId);
+if(!w){
+status("セーブデータがありません。");
+return;
+}
+db.works=db.works.map(x=>x.id===w.id?w:x);
+openGame(w.id);
+status("ロードしました！");
+}catch(e){
+status("ロードに失敗しました。");
+}
+}
+
+function resetStory(){
+if(busy)return;
+if(!confirm("この作品の物語と記憶を初期化しますか？"))return;
+const w=current();
+if(!w)return;
+const oldHistory=w.history;
+const oldMemory=w.memory;
+w.history="";
+w.memory="";
+if(!persist()){
+w.history=oldHistory;
+w.memory=oldMemory;
+return;
+}
+$("memory").value="";
+$("action").value="";
+showStory();
+status("物語を初期化しました。");
 }
 
 async function play(){
 if(busy)return;
+refreshUsage();
 
-const action = $("action").value.trim();
-const password = $("password").value;
+const w=current();
+const action=$("action").value.trim();
+const password=$("password").value;
 
-if(!password || !action){
-$("status").textContent =
-"パスワードと行動を入力してください。";
+if(!w)return;
+if(!password||!action){
+status("通信設定のパスワードと行動を入力してください。");
 return;
 }
 
-busy = true;
-$("send").disabled = true;
-$("status").textContent = "AIが物語を生成中…";
+if(db.usage.count>=db.limit){
+status("本日の送信上限に達しました。");
+return;
+}
+
+busy=true;
+$("send").disabled=true;
+$("gameSetting").disabled=true;
+$("memory").disabled=true;
+status("AIが物語を生成中…");
+
+w.setting=$("gameSetting").value;
+w.memory=$("memory").value;
+db.usage.count++;
 
 try{
-const message = `
+if(!persist()){
+db.usage.count--;
+throw new Error("使用回数を保存できないため通信を停止しました。");
+}
+
+refreshUsage();
+
+const message=`
 あなたは自由度の高いAI RPGのゲームマスターです。
 
 【絶対ルール】
-・すべての物語、会話、説明、記録を日本語で出力する。
-・英語での説明は禁止する。
-・物語の説明は原則3文程度にする。
-・NPCは独自の性格、目的、意思を持ち自律的に行動する。
-・プレイヤーの行動やセリフを勝手に決めない。
-・既存の人物名、性格、関係性、世界設定を維持する。
-・死亡、負傷、移動、所持品などの変化を正確に反映する。
-・プレイヤーの質問や行動に直接対応する。
-・毎回同じ質問で締めくくらなくてよい。
+・会話、説明、記録はすべて日本語。
+・説明は簡潔に、原則3文程度。
+・プレイヤーは自由に行動できる。
+・プレイヤーの意思やセリフを勝手に決めない。
+・NPCは性格、目的、意思を持ち自律的に行動する。
+・既存の世界設定と人物情報を維持する。
+・人物名、人数、所属、関係性を混同しない。
+・世界はプレイヤー以外の場所でも変化する。
+・過去の重要な出来事を忘れないよう記録する。
+
+【作品名】
+${w.title}
 
 【世界設定】
-${$("setting").value}
+${w.setting}
 
-【現在の記憶ノート】
-${$("memory").value}
+【長期記憶】
+${w.memory}
 
 【直近の物語】
-${history.slice(-8000)}
+${w.history.slice(-8000)}
 
 【今回の行動】
 ${action}
 
 【出力形式】
-必ず以下の形式で出力する。
+必ず以下の2項目を出力する。
 
 【物語】
-今回の行動に対する物語やNPCの会話。
+今回の行動への反応と物語。
 
 【記憶】
 更新後の記憶ノート全文。
 
-記憶ノートには以下の重要情報を簡潔に記録する。
-・主人公の情報
-・現在地と日時
-・登場人物の名前、性格、関係性
-・仲間の情報
-・所持金、所持品、能力
-・進行中の依頼や目的
-・重要な出来事
-・世界の変化
-
+記憶には主人公、現在地、日時、
+人物名、人数、性格、所属、関係性、
+仲間、所持品、所持金、能力、
+目的、依頼、重要な出来事、
+世界の変化を簡潔に記録する。
 不明な情報は勝手に確定しない。
-過去の重要な記憶を維持し、変化した情報を更新する。
-重複を整理し、記憶ノートは原則3000文字以内にまとめる。
+以前の重要な記憶を維持し、
+重複を整理して原則3000文字以内にまとめる。
 `;
 
-const response = await fetch(api,{
+const response=await fetch(api,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({password,message})
 });
 
+if(response.status===429){
+throw new Error("AI側の利用制限に達しました。時間を置いてください。");
+}
+
 if(!response.ok){
 throw new Error("通信エラー："+response.status);
 }
 
-const data = await response.json();
+const data=await response.json();
 
-const reply = data.candidates?.[0]?.content?.parts
-?.filter(p => !p.thought)
-.map(p => p.text || "").join("\n")
-|| data.reply || data.text;
+const reply=data.candidates?.[0]?.content?.parts
+?.filter(p=>!p.thought)
+.map(p=>p.text||"").join("\n")
+||data.reply||data.text;
 
-if(!reply || typeof reply !== "string"){
+if(typeof reply!=="string"||!reply.trim()){
 throw new Error("AIの返答を取得できませんでした。");
 }
 
-const parts = reply.split("【記憶】");
+const parts=reply.split("【記憶】");
+const story=parts[0].replace(/^\s*【物語】\s*/,"").trim();
 
-const storyText = parts[0]
-.replace(/^\s*【物語】\s*/,"")
-.trim();
+if(!story)throw new Error("物語を取得できませんでした。");
 
-if(!storyText){
-throw new Error("物語を取得できませんでした。");
+const updatedMemory=parts.slice(1).join("【記憶】").trim();
+
+if(updatedMemory){
+w.memory=updatedMemory;
+$("memory").value=updatedMemory;
 }
 
-if(parts.length > 1){
-const newMemory = parts.slice(1).join("【記憶】").trim();
-if(newMemory){
-$("memory").value = newMemory;
-}
-}
-
-history += "\n\n【あなた】\n"+action+
-"\n\n【物語】\n"+storyText;
+w.history+="\n\n【あなた】\n"+action+"\n\n【物語】\n"+story;
 
 showStory();
-$("action").value = "";
+$("action").value="";
 
-if(save(true)){
-$("status").textContent = parts.length > 1
-? "記憶更新・自動セーブ完了！"
-: "自動セーブ完了。記憶は前回のままです。";
+if(persist()){
+status(updatedMemory?
+"記憶更新・自動セーブ完了！":
+"自動セーブ完了。記憶は前回のままです。");
 }
 
 }catch(e){
-$("status").textContent = e.message;
+status(e.message);
 }finally{
-busy = false;
-$("send").disabled = false;
+busy=false;
+$("gameSetting").disabled=false;
+$("memory").disabled=false;
+refreshUsage();
 }
 }
 
-function save(auto=false){
+function init(){
 try{
-localStorage.setItem("aiworld",JSON.stringify({
-setting:$("setting").value,
-memory:$("memory").value,
-history
-}));
-if(!auto){
-$("status").textContent = "セーブしました！";
+const raw=localStorage.getItem(KEY);
+if(raw){
+db=JSON.parse(raw);
+}else{
+const old=localStorage.getItem("aiworld");
+if(old){
+const data=JSON.parse(old);
+db.works.push({
+id:uid(),
+title:"以前の冒険",
+description:"旧バージョンから引き継いだ作品",
+setting:data.setting||"",
+memory:data.memory||"",
+history:data.history||"",
+cover:""
+});
 }
-return true;
+persist();
+}
 }catch(e){
-$("status").textContent =
-"保存できませんでした。端末の保存容量を確認してください。";
-return false;
-}
+status("保存データの読み込みに失敗しました。");
 }
 
-function load(){
-if(busy)return;
-try{
-const raw = localStorage.getItem("aiworld");
-if(!raw){
-$("status").textContent =
-"セーブデータがありません。";
-return;
-}
-const data = JSON.parse(raw);
-$("setting").value = data.setting || "";
-$("memory").value = data.memory || "";
-history = data.history || "";
-showStory();
-$("status").textContent = "ロードしました！";
-}catch(e){
-$("status").textContent =
-"読み込みに失敗しました。";
-}
+$("dailyLimit").value=db.limit;
+refreshUsage();
+renderWorks();
 }
 
-function resetGame(){
-if(busy)return;
-if(!confirm("現在の物語とセーブデータを消去しますか？")){
-return;
-}
-try{
-localStorage.removeItem("aiworld");
-history = "";
-$("memory").value = "";
-$("action").value = "";
-showStory();
-$("status").textContent =
-"新しい物語を開始できます。";
-}catch(e){
-$("status").textContent = "初期化できませんでした。";
-}
-}
-
-try{
-if(localStorage.getItem("aiworld")){
-load();
-}
-}catch(e){}
+init();
+setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
