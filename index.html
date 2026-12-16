@@ -33,15 +33,18 @@ summary{color:#c49aff;cursor:pointer;font-weight:bold}
 #meter{height:100%;background:#a779ed}
 #remaining{font-size:30px;color:#c49aff;font-weight:bold}
 #story{background:#191923;border:1px solid #444;border-radius:12px;padding:16px;min-height:200px;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
-#status{color:#c49aff;white-space:pre-wrap}
+#status{color:#c49aff;white-space:pre-wrap;position:sticky;bottom:0;background:#101018;z-index:5}
 label{display:block;margin-top:10px;color:#ddd}
+.info{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.character{background:#252034;border:1px solid #48365d;padding:12px;border-radius:10px;margin:10px 0}
+.character h3{margin:0 0 8px}
 </style>
 </head>
 <body>
 <main>
 
 <h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.2.0</p>
+<p class="subtitle">あなただけの世界へ ― Ver.3.0</p>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -49,6 +52,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <span id="limitText"></span>
 <div class="bar"><div id="meter"></div></div>
 <div id="usageText" class="small"></div>
+<div class="small">日本時間16時または17時にリセット</div>
 <div class="small">無料枠節約モード</div>
 </div>
 
@@ -57,7 +61,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <label>パスワード</label>
 <input id="password" type="password" placeholder="設定したパスワード">
 <label>1日の送信上限</label>
-<input id="dailyLimit" type="number" min="1" max="1000" value="30">
+<input id="dailyLimit" type="number" min="1" max="1000" value="500">
 <button onclick="saveLimit()">上限を保存</button>
 <p class="small">独自の送信上限です。Gemini公式の残量ではありません。</p>
 </details>
@@ -66,6 +70,15 @@ label{display:block;margin-top:10px;color:#ddd}
 <button onclick="openEditor()">＋ 新しい作品を作る</button>
 <h2>マイ作品一覧</h2>
 <div id="works" class="grid"></div>
+
+<details>
+<summary>バックアップ管理</summary>
+<button onclick="exportData()">全作品をバックアップ</button>
+<label>バックアップから復元</label>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="secondary" onclick="importData()">復元する</button>
+<p class="small">作品・画像・記憶を保存できます。復元すると現在のデータが置き換わります。</p>
+</details>
 </section>
 
 <section id="editor" class="hidden">
@@ -73,9 +86,9 @@ label{display:block;margin-top:10px;color:#ddd}
 <label>作品タイトル</label>
 <input id="titleInput" placeholder="作品名">
 <label>作品紹介</label>
-<textarea id="description" rows="2" placeholder="どんな世界か簡単に紹介"></textarea>
+<textarea id="description" rows="2"></textarea>
 <label>世界観・ゲーム設定</label>
-<textarea id="settingInput" rows="10" placeholder="世界観、主人公、ルール、登場人物など"></textarea>
+<textarea id="settingInput" rows="10"></textarea>
 <label>サムネイル画像</label>
 <input id="imageInput" type="file" accept="image/*">
 <img id="preview" class="cover hidden">
@@ -87,23 +100,53 @@ label{display:block;margin-top:10px;color:#ddd}
 <section id="game" class="hidden">
 <button class="secondary" onclick="goHome()">← 作品一覧へ</button>
 <h2 id="gameTitle"></h2>
+
 <details>
 <summary>世界観・ゲーム設定</summary>
 <textarea id="gameSetting" rows="6"></textarea>
 <button onclick="saveCurrent()">設定を保存</button>
 </details>
+
+<details>
+<summary>主人公ステータス</summary>
+<div id="playerInfo" class="info"></div>
+</details>
+
+<details>
+<summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
+<div id="npcList"></div>
+</details>
+
+<details>
+<summary>仲間一覧</summary>
+<div id="partyInfo" class="info"></div>
+</details>
+
+<details>
+<summary>クエスト一覧</summary>
+<div id="questInfo" class="info"></div>
+</details>
+
+<details>
+<summary>世界情勢</summary>
+<div id="worldInfo" class="info"></div>
+</details>
+
 <details>
 <summary>AI長期記憶ノート</summary>
 <textarea id="memory" rows="10"></textarea>
 <button onclick="saveCurrent()">記憶を保存</button>
 </details>
+
 <div id="story"></div>
 <textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
+
 <div class="row">
 <button onclick="saveCurrent()">セーブ</button>
 <button class="secondary" onclick="loadCurrent()">ロード</button>
 </div>
+
 <button class="danger" onclick="resetStory()">物語を初期化</button>
 </section>
 
@@ -117,8 +160,8 @@ const $=id=>document.getElementById(id);
 
 let db={
 works:[],
-limit:30,
-usage:{day:"",count:0}
+limit:500,
+usage:{day:"",count:0,zone:"Pacific"}
 };
 
 let currentId=null;
@@ -127,6 +170,7 @@ let cover="";
 let busy=false;
 let imageBusy=false;
 let imageVersion=0;
+let storageBlocked=false;
 
 function status(text){
 $("status").textContent=text;
@@ -136,7 +180,83 @@ function uid(){
 return Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
 
+function str(v){
+return typeof v==="string"?v:"";
+}
+
+function emptyInfo(){
+return {
+player:"",
+npcs:[],
+party:"",
+quests:"",
+world:""
+};
+}
+
+function cleanNpc(n){
+if(!n||typeof n!=="object")return null;
+const name=str(n.name).trim();
+if(!name)return null;
+return {
+name:name.slice(0,100),
+role:str(n.role).slice(0,300),
+personality:str(n.personality).slice(0,500),
+affiliation:str(n.affiliation).slice(0,300),
+relationship:str(n.relationship).slice(0,500),
+appearance:str(n.appearance).slice(0,500),
+state:str(n.state).slice(0,500)
+};
+}
+
+function normalizeWork(w){
+const info=w.info||{};
+return {
+id:str(w.id)||uid(),
+title:str(w.title)||"無題の作品",
+description:str(w.description),
+setting:str(w.setting),
+cover:str(w.cover).startsWith("data:image/")?w.cover:"",
+history:str(w.history),
+memory:str(w.memory),
+info:{
+player:str(info.player),
+npcs:Array.isArray(info.npcs)?info.npcs.map(cleanNpc).filter(Boolean):[],
+party:str(info.party),
+quests:str(info.quests),
+world:str(info.world)
+}
+};
+}
+
+function normalizeDb(raw){
+if(!raw||!Array.isArray(raw.works))throw new Error("保存形式が不正です。");
+if(raw.works.some(w=>!w||typeof w!=="object"||Array.isArray(w)))throw new Error("作品データが不正です。");
+
+const works=raw.works.map(normalizeWork);
+const ids=new Set();
+
+works.forEach(w=>{
+if(ids.has(w.id))w.id=uid();
+ids.add(w.id);
+});
+
+return {
+works,
+limit:Number.isInteger(raw.limit)&&raw.limit>=1&&raw.limit<=1000?raw.limit:500,
+usage:{
+day:str(raw.usage?.day),
+count:Number.isInteger(raw.usage?.count)?Math.max(0,raw.usage.count):0,
+zone:str(raw.usage?.zone)
+}
+};
+}
+
 function persist(){
+if(storageBlocked){
+status("保存を停止しています。バックアップから復元してください。");
+return false;
+}
 try{
 localStorage.setItem(KEY,JSON.stringify(db));
 return true;
@@ -147,36 +267,46 @@ return false;
 }
 
 function today(){
-return new Intl.DateTimeFormat("en-CA",{
-timeZone:"Asia/Tokyo",
+const parts=new Intl.DateTimeFormat("en-US",{
+timeZone:"America/Los_Angeles",
 year:"numeric",
 month:"2-digit",
 day:"2-digit"
-}).format(new Date());
+}).formatToParts(new Date());
+
+const get=t=>parts.find(p=>p.type===t)?.value;
+return get("year")+"-"+get("month")+"-"+get("day");
 }
 
 function refreshUsage(){
-if(db.usage.day!==today()){
-db.usage={day:today(),count:0};
+if(db.usage.zone!=="Pacific"){
+db.usage.day=today();
+db.usage.zone="Pacific";
+}else if(db.usage.day!==today()){
+db.usage={day:today(),count:0,zone:"Pacific"};
 }
+
 const left=Math.max(0,db.limit-db.usage.count);
+
 $("remaining").textContent=left;
 $("limitText").textContent=" / "+db.limit+"回";
 $("meter").style.width=Math.min(100,left/db.limit*100)+"%";
-$("usageText").textContent="本日の送信回数："+db.usage.count+"回"+(left<=10?" ｜ 残量に注意":"");
-$("send").disabled=busy||left===0;
+$("usageText").textContent="本日の送信回数："+db.usage.count+"回";
+$("send").disabled=busy||left===0||storageBlocked;
 }
 
 function saveLimit(){
-if(busy)return;
+if(busy||storageBlocked)return;
 const n=Number($("dailyLimit").value);
 if(!Number.isInteger(n)||n<1||n>1000){
 status("1〜1000の整数を入力してください。");
 return;
 }
+const old=db.limit;
 db.limit=n;
-refreshUsage();
 if(persist())status("送信上限を保存しました。");
+else db.limit=old;
+refreshUsage();
 }
 
 function showPage(id){
@@ -197,6 +327,14 @@ currentId=null;
 showPage("home");
 renderWorks();
 status("");
+}
+
+function makeButton(text,cls,fn){
+const b=document.createElement("button");
+b.textContent=text;
+b.className=cls;
+b.onclick=fn;
+return b;
 }
 
 function renderWorks(){
@@ -233,28 +371,10 @@ desc.className="small";
 desc.textContent=w.description||"自由な物語";
 body.appendChild(desc);
 
-const playBtn=document.createElement("button");
-playBtn.textContent=w.history?"続きから遊ぶ":"遊ぶ";
-playBtn.onclick=()=>openGame(w.id);
-body.appendChild(playBtn);
-
-const editBtn=document.createElement("button");
-editBtn.className="secondary";
-editBtn.textContent="編集";
-editBtn.onclick=()=>openEditor(w.id);
-body.appendChild(editBtn);
-
-const copyBtn=document.createElement("button");
-copyBtn.className="secondary";
-copyBtn.textContent="複製";
-copyBtn.onclick=()=>duplicateWork(w.id);
-body.appendChild(copyBtn);
-
-const delBtn=document.createElement("button");
-delBtn.className="danger";
-delBtn.textContent="削除";
-delBtn.onclick=()=>deleteWork(w.id);
-body.appendChild(delBtn);
+body.appendChild(makeButton(w.history?"続きから遊ぶ":"遊ぶ","",()=>openGame(w.id)));
+body.appendChild(makeButton("編集","secondary",()=>openEditor(w.id)));
+body.appendChild(makeButton("複製","secondary",()=>duplicateWork(w.id)));
+body.appendChild(makeButton("削除","danger",()=>deleteWork(w.id)));
 
 card.appendChild(body);
 list.appendChild(card);
@@ -262,7 +382,7 @@ list.appendChild(card);
 }
 
 function openEditor(id=null){
-if(busy)return;
+if(busy||storageBlocked)return;
 imageVersion++;
 imageBusy=false;
 $("editorSave").disabled=false;
@@ -318,13 +438,16 @@ const scale=Math.min(1,600/Math.max(img.width,img.height));
 const canvas=document.createElement("canvas");
 canvas.width=Math.max(1,Math.round(img.width*scale));
 canvas.height=Math.max(1,Math.round(img.height*scale));
+
 const ctx=canvas.getContext("2d");
 ctx.fillStyle="#201a2c";
 ctx.fillRect(0,0,canvas.width,canvas.height);
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
 cover=canvas.toDataURL("image/jpeg",0.65);
 updatePreview();
 status("画像を圧縮しました。");
+
 }catch(e){
 if(version===imageVersion)status("画像を読み込めませんでした。");
 }finally{
@@ -337,7 +460,8 @@ $("editorSave").disabled=false;
 });
 
 function saveWork(){
-if(imageBusy)return;
+if(imageBusy||storageBlocked)return;
+
 const title=$("titleInput").value.trim();
 if(!title){
 status("作品タイトルを入力してください。");
@@ -345,17 +469,18 @@ return;
 }
 
 const old=db.works.find(w=>w.id===editingId);
-const work={
+
+const work=normalizeWork({
+...old,
 id:old?.id||uid(),
 title,
 description:$("description").value,
 setting:$("settingInput").value,
-cover,
-memory:old?.memory||"",
-history:old?.history||""
-};
+cover
+});
 
 const backup=db.works.slice();
+
 if(old){
 db.works=db.works.map(w=>w.id===old.id?work:w);
 }else{
@@ -367,23 +492,30 @@ else db.works=backup;
 }
 
 function duplicateWork(id){
+if(busy||storageBlocked)return;
 const w=db.works.find(x=>x.id===id);
 if(!w)return;
+
 db.works.push({
 ...w,
 id:uid(),
 title:w.title+"（コピー）",
 history:"",
-memory:""
+memory:"",
+info:emptyInfo()
 });
+
 if(persist())renderWorks();
 else db.works.pop();
 }
 
 function deleteWork(id){
+if(busy||storageBlocked)return;
 if(!confirm("この作品とセーブデータを削除しますか？"))return;
+
 const backup=db.works.slice();
 db.works=db.works.filter(w=>w.id!==id);
+
 if(persist())renderWorks();
 else db.works=backup;
 }
@@ -402,8 +534,10 @@ $("gameTitle").textContent=w.title;
 $("gameSetting").value=w.setting;
 $("memory").value=w.memory;
 $("action").value="";
-showStory();
+
 showPage("game");
+showStory();
+renderInfo();
 refreshUsage();
 status("");
 }
@@ -413,12 +547,59 @@ $("story").textContent=current()?.history||"ここから物語が始まります
 $("story").scrollTop=$("story").scrollHeight;
 }
 
+function renderInfo(){
+const w=current();
+if(!w)return;
+
+const info=w.info;
+
+$("playerInfo").textContent=info.player||"まだ情報がありません。";
+$("partyInfo").textContent=info.party||"まだ仲間情報がありません。";
+$("questInfo").textContent=info.quests||"まだ依頼情報がありません。";
+$("worldInfo").textContent=info.world||"まだ世界情勢の情報がありません。";
+
+$("npcCount").textContent=info.npcs.length;
+
+const list=$("npcList");
+list.replaceChildren();
+
+if(!info.npcs.length){
+list.textContent="人物と出会うと自動登録されます。";
+return;
+}
+
+info.npcs.forEach(n=>{
+const card=document.createElement("div");
+card.className="character";
+
+const title=document.createElement("h3");
+title.textContent=n.name;
+card.appendChild(title);
+
+const detail=document.createElement("div");
+detail.className="info";
+
+detail.textContent=[
+"職業・役割："+(n.role||"不明"),
+"性格："+(n.personality||"不明"),
+"所属："+(n.affiliation||"不明"),
+"関係："+(n.relationship||"不明"),
+"外見："+(n.appearance||"不明"),
+"現在の状態："+(n.state||"不明")
+].join("\n");
+
+card.appendChild(detail);
+list.appendChild(card);
+});
+}
+
 function saveCurrent(silent=false){
 const w=current();
-if(!w)return false;
-if(busy&&!silent)return false;
+if(!w||busy||storageBlocked)return false;
+
 w.setting=$("gameSetting").value;
 w.memory=$("memory").value;
+
 const ok=persist();
 if(ok&&!silent)status("セーブしました！");
 return ok;
@@ -426,43 +607,103 @@ return ok;
 
 function loadCurrent(){
 if(busy)return;
+
 try{
-const saved=JSON.parse(localStorage.getItem(KEY));
-const w=saved?.works.find(x=>x.id===currentId);
-if(!w){
-status("セーブデータがありません。");
-return;
-}
+const saved=normalizeDb(JSON.parse(localStorage.getItem(KEY)));
+const w=saved.works.find(x=>x.id===currentId);
+
+if(!w)throw new Error();
+
 db.works=db.works.map(x=>x.id===w.id?w:x);
 openGame(w.id);
 status("ロードしました！");
+
 }catch(e){
 status("ロードに失敗しました。");
 }
 }
 
 function resetStory(){
-if(busy)return;
-if(!confirm("この作品の物語と記憶を初期化しますか？"))return;
+if(busy||storageBlocked)return;
+if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？"))return;
+
 const w=current();
 if(!w)return;
-const oldHistory=w.history;
-const oldMemory=w.memory;
+
+const backup={...w};
+
 w.history="";
 w.memory="";
+w.info=emptyInfo();
+
 if(!persist()){
-w.history=oldHistory;
-w.memory=oldMemory;
+Object.assign(w,backup);
 return;
 }
+
 $("memory").value="";
 $("action").value="";
 showStory();
+renderInfo();
 status("物語を初期化しました。");
 }
 
+function mergeNpcs(oldList,newList){
+const map=new Map();
+
+oldList.forEach(n=>map.set(n.name.normalize("NFKC").trim(),n));
+
+if(Array.isArray(newList)){
+newList.forEach(raw=>{
+const n=cleanNpc(raw);
+if(!n)return;
+
+const key=n.name.normalize("NFKC").trim();
+const old=map.get(key)||{};
+const merged={...old};
+
+Object.keys(n).forEach(k=>{
+if(n[k]&&n[k]!=="不明")merged[k]=n[k];
+else if(!merged[k])merged[k]=n[k];
+});
+
+map.set(key,merged);
+});
+}
+
+return Array.from(map.values());
+}
+
+function parseReply(reply){
+const cleaned=reply.trim()
+.replace(/^```(?:json)?\s*/i,"")
+.replace(/\s*```$/,"");
+
+try{
+const obj=JSON.parse(cleaned);
+if(typeof obj.story==="string"&&obj.story.trim())return obj;
+}catch(e){}
+
+if(cleaned.includes("【物語】")){
+const parts=cleaned.split("【記憶】");
+const story=parts[0].replace(/^\s*【物語】\s*/,"").trim();
+
+if(story)return {
+story,
+memory:parts.slice(1).join("【記憶】").trim()
+};
+}
+
+if(!cleaned.startsWith("{")&&!cleaned.startsWith("[")){
+return {story:cleaned};
+}
+
+throw new Error("AIの出力形式が崩れました。記録は変更していません。");
+}
+
 async function play(){
-if(busy)return;
+if(busy||storageBlocked)return;
+
 refreshUsage();
 
 const w=current();
@@ -470,6 +711,7 @@ const action=$("action").value.trim();
 const password=$("password").value;
 
 if(!w)return;
+
 if(!password||!action){
 status("通信設定のパスワードと行動を入力してください。");
 return;
@@ -484,16 +726,18 @@ busy=true;
 $("send").disabled=true;
 $("gameSetting").disabled=true;
 $("memory").disabled=true;
-status("AIが物語を生成中…");
+$("action").disabled=true;
+status("AIが物語と記録を生成中…");
 
 w.setting=$("gameSetting").value;
 w.memory=$("memory").value;
+
 db.usage.count++;
 
 try{
 if(!persist()){
 db.usage.count--;
-throw new Error("使用回数を保存できないため通信を停止しました。");
+throw new Error("保存できないため通信を停止しました。");
 }
 
 refreshUsage();
@@ -502,15 +746,18 @@ const message=`
 あなたは自由度の高いAI RPGのゲームマスターです。
 
 【絶対ルール】
-・会話、説明、記録はすべて日本語。
-・説明は簡潔に、原則3文程度。
-・プレイヤーは自由に行動できる。
-・プレイヤーの意思やセリフを勝手に決めない。
+・物語、会話、記録は必ず日本語。
+・説明は簡潔に原則3文程度。
+・プレイヤーの行動や意思を勝手に決めない。
 ・NPCは性格、目的、意思を持ち自律的に行動する。
-・既存の世界設定と人物情報を維持する。
 ・人物名、人数、所属、関係性を混同しない。
-・世界はプレイヤー以外の場所でも変化する。
-・過去の重要な出来事を忘れないよう記録する。
+・過去の重要な出来事を維持する。
+・NPCの死亡や離脱も図鑑に記録し、人物自体は消さない。
+・再会したNPCには以前の名前を使用する。
+・不明な情報は不明とする。
+・所持金や所持品は実際の出来事に合わせて更新する。
+・世界情勢は時間経過と出来事に応じて自然に変化する。
+・世界設定を無視した展開を勝手に作らない。
 
 【作品名】
 ${w.title}
@@ -521,6 +768,21 @@ ${w.setting}
 【長期記憶】
 ${w.memory}
 
+【現在の主人公情報】
+${w.info.player}
+
+【登録済み人物】
+${JSON.stringify(w.info.npcs)}
+
+【仲間】
+${w.info.party}
+
+【クエスト】
+${w.info.quests}
+
+【世界情勢】
+${w.info.world}
+
 【直近の物語】
 ${w.history.slice(-8000)}
 
@@ -528,22 +790,36 @@ ${w.history.slice(-8000)}
 ${action}
 
 【出力形式】
-必ず以下の2項目を出力する。
+必ず有効なJSONオブジェクトだけを返す。
+Markdownや前置きは不要。
+以下の英語キーを変更しない。
+値は日本語で記述する。
 
-【物語】
-今回の行動への反応と物語。
+{
+"story":"今回の物語と会話",
+"memory":"更新後の長期記憶全文",
+"player":"主人公名、現在地、日時、体力、能力、所持金、所持品",
+"npcs":[
+{
+"name":"人物名",
+"role":"職業や役割",
+"personality":"性格",
+"affiliation":"所属",
+"relationship":"主人公との関係",
+"appearance":"外見",
+"state":"現在の状態"
+}
+],
+"party":"現在の仲間一覧と人数",
+"quests":"進行中、達成済み、失敗した依頼",
+"world":"世界や勢力の現在の情勢"
+}
 
-【記憶】
-更新後の記憶ノート全文。
-
-記憶には主人公、現在地、日時、
-人物名、人数、性格、所属、関係性、
-仲間、所持品、所持金、能力、
-目的、依頼、重要な出来事、
-世界の変化を簡潔に記録する。
-不明な情報は勝手に確定しない。
-以前の重要な記憶を維持し、
-重複を整理して原則3000文字以内にまとめる。
+memoryは重要な過去の情報を維持し、原則3000文字以内。
+player、party、quests、worldは更新後の全情報を簡潔に記述する。
+npcsは今回新しく登場した人物、または情報が変化した人物だけ出力する。
+過去の記憶にいる未登録人物も、確認できる情報があれば登録する。
+新規人物や変化がなければnpcsは空配列にする。
 `;
 
 const response=await fetch(api,{
@@ -571,27 +847,32 @@ if(typeof reply!=="string"||!reply.trim()){
 throw new Error("AIの返答を取得できませんでした。");
 }
 
-const parts=reply.split("【記憶】");
-const story=parts[0].replace(/^\s*【物語】\s*/,"").trim();
+const result=parseReply(reply);
 
-if(!story)throw new Error("物語を取得できませんでした。");
-
-const updatedMemory=parts.slice(1).join("【記憶】").trim();
-
-if(updatedMemory){
-w.memory=updatedMemory;
-$("memory").value=updatedMemory;
+if(str(result.memory).trim()){
+w.memory=result.memory;
+$("memory").value=w.memory;
 }
 
-w.history+="\n\n【あなた】\n"+action+"\n\n【物語】\n"+story;
+["player","party","quests","world"].forEach(k=>{
+if(str(result[k]).trim()){
+w.info[k]=result[k];
+}
+});
+
+w.info.npcs=mergeNpcs(w.info.npcs,result.npcs);
+
+w.history+="\n\n【あなた】\n"+action+
+"\n\n【物語】\n"+result.story;
 
 showStory();
+renderInfo();
 $("action").value="";
 
 if(persist()){
-status(updatedMemory?
-"記憶更新・自動セーブ完了！":
-"自動セーブ完了。記憶は前回のままです。");
+status(result.memory?
+"記憶・図鑑更新／自動セーブ完了！":
+"自動セーブ完了。記憶の更新はありません。");
 }
 
 }catch(e){
@@ -600,6 +881,84 @@ status(e.message);
 busy=false;
 $("gameSetting").disabled=false;
 $("memory").disabled=false;
+$("action").disabled=false;
+refreshUsage();
+}
+}
+
+function exportData(){
+if(busy||storageBlocked)return;
+
+const blob=new Blob(
+[JSON.stringify(db,null,2)],
+{type:"application/json"}
+);
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+
+a.href=url;
+a.download="AI-WORLD-backup-"+today()+".json";
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+status("バックアップファイルを作成しました。");
+}
+
+async function importData(){
+if(busy)return;
+
+const file=$("importFile").files[0];
+
+if(!file){
+status("バックアップファイルを選択してください。");
+return;
+}
+
+busy=true;
+
+try{
+const restored=normalizeDb(JSON.parse(await file.text()));
+
+if(!confirm("現在の全作品をバックアップの内容に置き換えますか？")){
+return;
+}
+
+refreshUsage();
+
+const currentCount=db.usage.count;
+
+restored.usage={
+day:today(),
+zone:"Pacific",
+count:Math.max(
+currentCount,
+restored.usage.day===today()||restored.usage.zone!=="Pacific"
+?restored.usage.count:0
+)
+};
+
+localStorage.setItem(KEY,JSON.stringify(restored));
+
+db=restored;
+storageBlocked=false;
+currentId=null;
+
+$("dailyLimit").value=db.limit;
+$("importFile").value="";
+
+showPage("home");
+renderWorks();
+status("バックアップを復元しました！");
+
+}catch(e){
+status("復元できませんでした。ファイル形式や保存容量を確認してください。");
+}finally{
+busy=false;
 refreshUsage();
 }
 }
@@ -607,31 +966,36 @@ refreshUsage();
 function init(){
 try{
 const raw=localStorage.getItem(KEY);
+
 if(raw){
-db=JSON.parse(raw);
+db=normalizeDb(JSON.parse(raw));
 }else{
 const old=localStorage.getItem("aiworld");
+
 if(old){
 const data=JSON.parse(old);
-db.works.push({
+
+db.works.push(normalizeWork({
 id:uid(),
 title:"以前の冒険",
 description:"旧バージョンから引き継いだ作品",
-setting:data.setting||"",
-memory:data.memory||"",
-history:data.history||"",
-cover:""
-});
+setting:data.setting,
+memory:data.memory,
+history:data.history
+}));
 }
-persist();
 }
+
 }catch(e){
-status("保存データの読み込みに失敗しました。");
+storageBlocked=true;
+status("保存データの読み込みに失敗しました。上書き保存を停止しています。");
 }
 
 $("dailyLimit").value=db.limit;
 refreshUsage();
 renderWorks();
+
+if(!storageBlocked)persist();
 }
 
 init();
