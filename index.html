@@ -7,8 +7,8 @@
 <title>AI WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#101018;color:white;font-family:sans-serif}
-main{max-width:800px;margin:auto}
+body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
+main{max-width:1000px;margin:auto}
 h1{text-align:center;color:#c49aff;margin-bottom:5px}
 h2,h3{color:#d6baff}
 .subtitle{text-align:center;color:#aaa;font-size:13px}
@@ -30,10 +30,10 @@ summary{color:#c49aff;cursor:pointer;font-weight:bold}
 .row{display:flex;gap:8px}
 .row>*{flex:1;min-width:0}
 .bar{height:10px;background:#393044;border-radius:20px;overflow:hidden;margin:10px 0}
-#meter{height:100%;background:#a779ed}
+#meter{height:100%;background:#a779ed;transition:width .3s}
 #remaining{font-size:30px;color:#c49aff;font-weight:bold}
-#story{background:#191923;border:1px solid #444;border-radius:12px;padding:16px;min-height:200px;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
-#status{color:#c49aff;white-space:pre-wrap;position:sticky;bottom:0;background:#101018;z-index:5}
+#story{background:#191923;border:1px solid #444;border-radius:12px;padding:14px;min-height:250px;max-height:65vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+#status{color:#c49aff;white-space:pre-wrap;position:sticky;bottom:0;background:#101018;z-index:5;padding:8px 0}
 label{display:block;margin-top:10px;color:#ddd}
 .info{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .character{background:#252034;border:1px solid #48365d;padding:12px;border-radius:10px;margin:10px 0}
@@ -44,7 +44,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <main>
 
 <h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.3.0</p>
+<p class="subtitle">あなただけの世界へ ― Ver.3.1</p>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -53,7 +53,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <div class="bar"><div id="meter"></div></div>
 <div id="usageText" class="small"></div>
 <div class="small">日本時間16時または17時にリセット</div>
-<div class="small">無料枠節約モード</div>
+<div class="small">無料枠節約・通信安定化モード</div>
 </div>
 
 <details>
@@ -63,7 +63,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <label>1日の送信上限</label>
 <input id="dailyLimit" type="number" min="1" max="1000" value="500">
 <button onclick="saveLimit()">上限を保存</button>
-<p class="small">独自の送信上限です。Gemini公式の残量ではありません。</p>
+<p class="small">独自の送信上限です。Gemini公式の残量ではありません。再通信も送信回数に含まれます。</p>
 </details>
 
 <section id="home">
@@ -184,6 +184,14 @@ function str(v){
 return typeof v==="string"?v:"";
 }
 
+function clone(v){
+return JSON.parse(JSON.stringify(v));
+}
+
+function sleep(ms){
+return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
 function emptyInfo(){
 return {
 player:"",
@@ -198,6 +206,7 @@ function cleanNpc(n){
 if(!n||typeof n!=="object")return null;
 const name=str(n.name).trim();
 if(!name)return null;
+
 return {
 name:name.slice(0,100),
 role:str(n.role).slice(0,300),
@@ -211,6 +220,7 @@ state:str(n.state).slice(0,500)
 
 function normalizeWork(w){
 const info=w.info||{};
+
 return {
 id:str(w.id)||uid(),
 title:str(w.title)||"無題の作品",
@@ -219,6 +229,7 @@ setting:str(w.setting),
 cover:str(w.cover).startsWith("data:image/")?w.cover:"",
 history:str(w.history),
 memory:str(w.memory),
+draft:str(w.draft),
 info:{
 player:str(info.player),
 npcs:Array.isArray(info.npcs)?info.npcs.map(cleanNpc).filter(Boolean):[],
@@ -230,8 +241,13 @@ world:str(info.world)
 }
 
 function normalizeDb(raw){
-if(!raw||!Array.isArray(raw.works))throw new Error("保存形式が不正です。");
-if(raw.works.some(w=>!w||typeof w!=="object"||Array.isArray(w)))throw new Error("作品データが不正です。");
+if(!raw||!Array.isArray(raw.works)){
+throw new Error("保存形式が不正です。");
+}
+
+if(raw.works.some(w=>!w||typeof w!=="object"||Array.isArray(w))){
+throw new Error("作品データが不正です。");
+}
 
 const works=raw.works.map(normalizeWork);
 const ids=new Set();
@@ -257,6 +273,7 @@ if(storageBlocked){
 status("保存を停止しています。バックアップから復元してください。");
 return false;
 }
+
 try{
 localStorage.setItem(KEY,JSON.stringify(db));
 return true;
@@ -275,6 +292,7 @@ day:"2-digit"
 }).formatToParts(new Date());
 
 const get=t=>parts.find(p=>p.type===t)?.value;
+
 return get("year")+"-"+get("month")+"-"+get("day");
 }
 
@@ -297,15 +315,23 @@ $("send").disabled=busy||left===0||storageBlocked;
 
 function saveLimit(){
 if(busy||storageBlocked)return;
+
 const n=Number($("dailyLimit").value);
+
 if(!Number.isInteger(n)||n<1||n>1000){
 status("1〜1000の整数を入力してください。");
 return;
 }
+
 const old=db.limit;
 db.limit=n;
-if(persist())status("送信上限を保存しました。");
-else db.limit=old;
+
+if(persist()){
+status("送信上限を保存しました。");
+}else{
+db.limit=old;
+}
+
 refreshUsage();
 }
 
@@ -317,13 +343,16 @@ $(name).classList.toggle("hidden",name!==id);
 
 function goHome(){
 if(busy)return;
+
 if(!$("game").classList.contains("hidden")){
 if(!saveCurrent(true))return;
 }
+
 imageVersion++;
 imageBusy=false;
 $("editorSave").disabled=false;
 currentId=null;
+
 showPage("home");
 renderWorks();
 status("");
@@ -354,7 +383,9 @@ card.className="work";
 
 const image=document.createElement(w.cover?"img":"div");
 image.className="cover";
+
 if(w.cover)image.src=w.cover;
+
 image.onclick=()=>openGame(w.id);
 card.appendChild(image);
 
@@ -371,7 +402,12 @@ desc.className="small";
 desc.textContent=w.description||"自由な物語";
 body.appendChild(desc);
 
-body.appendChild(makeButton(w.history?"続きから遊ぶ":"遊ぶ","",()=>openGame(w.id)));
+body.appendChild(makeButton(
+w.history?"続きから遊ぶ":"遊ぶ",
+"",
+()=>openGame(w.id)
+));
+
 body.appendChild(makeButton("編集","secondary",()=>openEditor(w.id)));
 body.appendChild(makeButton("複製","secondary",()=>duplicateWork(w.id)));
 body.appendChild(makeButton("削除","danger",()=>deleteWork(w.id)));
@@ -383,10 +419,12 @@ list.appendChild(card);
 
 function openEditor(id=null){
 if(busy||storageBlocked)return;
+
 imageVersion++;
 imageBusy=false;
 $("editorSave").disabled=false;
 editingId=id;
+
 const w=db.works.find(x=>x.id===id);
 
 $("editorTitle").textContent=w?"作品を編集":"新しい作品";
@@ -394,7 +432,9 @@ $("titleInput").value=w?.title||"";
 $("description").value=w?.description||"";
 $("settingInput").value=w?.setting||"";
 $("imageInput").value="";
+
 cover=w?.cover||"";
+
 updatePreview();
 showPage("editor");
 status("");
@@ -402,8 +442,12 @@ status("");
 
 function updatePreview(){
 $("preview").classList.toggle("hidden",!cover);
-if(cover)$("preview").src=cover;
-else $("preview").removeAttribute("src");
+
+if(cover){
+$("preview").src=cover;
+}else{
+$("preview").removeAttribute("src");
+}
 }
 
 function clearCover(){
@@ -422,10 +466,12 @@ if(!file)return;
 const version=++imageVersion;
 imageBusy=true;
 $("editorSave").disabled=true;
+
 const url=URL.createObjectURL(file);
 
 try{
 const img=new Image();
+
 await new Promise((resolve,reject)=>{
 img.onload=resolve;
 img.onerror=reject;
@@ -436,6 +482,7 @@ if(version!==imageVersion)return;
 
 const scale=Math.min(1,600/Math.max(img.width,img.height));
 const canvas=document.createElement("canvas");
+
 canvas.width=Math.max(1,Math.round(img.width*scale));
 canvas.height=Math.max(1,Math.round(img.height*scale));
 
@@ -445,13 +492,17 @@ ctx.fillRect(0,0,canvas.width,canvas.height);
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
 
 cover=canvas.toDataURL("image/jpeg",0.65);
+
 updatePreview();
 status("画像を圧縮しました。");
 
 }catch(e){
-if(version===imageVersion)status("画像を読み込めませんでした。");
+if(version===imageVersion){
+status("画像を読み込めませんでした。");
+}
 }finally{
 URL.revokeObjectURL(url);
+
 if(version===imageVersion){
 imageBusy=false;
 $("editorSave").disabled=false;
@@ -463,6 +514,7 @@ function saveWork(){
 if(imageBusy||storageBlocked)return;
 
 const title=$("titleInput").value.trim();
+
 if(!title){
 status("作品タイトルを入力してください。");
 return;
@@ -487,37 +539,50 @@ db.works=db.works.map(w=>w.id===old.id?work:w);
 db.works.push(work);
 }
 
-if(persist())goHome();
-else db.works=backup;
+if(persist()){
+goHome();
+}else{
+db.works=backup;
+}
 }
 
 function duplicateWork(id){
 if(busy||storageBlocked)return;
+
 const w=db.works.find(x=>x.id===id);
 if(!w)return;
 
 db.works.push({
-...w,
+...clone(w),
 id:uid(),
 title:w.title+"（コピー）",
 history:"",
 memory:"",
+draft:"",
 info:emptyInfo()
 });
 
-if(persist())renderWorks();
-else db.works.pop();
+if(persist()){
+renderWorks();
+}else{
+db.works.pop();
+}
 }
 
 function deleteWork(id){
 if(busy||storageBlocked)return;
+
 if(!confirm("この作品とセーブデータを削除しますか？"))return;
 
 const backup=db.works.slice();
+
 db.works=db.works.filter(w=>w.id!==id);
 
-if(persist())renderWorks();
-else db.works=backup;
+if(persist()){
+renderWorks();
+}else{
+db.works=backup;
+}
 }
 
 function current(){
@@ -526,14 +591,16 @@ return db.works.find(w=>w.id===currentId);
 
 function openGame(id){
 if(busy)return;
+
 currentId=id;
+
 const w=current();
 if(!w)return;
 
 $("gameTitle").textContent=w.title;
 $("gameSetting").value=w.setting;
 $("memory").value=w.memory;
-$("action").value="";
+$("action").value=w.draft||"";
 
 showPage("game");
 showStory();
@@ -595,13 +662,23 @@ list.appendChild(card);
 
 function saveCurrent(silent=false){
 const w=current();
+
 if(!w||busy||storageBlocked)return false;
+
+const backup=clone(w);
 
 w.setting=$("gameSetting").value;
 w.memory=$("memory").value;
+w.draft=$("action").value;
 
 const ok=persist();
-if(ok&&!silent)status("セーブしました！");
+
+if(!ok){
+Object.assign(w,backup);
+}else if(!silent){
+status("セーブしました！");
+}
+
 return ok;
 }
 
@@ -615,6 +692,7 @@ const w=saved.works.find(x=>x.id===currentId);
 if(!w)throw new Error();
 
 db.works=db.works.map(x=>x.id===w.id?w:x);
+
 openGame(w.id);
 status("ロードしました！");
 
@@ -625,15 +703,17 @@ status("ロードに失敗しました。");
 
 function resetStory(){
 if(busy||storageBlocked)return;
+
 if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？"))return;
 
 const w=current();
 if(!w)return;
 
-const backup={...w};
+const backup=clone(w);
 
 w.history="";
 w.memory="";
+w.draft="";
 w.info=emptyInfo();
 
 if(!persist()){
@@ -643,29 +723,41 @@ return;
 
 $("memory").value="";
 $("action").value="";
+
 showStory();
 renderInfo();
 status("物語を初期化しました。");
 }
 
+function npcKey(name){
+return name.normalize("NFKC").trim().toLowerCase();
+}
+
 function mergeNpcs(oldList,newList){
 const map=new Map();
 
-oldList.forEach(n=>map.set(n.name.normalize("NFKC").trim(),n));
+oldList.forEach(n=>{
+map.set(npcKey(n.name),n);
+});
 
 if(Array.isArray(newList)){
 newList.forEach(raw=>{
 const n=cleanNpc(raw);
 if(!n)return;
 
-const key=n.name.normalize("NFKC").trim();
+const key=npcKey(n.name);
 const old=map.get(key)||{};
 const merged={...old};
 
 Object.keys(n).forEach(k=>{
-if(n[k]&&n[k]!=="不明")merged[k]=n[k];
-else if(!merged[k])merged[k]=n[k];
+if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
+merged[k]=n[k];
+}else if(!merged[k]){
+merged[k]=n[k];
+}
 });
+
+if(old.name)merged.name=old.name;
 
 map.set(key,merged);
 });
@@ -674,67 +766,130 @@ map.set(key,merged);
 return Array.from(map.values());
 }
 
+function validResult(obj){
+return obj&&
+typeof obj==="object"&&
+!Array.isArray(obj)&&
+typeof obj.story==="string"&&
+obj.story.trim()&&
+typeof obj.memory==="string"&&
+typeof obj.player==="string"&&
+Array.isArray(obj.npcs)&&
+typeof obj.party==="string"&&
+typeof obj.quests==="string"&&
+typeof obj.world==="string";
+}
+
+function repairJson(text){
+let output="";
+let inside=false;
+let escaped=false;
+
+for(const ch of text){
+if(inside){
+if(escaped){
+output+=ch;
+escaped=false;
+}else if(ch==="\\"){
+output+=ch;
+escaped=true;
+}else if(ch==='"'){
+output+=ch;
+inside=false;
+}else if(ch.charCodeAt(0)<32){
+output+=JSON.stringify(ch).slice(1,-1);
+}else{
+output+=ch;
+}
+}else{
+if(ch==='"')inside=true;
+output+=ch;
+}
+}
+
+let fixed="";
+inside=false;
+escaped=false;
+
+for(let i=0;i<output.length;i++){
+const ch=output[i];
+
+if(inside){
+fixed+=ch;
+
+if(escaped){
+escaped=false;
+}else if(ch==="\\"){
+escaped=true;
+}else if(ch==='"'){
+inside=false;
+}
+}else{
+if(ch==='"'){
+inside=true;
+fixed+=ch;
+}else if(ch===","){
+let j=i+1;
+
+while(j<output.length&&/\s/.test(output[j]))j++;
+
+if(output[j]!=="}"&&output[j]!=="]"){
+fixed+=ch;
+}
+}else{
+fixed+=ch;
+}
+}
+}
+
+return fixed;
+}
+
 function parseReply(reply){
 const cleaned=reply.trim()
+.replace(/^\uFEFF/,"")
 .replace(/^```(?:json)?\s*/i,"")
 .replace(/\s*```$/,"");
 
+const candidates=[cleaned];
+
+const start=cleaned.indexOf("{");
+const end=cleaned.lastIndexOf("}");
+
+if(start>=0&&end>start){
+candidates.push(cleaned.slice(start,end+1));
+}
+
+for(const candidate of candidates){
+for(const text of [candidate,repairJson(candidate)]){
 try{
-const obj=JSON.parse(cleaned);
-if(typeof obj.story==="string"&&obj.story.trim())return obj;
+const obj=JSON.parse(text);
+
+if(validResult(obj)){
+return obj;
+}
 }catch(e){}
-
-if(cleaned.includes("【物語】")){
-const parts=cleaned.split("【記憶】");
-const story=parts[0].replace(/^\s*【物語】\s*/,"").trim();
-
-if(story)return {
-story,
-memory:parts.slice(1).join("【記憶】").trim()
-};
+}
 }
 
-if(!cleaned.startsWith("{")&&!cleaned.startsWith("[")){
-return {story:cleaned};
+throw new Error(
+"AIの出力形式が崩れました。\n物語・記憶・図鑑は変更していません。\n入力内容は保持されています。もう一度お試しください。"
+);
 }
 
-throw new Error("AIの出力形式が崩れました。記録は変更していません。");
-}
+async function requestAI(password,message){
+const retryable=[502,503,504];
 
-async function play(){
-if(busy||storageBlocked)return;
+for(let attempt=0;attempt<3;attempt++){
 
 refreshUsage();
 
-const w=current();
-const action=$("action").value.trim();
-const password=$("password").value;
-
-if(!w)return;
-
-if(!password||!action){
-status("通信設定のパスワードと行動を入力してください。");
-return;
-}
-
 if(db.usage.count>=db.limit){
-status("本日の送信上限に達しました。");
-return;
+throw new Error("本日の送信上限に達しました。");
 }
-
-busy=true;
-$("send").disabled=true;
-$("gameSetting").disabled=true;
-$("memory").disabled=true;
-$("action").disabled=true;
-status("AIが物語と記録を生成中…");
-
-w.setting=$("gameSetting").value;
-w.memory=$("memory").value;
 
 db.usage.count++;
 
-try{
 if(!persist()){
 db.usage.count--;
 throw new Error("保存できないため通信を停止しました。");
@@ -742,11 +897,124 @@ throw new Error("保存できないため通信を停止しました。");
 
 refreshUsage();
 
-const message=`
+const controller=new AbortController();
+
+const timer=setTimeout(()=>{
+controller.abort();
+},60000);
+
+let response;
+
+try{
+response=await fetch(api,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({password,message}),
+signal:controller.signal
+});
+
+}catch(e){
+if(e.name==="AbortError"){
+throw new Error(
+"通信がタイムアウトしました。\n入力内容は保持されています。"
+);
+}
+
+throw new Error(
+"通信に失敗しました。\nインターネット接続を確認してください。"
+);
+
+}finally{
+clearTimeout(timer);
+}
+
+if(response.status===429){
+throw new Error(
+"AI側の利用制限に達しました。\n時間を置いて再開してください。"
+);
+}
+
+if(response.status===401||response.status===403){
+throw new Error("通信設定のパスワードを確認してください。");
+}
+
+if(retryable.includes(response.status)&&attempt<2){
+
+const seconds=attempt===0?3:6;
+
+status(
+"AIサーバーが混雑しています。\n"+
+seconds+"秒後に自動再通信します。"+
+"（"+(attempt+1)+"/2）"
+);
+
+await sleep(seconds);
+status("AIに再接続しています…");
+continue;
+}
+
+if(!response.ok){
+throw new Error(
+"通信エラー："+response.status+
+"\n入力内容は保持されています。"
+);
+}
+
+let data;
+
+try{
+data=await response.json();
+}catch(e){
+throw new Error("AIの応答を読み込めませんでした。");
+}
+
+if(data.error){
+const code=Number(data.error.code);
+
+if(code===429){
+throw new Error("AI側の利用制限に達しました。時間を置いてください。");
+}
+
+if(retryable.includes(code)&&attempt<2){
+const seconds=attempt===0?3:6;
+
+status(
+"AIサーバーが混雑しています。\n"+
+seconds+"秒後に自動再通信します。"
+);
+
+await sleep(seconds);
+continue;
+}
+
+throw new Error("AI側でエラーが発生しました。入力内容は保持されています。");
+}
+
+const reply=data.candidates?.[0]?.content?.parts
+?.filter(p=>!p.thought)
+.map(p=>p.text||"").join("\n")
+||data.reply||data.text;
+
+if(typeof reply!=="string"||!reply.trim()){
+throw new Error(
+"AIの返答を取得できませんでした。\n入力内容は保持されています。"
+);
+}
+
+return reply;
+}
+
+throw new Error("再通信の上限に達しました。時間を置いてください。");
+}
+
+function buildMessage(w,action){
+
+return `
 あなたは自由度の高いAI RPGのゲームマスターです。
 
 【絶対ルール】
 ・物語、会話、記録は必ず日本語。
+・英語の文章を使用しない。
 ・説明は簡潔に原則3文程度。
 ・プレイヤーの行動や意思を勝手に決めない。
 ・NPCは性格、目的、意思を持ち自律的に行動する。
@@ -755,9 +1023,12 @@ const message=`
 ・NPCの死亡や離脱も図鑑に記録し、人物自体は消さない。
 ・再会したNPCには以前の名前を使用する。
 ・不明な情報は不明とする。
+・確定済みの人物設定を理由なく変更しない。
+・仲間の加入、離脱、死亡を正確に管理する。
 ・所持金や所持品は実際の出来事に合わせて更新する。
 ・世界情勢は時間経過と出来事に応じて自然に変化する。
 ・世界設定を無視した展開を勝手に作らない。
+・既存の重要な記憶を省略しない。
 
 【作品名】
 ${w.title}
@@ -784,16 +1055,18 @@ ${w.info.quests}
 ${w.info.world}
 
 【直近の物語】
-${w.history.slice(-8000)}
+${w.history.slice(-6000)}
 
 【今回の行動】
 ${action}
 
 【出力形式】
 必ず有効なJSONオブジェクトだけを返す。
-Markdownや前置きは不要。
+Markdown、コードブロック、前置きは禁止。
+すべてのキーを必ず出力する。
 以下の英語キーを変更しない。
 値は日本語で記述する。
+文字列内の改行や引用符はJSONとして正しく処理する。
 
 {
 "story":"今回の物語と会話",
@@ -817,71 +1090,123 @@ Markdownや前置きは不要。
 
 memoryは重要な過去の情報を維持し、原則3000文字以内。
 player、party、quests、worldは更新後の全情報を簡潔に記述する。
+変化がない項目は以前の情報をそのまま記述する。
 npcsは今回新しく登場した人物、または情報が変化した人物だけ出力する。
 過去の記憶にいる未登録人物も、確認できる情報があれば登録する。
 新規人物や変化がなければnpcsは空配列にする。
+JSONを途中で終了しない。
 `;
-
-const response=await fetch(api,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({password,message})
-});
-
-if(response.status===429){
-throw new Error("AI側の利用制限に達しました。時間を置いてください。");
 }
 
-if(!response.ok){
-throw new Error("通信エラー："+response.status);
+function usableText(value){
+const text=str(value).trim();
+
+return text&&
+!["不明","変更なし","更新なし","同上"].includes(text);
 }
 
-const data=await response.json();
+async function play(){
+if(busy||storageBlocked)return;
 
-const reply=data.candidates?.[0]?.content?.parts
-?.filter(p=>!p.thought)
-.map(p=>p.text||"").join("\n")
-||data.reply||data.text;
+refreshUsage();
 
-if(typeof reply!=="string"||!reply.trim()){
-throw new Error("AIの返答を取得できませんでした。");
+const w=current();
+const action=$("action").value.trim();
+const password=$("password").value;
+
+if(!w)return;
+
+if(!password||!action){
+status("通信設定のパスワードと行動を入力してください。");
+return;
 }
 
+if(db.usage.count>=db.limit){
+status("本日の送信上限に達しました。");
+return;
+}
+
+busy=true;
+
+$("send").disabled=true;
+$("gameSetting").disabled=true;
+$("memory").disabled=true;
+$("action").disabled=true;
+
+status("AIが物語と記録を生成中…");
+
+const before=clone(w);
+
+try{
+
+w.setting=$("gameSetting").value;
+w.memory=$("memory").value;
+w.draft=action;
+
+if(!persist()){
+Object.assign(w,before);
+throw new Error("保存できないため通信を停止しました。");
+}
+
+const message=buildMessage(w,action);
+const reply=await requestAI(password,message);
 const result=parseReply(reply);
 
-if(str(result.memory).trim()){
-w.memory=result.memory;
-$("memory").value=w.memory;
+const next=clone(w);
+
+if(usableText(result.memory)){
+next.memory=result.memory;
 }
 
 ["player","party","quests","world"].forEach(k=>{
-if(str(result[k]).trim()){
-w.info[k]=result[k];
+if(usableText(result[k])){
+next.info[k]=result[k];
 }
 });
 
-w.info.npcs=mergeNpcs(w.info.npcs,result.npcs);
+next.info.npcs=mergeNpcs(
+w.info.npcs,
+result.npcs
+);
 
-w.history+="\n\n【あなた】\n"+action+
-"\n\n【物語】\n"+result.story;
+next.history+="\n\n【あなた】\n"+action+
+"\n\n【物語】\n"+result.story.trim();
+
+next.draft="";
+
+const index=db.works.findIndex(x=>x.id===w.id);
+
+if(index<0){
+throw new Error("作品データを取得できませんでした。");
+}
+
+db.works[index]=next;
+
+if(!persist()){
+db.works[index]=w;
+
+throw new Error(
+"保存容量が不足している可能性があります。\n今回の物語は確定していません。\n以前の記録と入力内容は保持されています。"
+);
+}
+
+$("memory").value=next.memory;
+$("action").value="";
 
 showStory();
 renderInfo();
-$("action").value="";
 
-if(persist()){
-status(result.memory?
-"記憶・図鑑更新／自動セーブ完了！":
-"自動セーブ完了。記憶の更新はありません。");
-}
+status("記憶・図鑑更新／自動セーブ完了！");
 
 }catch(e){
-status(e.message);
+status(e.message||"予期しないエラーが発生しました。");
 }finally{
 busy=false;
+
 $("gameSetting").disabled=false;
 $("memory").disabled=false;
 $("action").disabled=false;
+
 refreshUsage();
 }
 }
@@ -922,7 +1247,9 @@ return;
 busy=true;
 
 try{
-const restored=normalizeDb(JSON.parse(await file.text()));
+const restored=normalizeDb(
+JSON.parse(await file.text())
+);
 
 if(!confirm("現在の全作品をバックアップの内容に置き換えますか？")){
 return;
@@ -937,7 +1264,8 @@ day:today(),
 zone:"Pacific",
 count:Math.max(
 currentCount,
-restored.usage.day===today()||restored.usage.zone!=="Pacific"
+restored.usage.day===today()||
+restored.usage.zone!=="Pacific"
 ?restored.usage.count:0
 )
 };
@@ -953,6 +1281,7 @@ $("importFile").value="";
 
 showPage("home");
 renderWorks();
+
 status("バックアップを復元しました！");
 
 }catch(e){
@@ -992,6 +1321,7 @@ status("保存データの読み込みに失敗しました。上書き保存を
 }
 
 $("dailyLimit").value=db.limit;
+
 refreshUsage();
 renderWorks();
 
