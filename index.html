@@ -1240,7 +1240,7 @@ const timer=setTimeout(()=>controller.abort(),60000);
 try{
 const prompt=("Character portrait, single person, fully clothed, visual novel illustration, match the world setting and appearance. World: "+w.title+" "+w.setting.slice(0,450)+" Character: "+n.name+" "+n.role+" "+n.appearance+" "+n.personality).slice(0,1800);
 const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt}),signal:controller.signal});
-if(!r.ok)throw Error("画像通信エラー "+r.status);
+if(!r.ok){const detail=await r.json().catch(()=>null);throw Error("画像通信エラー "+r.status+(typeof detail?.error==="string"?"："+detail.error.slice(0,150):""));}
 const data=await r.json();
 if(typeof data.image!=="string"||data.image.length>15000000)throw Error("画像形式エラー");
 const img=new Image();
