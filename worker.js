@@ -20,6 +20,14 @@ export default {
       if (!env.TEST_PASSWORD || body.password !== env.TEST_PASSWORD) {
         return new Response("Unauthorized", { status: 401, headers: cors });
       }
+      if (body.type === "portrait") {
+        if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000) {
+          return new Response("Invalid prompt", {status:400, headers:cors});
+        }
+        const image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt:body.prompt, steps:4});
+        if (!image?.image) return new Response("Image unavailable", {status:502, headers:cors});
+        return new Response(JSON.stringify({image:image.image}), {headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+      }
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
