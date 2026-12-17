@@ -422,7 +422,7 @@ w.history?"続きから遊ぶ":"遊ぶ",
 
 body.appendChild(makeButton("編集","secondary",()=>openEditor(w.id)));
 body.appendChild(makeButton("複製","secondary",()=>duplicateWork(w.id)));
-body.appendChild(makeButton("削除","danger",()=>deleteWork(w.id)));
+body.appendChild(makeButton("一覧から削除","danger",()=>deleteWork(w.id)));
 
 card.appendChild(body);
 list.appendChild(card);
@@ -584,7 +584,7 @@ db.works.pop();
 function deleteWork(id){
 if(busy||storageBlocked)return;
 
-if(!confirm("この作品とセーブデータを削除しますか？"))return;
+if(!confirm("この作品を一覧から削除しますか？作品・図鑑・セーブデータも削除されます。この操作は元に戻せません。"))return;
 
 const backup=db.works.slice();
 
@@ -766,7 +766,7 @@ const merged={...old};
 
 Object.keys(n).forEach(k=>{
 if(k==="portrait"||k==="appearanceLocked")return;
-if((k==="appearance"||k==="portraitPrompt")&&(old.appearanceLocked||old.portraitPrompt||old.portrait))return;
+if(["role","personality","affiliation","appearance","portraitPrompt"].includes(k)&&usableText(merged[k]))return;
 if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
 merged[k]=n[k];
 }else if(!merged[k]){
