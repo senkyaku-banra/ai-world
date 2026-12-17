@@ -44,7 +44,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <main>
 
 <h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.4.0</p>
+<p class="subtitle">あなただけの世界へ ― Ver.4.1</p>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -216,7 +216,9 @@ role:str(n.role).slice(0,300),
 personality:str(n.personality).slice(0,500),
 affiliation:str(n.affiliation).slice(0,300),
 relationship:str(n.relationship).slice(0,500),
-appearance:str(n.appearance).slice(0,500),
+appearance:str(n.appearance).slice(0,1000),
+portraitPrompt:str(n.portraitPrompt).slice(0,1000),
+appearanceLocked:n.appearanceLocked===true,
 state:str(n.state).slice(0,500),
 portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:""
 };
@@ -650,7 +652,8 @@ const title=document.createElement("h3");
 title.textContent=n.name;
 card.appendChild(title);
 if(n.portrait){const img=document.createElement("img");img.src=n.portrait;img.alt=n.name;img.style.cssText="width:100%;max-width:240px;border-radius:10px;display:block;margin:8px auto";card.appendChild(img);}
-else {const b=makeButton("画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy;card.appendChild(b);}
+const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
+const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy||storageBlocked;card.appendChild(b);
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -759,7 +762,8 @@ const old=map.get(key)||{};
 const merged={...old};
 
 Object.keys(n).forEach(k=>{
-if(k==="portrait")return;
+if(k==="portrait"||k==="appearanceLocked")return;
+if((k==="appearance"||k==="portraitPrompt")&&(old.appearanceLocked||old.portraitPrompt||old.portrait))return;
 if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
 merged[k]=n[k];
 }else if(!merged[k]){
@@ -1089,7 +1093,8 @@ Markdown、コードブロック、前置きは禁止。
 "personality":"性格",
 "affiliation":"所属",
 "relationship":"主人公との関係",
-"appearance":"外見",
+"appearance":"性別、年齢、種族、髪型、髪色、瞳、体格、顔立ち、服装、特徴を日本語で具体的に",
+"portraitPrompt":"外見と一致する詳細な英語の人物描写",
 "state":"現在の状態"
 }
 ],
@@ -1104,6 +1109,7 @@ player、party、quests、worldは更新後の全情報を簡潔に記述する�
 npcsは今回新しく登場した人物、または情報が変化した人物だけ出力する。
 過去の記憶にいる未登録人物も、確認できる情報があれば登録する。
 新規人物や変化がなければnpcsは空配列にする。
+新規NPCの外見は世界観と既知の設定を優先し、未指定の特徴は自然に補完する。既存NPCの外見と英語描写は維持する。portraitPrompt以外は日本語で記述する。
 JSONを途中で終了しない。
 `;
 }
@@ -1226,8 +1232,8 @@ renderInfo();
 }
 }
 
-async function generatePortrait(w,n,password){
-if(n.portrait)return;
+async function generatePortrait(w,n,password,replace=false){
+if(n.portrait&&!replace)return;
 refreshUsage();
 if(db.portraitUsage.count>=PORTRAIT_LIMIT)throw Error("本日の画像生成上限です。");
 if(!password)throw Error("通信設定のパスワードを入力してください。");
@@ -1238,7 +1244,7 @@ status(n.name+"の画像を生成中…（物語は保存済み）");
 const controller=new AbortController();
 const timer=setTimeout(()=>controller.abort(),60000);
 try{
-const prompt=("Character portrait, single person, fully clothed, visual novel illustration, match the world setting and appearance. World: "+w.title+" "+w.setting.slice(0,450)+" Character: "+n.name+" "+n.role+" "+n.appearance+" "+n.personality).slice(0,1800);
+const prompt=("High quality anime visual novel character portrait, single person, fully clothed, plain background, no text, no letters, no signature, no watermark. Strictly follow character appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese reference: "+n.appearance+"; Role: "+n.role+"; World: "+w.title+" "+w.setting.slice(0,250)).slice(0,1800);
 const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt}),signal:controller.signal});
 if(!r.ok){const detail=await r.json().catch(()=>null);throw Error("画像通信エラー "+r.status+(typeof detail?.error==="string"?"："+detail.error.slice(0,150):""));}
 const data=await r.json();
@@ -1248,16 +1254,30 @@ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(E
 const c=document.createElement("canvas");const scale=Math.min(1,320/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);
 const portrait=c.toDataURL("image/jpeg",0.55);
 if(portrait.length>90000)throw Error("画像容量超過");
+const previous=n.portrait;
 n.portrait=portrait;
-if(!persist()){n.portrait="";throw Error("保存容量不足。物語は保存済みです。");}
+if(!persist()){n.portrait=previous;throw Error("保存容量不足。物語は保存済みです。");}
 renderInfo();status(n.name+"の画像を保存しました！");
 }finally{clearTimeout(timer);}
 }
+function editAppearance(name){
+if(busy||storageBlocked)return;
+const n=current()?.info.npcs.find(x=>x.name===name);if(!n)return;
+const value=window.prompt("外見設定（性別・年齢・種族・髪型・髪色・瞳・体格・顔立ち・服装・特徴）",n.appearance);
+if(value===null||!value.trim())return;
+const old={...n};n.appearance=value.trim().slice(0,1000);n.portraitPrompt="";n.appearanceLocked=true;
+if(!persist()){Object.assign(n,old);return;}
+renderInfo();status("外見を保存しました。画像を再生成すると反映されます。");
+}
 async function manualPortrait(name){
 if(busy||storageBlocked)return;
-const w=current();const n=w?.info.npcs.find(x=>x.name===name);if(!n||n.portrait)return;
+const w=current();const n=w?.info.npcs.find(x=>x.name===name);if(!n)return;
+if(n.portrait&&!confirm("画像を再生成しますか？ 成功するまで以前の画像は保持されます。"))return;
 busy=true;refreshUsage();renderInfo();
-try{await generatePortrait(w,n,$("password").value);}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
+try{const password=$("password").value;
+if(!password)throw Error("通信設定のパスワードを入力してください。");
+if(!n.portraitPrompt&&n.appearance){const reply=await requestAI(password,"Translate the following character appearance into a faithful English image prompt. Return only the English description, no JSON. Do not invent or alter stated details. "+n.appearance);const old=n.portraitPrompt;n.portraitPrompt=reply.trim().slice(0,1000);if(!persist()){n.portraitPrompt=old;throw Error("保存容量不足");}}
+await generatePortrait(w,n,password,true);}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
 }
 function exportData(){
 if(busy||storageBlocked)return;
