@@ -24,7 +24,19 @@ export default {
         if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000) {
           return new Response("Invalid prompt", {status:400, headers:cors});
         }
-        const image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt:body.prompt, steps:4});
+        let image;
+        try {
+          if (!env.AI) return new Response(JSON.stringify({error:"AI接続設定がありません"}), {status:503,headers:{...cors,"Content-Type":"application/json"}});
+          image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt:body.prompt, steps:4});
+        } catch (err) {
+          console.error("Portrait generation failed", err);
+          const message = String(err?.message || "");
+          const quota = /quota|limit|neurons|429/i.test(message);
+          const unavailable = /model.*(not found|unavailable|deprecated)|404/i.test(message);
+          const code = message.match(/\b[1-9]\d{3,4}\b/)?.[0];
+          const error = quota ? "画像生成の利用上限または混雑" : unavailable ? "画像モデルが利用できません" : "画像生成AIの内部エラー";
+          return new Response(JSON.stringify({error:error+(code?" (コード "+code+")":"")}), {status:quota?429:502,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+        }
         if (!image?.image) return new Response("Image unavailable", {status:502, headers:cors});
         return new Response(JSON.stringify({image:image.image}), {headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       }
