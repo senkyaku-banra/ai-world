@@ -44,7 +44,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <main>
 
 <h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.4.1</p>
+<p class="subtitle">あなただけの世界へ ― Ver.4.2</p>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -61,7 +61,10 @@ label{display:block;margin-top:10px;color:#ddd}
 <details>
 <summary>通信設定</summary>
 <label>パスワード</label>
-<input id="password" type="password" placeholder="設定したパスワード">
+<input id="password" type="password" placeholder="初回のみパスワードを入力" autocomplete="current-password">
+<button type="button" class="secondary" id="rememberPassword">パスワードを保存・変更</button>
+<button type="button" class="secondary" id="forgetPassword">保存したパスワードを解除</button>
+<p id="passwordStatus" class="small">自分専用の端末でのみ保存してください。</p>
 <label>1日の送信上限</label>
 <input id="dailyLimit" type="number" min="1" max="1000" value="500">
 <button onclick="saveLimit()">上限を保存</button>
@@ -1398,6 +1401,12 @@ if(!storageBlocked)persist();
 }
 
 init();
+(()=>{
+const key="aiworld_saved_password_v1", field=$("password"), note=$("passwordStatus");
+try{const saved=localStorage.getItem(key);if(saved){field.value=saved;note.textContent="保存済み：次回から入力不要です。";}}catch(e){note.textContent="このブラウザでは自動保存できません。";}
+$("rememberPassword").onclick=()=>{if(!field.value){note.textContent="パスワードを入力してください。";return;}try{localStorage.setItem(key,field.value);note.textContent="保存済み：次回から入力不要です。";}catch(e){note.textContent="保存できませんでした。";}};
+$("forgetPassword").onclick=()=>{try{localStorage.removeItem(key);field.value="";note.textContent="保存を解除しました。";}catch(e){note.textContent="解除できませんでした。";}};
+})();
 setInterval(refreshUsage,30000);
 </script>
 </body>
