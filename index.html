@@ -143,6 +143,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <button onclick="saveCurrent()">記憶を保存</button>
 </details>
 
+<details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details>
 <div id="story"></div>
 <textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
@@ -223,7 +224,9 @@ appearance:str(n.appearance).slice(0,1000),
 portraitPrompt:str(n.portraitPrompt).slice(0,1000),
 appearanceLocked:n.appearanceLocked===true,
 state:str(n.state).slice(0,500),
-portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:""
+portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:"",
+voiceGender:["female","male","neutral"].includes(n.voiceGender)?n.voiceGender:"neutral",
+voiceName:str(n.voiceName).slice(0,120)
 };
 }
 
@@ -274,7 +277,8 @@ day:str(raw.usage?.day),
 count:Number.isInteger(raw.usage?.count)?Math.max(0,raw.usage.count):0,
 zone:str(raw.usage?.zone)
 },
-portraitUsage:{day:str(raw.portraitUsage?.day),count:Math.max(0,Number(raw.portraitUsage?.count)||0)}
+portraitUsage:{day:str(raw.portraitUsage?.day),count:Math.max(0,Number(raw.portraitUsage?.count)||0)},
+audio:{enabled:raw.audio?.enabled===true,volume:Number.isFinite(Number(raw.audio?.volume))?Math.max(0,Math.min(1,Number(raw.audio.volume))):0.8}
 };
 }
 
@@ -610,6 +614,7 @@ const w=current();
 if(!w)return;
 
 $("gameTitle").textContent=w.title;
+syncVoiceControls();
 $("gameSetting").value=w.setting;
 $("memory").value=w.memory;
 $("action").value=w.draft||"";
@@ -625,6 +630,13 @@ function showStory(){
 $("story").textContent=current()?.history||"ここから物語が始まります。";
 $("story").scrollTop=$("story").scrollHeight;
 }
+function inferVoiceGender(n){const t=(str(n.appearance)+" "+str(n.role)+" "+str(n.personality)).toLowerCase();if(/女性|女の子|少女|female|woman|girl/.test(t))return "female";if(/男性|男の子|少年|male|man|boy/.test(t))return "male";return "neutral";}
+function assignNpcVoice(n){if(!n.voiceGender||n.voiceGender==="neutral")n.voiceGender=inferVoiceGender(n);}
+function syncVoiceControls(){if($("voiceEnabled"))$("voiceEnabled").checked=!!db.audio?.enabled;if($("voiceVolume"))$("voiceVolume").value=String(db.audio?.volume??0.8);}
+function saveAudioSettings(){const old=clone(db.audio||{enabled:false,volume:0.8});db.audio={enabled:$("voiceEnabled").checked,volume:Number($("voiceVolume").value)};if(!persist()){db.audio=old;syncVoiceControls();return;}if(!db.audio.enabled&&"speechSynthesis" in window)speechSynthesis.cancel();}
+function chooseJapaneseVoice(gender){if(!("speechSynthesis" in window))return null;const voices=speechSynthesis.getVoices().filter(v=>/^ja(-|_)/i.test(v.lang));if(!voices.length)return null;const re=gender==="female"?/female|woman|女性|美咲|花|京子|あかり/i:gender==="male"?/male|man|男性|一郎|太郎|健太/i:null;return (re?voices.find(v=>re.test(v.name)):null)||voices[0];}
+function speakText(text,gender="neutral"){if(!db.audio?.enabled||!("speechSynthesis" in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.volume=db.audio.volume??0.8;const v=chooseJapaneseVoice(gender);if(v)u.voice=v;speechSynthesis.speak(u);}
+function speakCurrentStory(){const w=current();if(!w)return;const text=str(w.history).split("【物語】").pop().trim();const npc=w.info.npcs[w.info.npcs.length-1];speakText(text,npc?.voiceGender||"neutral");}
 
 function renderInfo(){
 const w=current();
@@ -1187,6 +1199,7 @@ next.info.npcs=mergeNpcs(
 w.info.npcs,
 result.npcs
 );
+next.info.npcs.forEach(assignNpcVoice);
 
 next.history+="\n\n【あなた】\n"+action+
 "\n\n【物語】\n"+result.story.trim();
@@ -1216,6 +1229,7 @@ showStory();
 renderInfo();
 
 status("記憶・図鑑更新／自動セーブ完了！");
+if(db.audio?.enabled)speakText(result.story.trim(),next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const fresh=next.info.npcs.filter(n=>!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)));
 for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}}
@@ -1401,6 +1415,9 @@ if(!storageBlocked)persist();
 }
 
 init();
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+$("voiceEnabled").addEventListener("change",saveAudioSettings);
+$("voiceVolume").addEventListener("input",saveAudioSettings);
 (()=>{
 const key="aiworld_saved_password_v1", field=$("password"), note=$("passwordStatus");
 try{const saved=localStorage.getItem(key);if(saved){field.value=saved;note.textContent="保存済み：次回から入力不要です。";}}catch(e){note.textContent="このブラウザでは自動保存できません。";}
