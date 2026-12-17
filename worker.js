@@ -1,3 +1,4 @@
+// GitHub automatic deployment test
 export default {
   async fetch(request, env) {
     const cors = {
