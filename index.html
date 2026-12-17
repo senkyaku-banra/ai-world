@@ -44,7 +44,7 @@ label{display:block;margin-top:10px;color:#ddd}
 <main>
 
 <h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.3.1</p>
+<p class="subtitle">あなただけの世界へ ― Ver.4.0</p>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -54,6 +54,8 @@ label{display:block;margin-top:10px;color:#ddd}
 <div id="usageText" class="small"></div>
 <div class="small">日本時間16時または17時にリセット</div>
 <div class="small">無料枠節約・通信安定化モード</div>
+<div class="small" id="portraitUsage"></div>
+<label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成</label>
 </div>
 
 <details>
@@ -171,6 +173,7 @@ let busy=false;
 let imageBusy=false;
 let imageVersion=0;
 let storageBlocked=false;
+const PORTRAIT_LIMIT=10;
 
 function status(text){
 $("status").textContent=text;
@@ -214,7 +217,8 @@ personality:str(n.personality).slice(0,500),
 affiliation:str(n.affiliation).slice(0,300),
 relationship:str(n.relationship).slice(0,500),
 appearance:str(n.appearance).slice(0,500),
-state:str(n.state).slice(0,500)
+state:str(n.state).slice(0,500),
+portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:""
 };
 }
 
@@ -264,7 +268,8 @@ usage:{
 day:str(raw.usage?.day),
 count:Number.isInteger(raw.usage?.count)?Math.max(0,raw.usage.count):0,
 zone:str(raw.usage?.zone)
-}
+},
+portraitUsage:{day:str(raw.portraitUsage?.day),count:Math.max(0,Number(raw.portraitUsage?.count)||0)}
 };
 }
 
@@ -304,6 +309,8 @@ db.usage.zone="Pacific";
 db.usage={day:today(),count:0,zone:"Pacific"};
 }
 
+if(db.portraitUsage?.day!==today())db.portraitUsage={day:today(),count:0};
+$("portraitUsage").textContent="画像生成：本日 "+db.portraitUsage.count+" / "+PORTRAIT_LIMIT+" 回（独自上限）";
 const left=Math.max(0,db.limit-db.usage.count);
 
 $("remaining").textContent=left;
@@ -642,6 +649,8 @@ card.className="character";
 const title=document.createElement("h3");
 title.textContent=n.name;
 card.appendChild(title);
+if(n.portrait){const img=document.createElement("img");img.src=n.portrait;img.alt=n.name;img.style.cssText="width:100%;max-width:240px;border-radius:10px;display:block;margin:8px auto";card.appendChild(img);}
+else {const b=makeButton("画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy;card.appendChild(b);}
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -750,6 +759,7 @@ const old=map.get(key)||{};
 const merged={...old};
 
 Object.keys(n).forEach(k=>{
+if(k==="portrait")return;
 if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
 merged[k]=n[k];
 }else if(!merged[k]){
@@ -1043,7 +1053,7 @@ ${w.memory}
 ${w.info.player}
 
 【登録済み人物】
-${JSON.stringify(w.info.npcs)}
+${JSON.stringify(w.info.npcs.map(({portrait,...n})=>n))}
 
 【仲間】
 ${w.info.party}
@@ -1197,6 +1207,10 @@ showStory();
 renderInfo();
 
 status("記憶・図鑑更新／自動セーブ完了！");
+if($("autoPortrait").checked){
+const fresh=next.info.npcs.filter(n=>!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)));
+for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}}
+}
 
 }catch(e){
 status(e.message||"予期しないエラーが発生しました。");
@@ -1208,9 +1222,43 @@ $("memory").disabled=false;
 $("action").disabled=false;
 
 refreshUsage();
+renderInfo();
 }
 }
 
+async function generatePortrait(w,n,password){
+if(n.portrait)return;
+refreshUsage();
+if(db.portraitUsage.count>=PORTRAIT_LIMIT)throw Error("本日の画像生成上限です。");
+if(!password)throw Error("通信設定のパスワードを入力してください。");
+db.portraitUsage.count++;
+if(!persist()){db.portraitUsage.count--;throw Error("保存容量不足");}
+refreshUsage();
+status(n.name+"の画像を生成中…（物語は保存済み）");
+const controller=new AbortController();
+const timer=setTimeout(()=>controller.abort(),60000);
+try{
+const prompt=("Character portrait, single person, fully clothed, visual novel illustration, match the world setting and appearance. World: "+w.title+" "+w.setting.slice(0,450)+" Character: "+n.name+" "+n.role+" "+n.appearance+" "+n.personality).slice(0,1800);
+const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt}),signal:controller.signal});
+if(!r.ok)throw Error("画像通信エラー "+r.status);
+const data=await r.json();
+if(typeof data.image!=="string"||data.image.length>15000000)throw Error("画像形式エラー");
+const img=new Image();
+await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像読み込み失敗"));img.src="data:image/jpeg;base64,"+data.image;});
+const c=document.createElement("canvas");const scale=Math.min(1,320/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const portrait=c.toDataURL("image/jpeg",0.55);
+if(portrait.length>90000)throw Error("画像容量超過");
+n.portrait=portrait;
+if(!persist()){n.portrait="";throw Error("保存容量不足。物語は保存済みです。");}
+renderInfo();status(n.name+"の画像を保存しました！");
+}finally{clearTimeout(timer);}
+}
+async function manualPortrait(name){
+if(busy||storageBlocked)return;
+const w=current();const n=w?.info.npcs.find(x=>x.name===name);if(!n||n.portrait)return;
+busy=true;refreshUsage();renderInfo();
+try{await generatePortrait(w,n,$("password").value);}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
+}
 function exportData(){
 if(busy||storageBlocked)return;
 
@@ -1259,6 +1307,7 @@ refreshUsage();
 
 const currentCount=db.usage.count;
 
+restored.portraitUsage={day:today(),count:Math.max(db.portraitUsage?.count||0,restored.portraitUsage?.day===today()?restored.portraitUsage.count:0)};
 restored.usage={
 day:today(),
 zone:"Pacific",
