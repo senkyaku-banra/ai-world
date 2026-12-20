@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>個人ワールド</title>
+<title>AI WORLD｜個人ワールド Ver.6.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -38,13 +38,57 @@ label{display:block;margin-top:10px;color:#ddd}
 .info{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .character{background:#252034;border:1px solid #48365d;padding:12px;border-radius:10px;margin:10px 0}
 .character h3{margin:0 0 8px}
+
+:root{color-scheme:dark}
+body{background:#101018;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:12px 14px 24px}
+main{max-width:900px}
+h1{font-size:28px;letter-spacing:.12em;margin:10px 0 0}
+button{min-height:44px;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #d4abff;outline-offset:2px}
+button:hover:not(:disabled){filter:brightness(1.12)}
+details{padding:12px 14px}
+details>summary{padding:4px 0;min-height:28px}
+textarea{resize:vertical;line-height:1.6}
+.game-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#dbc9ff}
+.game-meta span{background:#342546;border:1px solid #4e3963;padding:6px 10px;border-radius:20px}
+.scene-banner{position:relative;min-height:88px;border:1px solid #514265;border-radius:14px;overflow:hidden;background:linear-gradient(130deg,#352447,#171826);margin:12px 0}
+.scene-banner.has-art{min-height:154px;background-size:cover;background-position:center}
+.scene-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101018df,#10101822)}
+.scene-label{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;min-height:inherit;justify-content:flex-end}
+.scene-label strong{font-size:22px}
+#story{white-space:normal;background:#15141f;padding:12px;max-height:58dvh;min-height:230px;display:block;scrollbar-color:#6e5087 #16141d}
+.turn{margin:0 0 15px;display:grid;gap:10px}
+.user-turn{align-self:end;justify-self:end;background:#4b3269;border-radius:15px 15px 3px 15px;padding:10px 13px;max-width:92%;white-space:pre-wrap;line-height:1.65}
+.story-turn{padding:1px 2px;white-space:pre-wrap;line-height:1.8;color:#e2ddeb}
+.speaker{display:flex;align-items:flex-start;gap:10px;margin:8px 0;background:#211d2f;padding:10px;border:1px solid #40304f;border-radius:12px;white-space:normal}
+.speaker img,.speaker-icon{width:46px;height:54px;flex:0 0 46px;object-fit:cover;border-radius:9px;background:#47345c}
+.speaker-icon{display:grid;place-items:center;font-weight:700;color:#dabaff}
+.speaker strong{display:block;color:#d7b5ff;font-size:13px}
+.speaker p{margin:3px 0 0;white-space:pre-wrap}
+.story-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.story-tools button{padding:8px 3px;font-size:13px}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.choices button{background:#2d283d;border:1px solid #645079;width:auto;flex:1 1 130px;text-align:left;font-size:14px;margin:0}
+#gameTitle{font-size:24px;margin:0}
+.game-actions{position:sticky;bottom:0;z-index:4;background:#101018ed;padding:4px 0 6px;backdrop-filter:blur(10px)}
+#status:empty{display:none} #status{position:relative;bottom:auto;min-height:18px;margin:6px 0;font-size:13px;line-height:1.45}
+.compact-btn{font-size:13px;padding:8px}
+.world-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.world-grid>div{background:#252034;border:1px solid #41334e;border-radius:9px;padding:9px;overflow-wrap:anywhere}
+.map-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.map-node{padding:10px;border:1px solid #514264;border-radius:10px;background:#241e32}
+.map-node.current-node{border-color:#cba1ff;background:#423054}
+.map-node small{display:block;color:#c9bed8;margin-top:3px}
+.slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
+@media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
 </style>
 </head>
 <body>
 <main>
 
-<h1>個人ワールド</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.4.2</p>
+<h1>AI WORLD</h1>
+<p class="subtitle">あなただけの世界へ ― Ver.6.0</p>
+<div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div class="panel">
 <div class="small">本日のメッセージ残量（独自上限）</div>
@@ -105,6 +149,36 @@ label{display:block;margin-top:10px;color:#ddd}
 <section id="game" class="hidden">
 <button class="secondary" onclick="goHome()">← 作品一覧へ</button>
 <h2 id="gameTitle"></h2>
+<div id="sceneBanner" class="scene-banner"><div class="scene-label"><strong id="scenePlace">場所未設定</strong><div class="game-meta" id="sceneMeta"></div></div></div>
+<div id="story" aria-live="polite"></div>
+<div class="story-tools">
+<button id="reroll" class="secondary" onclick="regenerateStory()">再生成</button>
+<button id="undo" class="secondary" onclick="undoStory()">巻き戻し</button>
+<button id="editStoryBtn" class="secondary" onclick="editLatestStory()">文章編集</button>
+</div>
+<div id="storyEditor" class="panel hidden">
+<label for="storyEditText">最新の物語を編集</label>
+<textarea id="storyEditText" rows="7"></textarea>
+<p class="small">修正内容は物語に保存し、次のAI応答で記憶や状態を再照合します。</p>
+<div class="row"><button id="applyStoryEdit" onclick="commitStoryEdit()">変更を保存</button><button class="secondary" onclick="cancelStoryEdit()">キャンセル</button></div>
+</div>
+<div id="choices" class="choices"></div>
+<div class="game-actions">
+<textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
+<div class="row"><button id="send" onclick="play()">行動する</button><button id="advance" class="secondary" onclick="advanceWorld()">時間を進める</button></div>
+</div>
+<div id="gameStatusAnchor"></div>
+<details><summary>世界の時間・地図・背景</summary>
+<div id="sceneInfo" class="info"></div>
+<label><input type="checkbox" id="autonomous" style="width:auto"> 離席中の経過を次の行動に反映（追加通信なし）</label>
+<p class="small">離席中は通信せず、次の行動で最大24時間分の変化をAIに提案します。プレイヤーの行動は勝手に決めません。</p>
+<h3>訪問・判明した場所</h3><ul id="mapList" class="map-list"></ul>
+<label for="backgroundFile">現在地の背景を画像で設定</label>
+<input id="backgroundFile" type="file" accept="image/*">
+<div class="row"><button id="genBackground" class="secondary" onclick="generateBackground()">背景を生成</button><button id="removeBackground" class="secondary" onclick="removeBackground()">背景を外す</button></div>
+</details>
+<details><summary>人間関係・世界イベント</summary><div id="relationshipInfo" class="info"></div><div id="eventInfo" class="info"></div></details>
+<details><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details>
 
 <details>
 <summary>世界観・ゲーム設定</summary>
@@ -144,19 +218,15 @@ label{display:block;margin-top:10px;color:#ddd}
 </details>
 
 <details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details>
-<div id="story"></div>
-<textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
-<button id="send" onclick="play()">行動する</button>
 
 <div class="row">
-<button onclick="saveCurrent()">セーブ</button>
-<button class="secondary" onclick="loadCurrent()">ロード</button>
+<button onclick="saveCurrent()">自動保存データを保存</button>
+<button class="secondary" onclick="loadCurrent()">自動保存データをロード</button>
 </div>
 
 <button class="danger" onclick="resetStory()">物語を初期化</button>
 </section>
 
-<p id="status"></p>
 </main>
 
 <script>
@@ -178,6 +248,13 @@ let imageBusy=false;
 let imageVersion=0;
 let storageBlocked=false;
 const PORTRAIT_LIMIT=10;
+const UNDO_LIMIT=5;
+const SLOT_LIMIT=3;
+const MOODS=["通常","笑顔","怒り","悲しみ","驚き"];
+const MAX_SCENE_IMAGE=150000;
+let draftTimer;
+let storyEditSession=null;
+
 
 function status(text){
 $("status").textContent=text;
@@ -226,10 +303,63 @@ appearanceLocked:n.appearanceLocked===true,
 state:str(n.state).slice(0,500),
 portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:"",
 voiceGender:["female","male","neutral"].includes(n.voiceGender)?n.voiceGender:"neutral",
-voiceName:str(n.voiceName).slice(0,120)
+voiceName:str(n.voiceName).slice(0,120),
+goal:str(n.goal).slice(0,500),
+mood:MOODS.includes(n.mood)?n.mood:"通常",
+affinity:typeof n.affinity==="number"&&Number.isFinite(n.affinity)?Math.max(-100,Math.min(100,Math.round(n.affinity))):null,
+growth:str(n.growth).slice(0,500),
+expressions:cleanExpressions(n.expressions)
 };
 }
 
+function imageData(v,max=MAX_SCENE_IMAGE){
+return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(v))&&v.length<=max?v:"";
+}
+function cleanExpressions(raw){
+const result={};
+for(const mood of MOODS.slice(1)){const v=imageData(raw?.[mood],90000);if(v)result[mood]=v;}
+return result;
+}
+function trimField(v,n=300){return str(v).trim().slice(0,n);}
+function cleanScene(raw={}){
+raw=raw&&typeof raw==="object"?raw:{};
+const locations=Array.isArray(raw.locations)?raw.locations.slice(0,60).map(x=>({
+name:trimField(x?.name,100),detail:trimField(x?.detail,250),connection:trimField(x?.connection,150)
+})).filter(x=>x.name):[];
+const relations=Array.isArray(raw.relations)?raw.relations.slice(0,60).map(x=>({
+from:trimField(x?.from,100),to:trimField(x?.to,100),state:trimField(x?.state,250)
+})).filter(x=>x.from&&x.to&&x.state):[];
+return {place:trimField(raw.place,100),date:trimField(raw.date,100),time:trimField(raw.time,100),season:trimField(raw.season,100),inventory:trimField(raw.inventory,1300),locations,relations,events:Array.isArray(raw.events)?raw.events.map(x=>trimField(x,350)).filter(Boolean).slice(-30):[]};
+}
+function cleanChoices(raw){return Array.isArray(raw)?[...new Set(raw.map(x=>trimField(x,120)).filter(Boolean))].slice(0,4):[];}
+function cleanBackgrounds(raw){
+const out=Object.create(null);
+if(raw&&typeof raw==="object")for(const [k,v] of Object.entries(raw).slice(0,20)){const img=imageData(v);if(img)out[k.slice(0,100)]=img;}
+return out;
+}
+function normalizeInfo(info={}){return {
+player:str(info?.player),npcs:Array.isArray(info?.npcs)?info.npcs.map(cleanNpc).filter(Boolean):[],
+party:str(info?.party),quests:str(info?.quests),world:str(info?.world)
+};}
+function cleanState(raw={},includeHistory=false){
+const state={
+memory:str(raw?.memory),info:normalizeInfo(raw?.info),scene:cleanScene(raw?.scene),choices:cleanChoices(raw?.choices),
+revisionNote:trimField(raw?.revisionNote,1600),lastActive:Number.isFinite(raw?.lastActive)?Math.max(0,raw.lastActive):0
+};
+if(includeHistory){state.history=str(raw?.history);state.draft=str(raw?.draft);}
+return state;
+}
+function cleanUndo(raw,history){
+return Array.isArray(raw)?raw.slice(-UNDO_LIMIT).filter(x=>x&&Number.isInteger(x.historyLength)&&x.historyLength>=0&&x.historyLength<=history.length&&str(x.action).trim()).map(x=>({
+...cleanState(x),historyLength:x.historyLength,action:str(x.action),setting:str(x.setting)
+})): [];
+}
+function cleanSlots(raw){
+return Array.from({length:SLOT_LIMIT},(_,i)=>{
+const x=Array.isArray(raw)?raw[i]:null;
+return x&&x.state&&typeof x.state.history==="string"?{savedAt:Number.isFinite(x.savedAt)?x.savedAt:0,state:cleanState(x.state,true),setting:str(x.setting)}:null;
+});
+}
 function normalizeWork(w){
 const info=w.info||{};
 
@@ -242,13 +372,15 @@ cover:str(w.cover).startsWith("data:image/")?w.cover:"",
 history:str(w.history),
 memory:str(w.memory),
 draft:str(w.draft),
-info:{
-player:str(info.player),
-npcs:Array.isArray(info.npcs)?info.npcs.map(cleanNpc).filter(Boolean):[],
-party:str(info.party),
-quests:str(info.quests),
-world:str(info.world)
-}
+info:normalizeInfo(info),
+scene:cleanScene(w.scene),
+choices:cleanChoices(w.choices),
+undo:cleanUndo(w.undo,str(w.history)),
+slots:cleanSlots(w.slots),
+backgrounds:cleanBackgrounds(w.backgrounds),
+revisionNote:trimField(w.revisionNote,1600),
+lastActive:Number.isFinite(w.lastActive)?Math.max(0,w.lastActive):0,
+autonomous:w.autonomous===true
 };
 }
 
@@ -278,7 +410,8 @@ count:Number.isInteger(raw.usage?.count)?Math.max(0,raw.usage.count):0,
 zone:str(raw.usage?.zone)
 },
 portraitUsage:{day:str(raw.portraitUsage?.day),count:Math.max(0,Number(raw.portraitUsage?.count)||0)},
-audio:{enabled:raw.audio?.enabled===true,volume:Number.isFinite(Number(raw.audio?.volume))?Math.max(0,Math.min(1,Number(raw.audio.volume))):0.8}
+audio:{enabled:raw.audio?.enabled===true,volume:Number.isFinite(Number(raw.audio?.volume))?Math.max(0,Math.min(1,Number(raw.audio.volume))):0.8},
+autoPortrait:raw.autoPortrait!==false
 };
 }
 
@@ -326,7 +459,7 @@ $("remaining").textContent=left;
 $("limitText").textContent=" / "+db.limit+"回";
 $("meter").style.width=Math.min(100,left/db.limit*100)+"%";
 $("usageText").textContent="本日の送信回数："+db.usage.count+"回";
-$("send").disabled=busy||left===0||storageBlocked;
+$("send").disabled=busy||left===0||storageBlocked;refreshStoryControls();
 }
 
 function saveLimit(){
@@ -352,6 +485,8 @@ refreshUsage();
 }
 
 function showPage(id){
+cancelStoryEdit();
+$(id==="game"?"gameStatusAnchor":"globalStatusAnchor").appendChild($("status"));
 ["home","editor","game"].forEach(name=>{
 $(name).classList.toggle("hidden",name!==id);
 });
@@ -575,7 +710,8 @@ title:w.title+"（コピー）",
 history:"",
 memory:"",
 draft:"",
-info:emptyInfo()
+info:emptyInfo(),
+scene:cleanScene(),choices:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -618,6 +754,7 @@ syncVoiceControls();
 $("gameSetting").value=w.setting;
 $("memory").value=w.memory;
 $("action").value=w.draft||"";
+$("autonomous").checked=w.autonomous===true;
 
 showPage("game");
 showStory();
@@ -626,10 +763,191 @@ refreshUsage();
 status("");
 }
 
-function showStory(){
-$("story").textContent=current()?.history||"ここから物語が始まります。";
-$("story").scrollTop=$("story").scrollHeight;
+function storyParts(history){
+const parts=[];
+const re=/\n{2}【あなた】\n([\s\S]*?)\n{2}【物語】\n([\s\S]*?)(?=\n{2}【あなた】\n|$)/g;
+let m,last=0;
+while((m=re.exec(history))){if(m.index>last)parts.push({story:history.slice(last,m.index)});parts.push({action:m[1],story:m[2],start:m.index});last=re.lastIndex;}
+if(last<history.length)parts.push({story:history.slice(last)});
+return parts;
 }
+function avatarFor(n){return n?.expressions?.[n.mood]||n?.portrait||"";}
+function renderNarrative(block,body,npcs){
+const lines=body.split("\n");
+let narrator=null;
+for(const line of lines){
+const match=line.trim().match(/^([^「『：:]{1,60})[：:]?\s*[「『](.+)[」』]\s*$/);
+const name=match?.[1]?.trim();
+const n=name&&npcs.find(x=>npcKey(x.name)===npcKey(name));
+if(n){
+narrator=null;
+const bubble=document.createElement("div");bubble.className="speaker";
+const pic=avatarFor(n);
+const avatar=document.createElement(pic?"img":"div");
+if(pic){avatar.src=pic;avatar.alt=n.name;}else{avatar.className="speaker-icon";avatar.textContent=n.name.slice(0,1);}
+const detail=document.createElement("div");
+const speaker=document.createElement("strong");speaker.textContent=n.name;
+const p=document.createElement("p");p.textContent="「"+match[2]+"」";
+detail.append(speaker,p);bubble.append(avatar,detail);block.appendChild(bubble);
+}else{
+if(!narrator){narrator=document.createElement("div");narrator.className="story-turn";block.appendChild(narrator);}
+narrator.textContent+=(narrator.textContent?"\n":"")+line;
+}
+}
+}
+function showStory(){
+cancelStoryEdit();
+const w=current(), box=$("story");box.replaceChildren();
+const parts=storyParts(w?.history||"");
+if(!parts.length){box.textContent="ここから物語が始まります。";}
+for(const p of parts){
+const block=document.createElement("div");block.className="turn";
+if(p.action!==undefined){const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
+renderNarrative(block,p.story,w.info.npcs);box.appendChild(block);
+}
+box.scrollTop=box.scrollHeight;
+renderChoices();refreshStoryControls();
+}
+function refreshStoryControls(){
+const w=current(),checkpoint=w?.undo?.at(-1),blocked=busy||storageBlocked;
+$("reroll").disabled=blocked||!checkpoint||checkpoint.historyLength>=w.history.length||db.usage.count>=db.limit;
+$("undo").disabled=blocked||!checkpoint||checkpoint.historyLength>=w.history.length;
+$("applyStoryEdit").disabled=blocked;
+$("editStoryBtn").disabled=blocked||!storyParts(w?.history||"").some(x=>x.action!==undefined);
+$("advance").disabled=blocked||db.usage.count>=db.limit;
+$("autonomous").disabled=blocked;
+$("genBackground").disabled=blocked||!w?.scene?.place||db.portraitUsage.count>=PORTRAIT_LIMIT;
+$("removeBackground").disabled=blocked||!w?.backgrounds?.[w?.scene?.place];
+$("backgroundFile").disabled=blocked||!w?.scene?.place;
+}
+function renderChoices(){
+const box=$("choices");box.replaceChildren();
+const w=current();if(!w)return;
+for(const choice of w.choices||[]){
+const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=choice;persistDraft();$("action").focus();});
+btn.disabled=busy;box.appendChild(btn);
+}
+}
+function renderScene(w){
+const sc=w.scene;
+$("scenePlace").textContent=sc.place||"場所未確定";
+const meta=$("sceneMeta");meta.replaceChildren();
+for(const val of [sc.date,sc.time,sc.season].filter(Boolean)){const chip=document.createElement("span");chip.textContent=val;meta.appendChild(chip);}
+const banner=$("sceneBanner"),image=w.backgrounds?.[sc.place];
+banner.classList.toggle("has-art",!!image);banner.style.backgroundImage=image?"url("+image+")":"";
+$("sceneInfo").textContent=["現在地："+(sc.place||"未確定"),"日付："+(sc.date||"未確定"),"時刻："+(sc.time||"未確定"),"季節："+(sc.season||"未確定"),"所持品・所持金："+(sc.inventory||"主人公ステータスを参照")].join("\n");
+const map=$("mapList");map.replaceChildren();
+for(const loc of sc.locations){
+const node=document.createElement("li");node.className="map-node"+(loc.name===sc.place?" current-node":"");
+const name=document.createElement("strong");name.textContent=(loc.name===sc.place?"現在地：":"")+loc.name;node.appendChild(name);
+for(const t of [loc.detail,loc.connection&&"つながり："+loc.connection].filter(Boolean)){const d=document.createElement("small");d.textContent=t;node.appendChild(d);}
+map.appendChild(node);
+}
+if(!sc.locations.length){const li=document.createElement("li");li.className="small";li.textContent="物語で判明した場所が記録されます。";map.appendChild(li);}
+$("relationshipInfo").textContent=sc.relations.length?sc.relations.map(r=>r.from+" → "+r.to+"："+r.state).join("\n"):"NPC同士の関係はまだ記録されていません。";
+$("eventInfo").textContent=sc.events.length?"世界の出来事（最新）\n"+sc.events.slice(-8).reverse().map(e=>"・"+e).join("\n"):"世界イベントはまだ記録されていません。";
+renderSlots();refreshStoryControls();
+}
+function renderSlots(){
+const w=current(),list=$("slots");list.replaceChildren();if(!w)return;
+w.slots.forEach((slot,i)=>{
+const node=document.createElement("div");node.className="slot";
+const title=document.createElement("strong");title.textContent="スロット "+(i+1);node.appendChild(title);
+const detail=document.createElement("p");detail.className="small";detail.textContent=slot?new Date(slot.savedAt).toLocaleString("ja-JP")+"｜"+(slot.state.scene.place||"場所未確定"):"未使用";node.appendChild(detail);
+const row=document.createElement("div");row.className="row";
+const save=makeButton("保存","secondary",()=>saveSlot(i)),load=makeButton("ロード","secondary",()=>loadSlot(i)),del=makeButton("削除","danger",()=>deleteSlot(i));
+save.disabled=busy||storageBlocked;load.disabled=del.disabled=busy||storageBlocked||!slot;
+row.append(save,load,del);node.appendChild(row);list.appendChild(node);
+});
+}
+function snapshot(w,withHistory=false){
+const state=cleanState(w,withHistory);
+if(!withHistory)state.info.npcs=state.info.npcs.map(n=>({...n,portrait:"",expressions:{}}));
+return state;
+}
+function restoreCheckpoint(w,cp){
+const out=clone(w),state=cleanState(cp);
+state.info.npcs=state.info.npcs.map(n=>{
+const old=w.info.npcs.find(x=>npcKey(x.name)===npcKey(n.name));
+return old?{...n,portrait:old.portrait,expressions:old.expressions}:n;
+});
+Object.assign(out,state,{history:w.history.slice(0,cp.historyLength),draft:cp.action,setting:cp.setting});
+return out;
+}
+function replaceCurrent(old,next){
+const index=db.works.findIndex(x=>x.id===old.id);if(index<0)return false;
+db.works[index]=next;
+if(!persist()){db.works[index]=old;return false;}
+return true;
+}
+function syncGame(w){
+$("gameSetting").value=w.setting;$("memory").value=w.memory;$("action").value=w.draft;$("autonomous").checked=w.autonomous;
+showStory();renderInfo();
+}
+function undoStory(){
+const w=current(),cp=w?.undo.at(-1);if(busy||storageBlocked||!cp)return;
+if(!confirm("直前の物語・記憶・世界状態を巻き戻しますか？ 消費済みの通信回数は戻りません。"))return;
+const next=restoreCheckpoint(w,cp);next.undo=w.undo.slice(0,-1);
+if(replaceCurrent(w,next)){syncGame(next);status("直前の行動前に戻しました。");}
+}
+async function regenerateStory(){
+const w=current(),cp=w?.undo.at(-1);if(busy||storageBlocked||!cp)return;
+if(!confirm("直前の物語を別の展開に再生成しますか？ 成功するまで現在の物語を保持します。"))return;
+await play({regenerate:true,checkpoint:cp});
+}
+function editLatestStory(){
+const w=current();if(!w||busy||storageBlocked)return;
+const last=storyParts(w.history).at(-1);if(last?.action===undefined)return;
+storyEditSession={id:w.id,history:w.history};
+$("storyEditText").value=last.story;$("storyEditor").classList.toggle("hidden",false);$("storyEditText").focus();
+}
+function cancelStoryEdit(){
+storyEditSession=null;$("storyEditor").classList.add("hidden");
+}
+function commitStoryEdit(){
+const w=current();if(!w||busy||storageBlocked||!storyEditSession)return;
+if(w.id!==storyEditSession.id||w.history!==storyEditSession.history){cancelStoryEdit();status("物語が変わったため編集を開き直してください。");return;}
+const last=storyParts(w.history).at(-1),value=$("storyEditText").value.trim();
+if(!value){status("物語を入力してください。");return;}
+if(value===last.story){cancelStoryEdit();return;}
+const updated=value.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
+const next=clone(w);
+next.history=w.history.slice(0,last.start)+"\n\n【あなた】\n"+last.action+"\n\n【物語】\n"+updated;
+next.revisionNote=("最新の物語をユーザーが修正。修正後の本文を事実として、矛盾する記憶・状態を次の応答で修正する。修正後："+updated).slice(0,1600);
+next.choices=[];next.draft=$("action").value;
+if(replaceCurrent(w,next)){syncGame(next);status("文章を保存しました。次の行動で記録を再照合します。");}
+}
+function saveSlot(i){
+const w=current();if(!w||busy||storageBlocked)return;
+if(w.slots[i]&&!confirm("このスロットを上書きしますか？"))return;
+if(!saveCurrent(true))return;
+const old=w.slots[i];w.slots[i]={savedAt:Date.now(),state:snapshot(w,true),setting:w.setting};
+if(!persist()){w.slots[i]=old;return;}
+renderSlots();status("スロット "+(i+1)+" に保存しました。");
+}
+function loadSlot(i){
+const w=current(),slot=w?.slots[i];if(!slot||busy||storageBlocked)return;
+if(!confirm("このスロットをロードしますか？ 現在の進行は置き換わります。"))return;
+const next={...clone(w),...clone(slot.state),setting:slot.setting,undo:[]};
+if(replaceCurrent(w,next)){syncGame(next);status("スロット "+(i+1)+" をロードしました。");}
+}
+function deleteSlot(i){
+const w=current();if(!w||busy||storageBlocked||!w.slots[i]||!confirm("このスロットを削除しますか？"))return;
+const old=w.slots[i];w.slots[i]=null;if(!persist()){w.slots[i]=old;return;}renderSlots();status("スロットを削除しました。");
+}
+function persistDraft(){
+const w=current();if(!w||busy||storageBlocked)return;
+const prior=w.draft;w.draft=$("action").value;if(!persist())w.draft=prior;
+}
+async function advanceWorld(){
+if(busy||storageBlocked)return;
+const value=prompt("どのくらい時間を進めますか？（例：30分、翌朝、3日）","1時間");
+if(value===null||!value.trim())return;
+if($("action").value.trim()&&!confirm("入力中の行動を時間経過に置き換えますか？"))return;
+$("action").value="時間を進める："+value.trim().slice(0,120)+"。私の意思や行動は決めず、周囲とNPCの変化を描写して。";
+await play();
+}
+
 function inferVoiceGender(n){const t=(str(n.appearance)+" "+str(n.role)+" "+str(n.personality)).toLowerCase();if(/女性|女の子|少女|female|woman|girl/.test(t))return "female";if(/男性|男の子|少年|male|man|boy/.test(t))return "male";return "neutral";}
 function assignNpcVoice(n){if(!n.voiceGender||n.voiceGender==="neutral")n.voiceGender=inferVoiceGender(n);}
 function syncVoiceControls(){if($("voiceEnabled"))$("voiceEnabled").checked=!!db.audio?.enabled;if($("voiceVolume"))$("voiceVolume").value=String(db.audio?.volume??0.8);}
@@ -650,6 +968,7 @@ $("questInfo").textContent=info.quests||"まだ依頼情報がありません。
 $("worldInfo").textContent=info.world||"まだ世界情勢の情報がありません。";
 
 $("npcCount").textContent=info.npcs.length;
+renderScene(w);
 
 const list=$("npcList");
 list.replaceChildren();
@@ -666,9 +985,11 @@ card.className="character";
 const title=document.createElement("h3");
 title.textContent=n.name;
 card.appendChild(title);
-if(n.portrait){const img=document.createElement("img");img.src=n.portrait;img.alt=n.name;img.style.cssText="width:100%;max-width:240px;border-radius:10px;display:block;margin:8px auto";card.appendChild(img);}
+if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:240px;border-radius:10px;display:block;margin:8px auto";card.appendChild(img);}
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
 const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy||storageBlocked;card.appendChild(b);
+const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
+const expression=makeButton("表情画像を生成","secondary",()=>manualExpression(n.name));expression.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;card.appendChild(expression);
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -679,7 +1000,11 @@ detail.textContent=[
 "所属："+(n.affiliation||"不明"),
 "関係："+(n.relationship||"不明"),
 "外見："+(n.appearance||"不明"),
-"現在の状態："+(n.state||"不明")
+"現在の状態："+(n.state||"不明"),
+"目標："+(n.goal||"不明"),
+"気分："+(n.mood||"通常"),
+"好感度："+(n.affinity===null||n.affinity===undefined?"未記録":n.affinity+" / 100"),
+"成長・変化："+(n.growth||"未記録")
 ].join("\n");
 
 card.appendChild(detail);
@@ -731,7 +1056,7 @@ status("ロードに失敗しました。");
 function resetStory(){
 if(busy||storageBlocked)return;
 
-if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？"))return;
+if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？ セーブスロットと背景画像は残ります。"))return;
 
 const w=current();
 if(!w)return;
@@ -742,6 +1067,7 @@ w.history="";
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
+w.scene=cleanScene();w.choices=[];w.undo=[];w.revisionNote="";w.lastActive=0;
 
 if(!persist()){
 Object.assign(w,backup);
@@ -774,11 +1100,15 @@ if(!n)return;
 
 const key=npcKey(n.name);
 const old=map.get(key)||{};
-const merged={...old};
+const merged={...n,...old,portrait:old.portrait||"",expressions:old.expressions||{}};
 
 Object.keys(n).forEach(k=>{
-if(k==="portrait"||k==="appearanceLocked")return;
-if(["role","personality","affiliation","appearance","portraitPrompt"].includes(k)&&usableText(merged[k]))return;
+if(["portrait","appearanceLocked","expressions"].includes(k))return;
+if(k==="portraitPrompt"&&old.appearanceLocked)return;
+if(k==="voiceGender"&&!["female","male","neutral"].includes(raw.voiceGender))return;
+if(k==="affinity"){if(n.affinity!==null)merged.affinity=n.affinity;return;}
+if(k==="mood"&&!MOODS.includes(raw.mood))return;
+if(["role","personality","appearance","portraitPrompt"].includes(k)&&usableText(merged[k]))return;
 if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
 merged[k]=n[k];
 }else if(!merged[k]){
@@ -796,19 +1126,11 @@ return Array.from(map.values());
 }
 
 function validResult(obj){
-return obj&&
-typeof obj==="object"&&
-!Array.isArray(obj)&&
-typeof obj.story==="string"&&
-obj.story.trim()&&
-typeof obj.memory==="string"&&
-typeof obj.player==="string"&&
-Array.isArray(obj.npcs)&&
-typeof obj.party==="string"&&
-typeof obj.quests==="string"&&
-typeof obj.world==="string";
+return obj&&typeof obj==="object"&&!Array.isArray(obj)&&typeof obj.story==="string"&&obj.story.trim()&&/[ぁ-んァ-ヶ一-龯]/.test(obj.story);
 }
-
+function partialResult(obj){
+return !["memory","player","party","quests","world"].every(k=>typeof obj[k]==="string")||!Array.isArray(obj.npcs);
+}
 function repairJson(text){
 let output="";
 let inside=false;
@@ -977,7 +1299,7 @@ seconds+"秒後に自動再通信します。"+
 "（"+(attempt+1)+"/2）"
 );
 
-await sleep(seconds);
+await sleep(seconds*1000);
 status("AIに再接続しています…");
 continue;
 }
@@ -1012,7 +1334,7 @@ status(
 seconds+"秒後に自動再通信します。"
 );
 
-await sleep(seconds);
+await sleep(seconds*1000);
 continue;
 }
 
@@ -1036,7 +1358,10 @@ return reply;
 throw new Error("再通信の上限に達しました。時間を置いてください。");
 }
 
-function buildMessage(w,action){
+function buildMessage(w,action,regenerate=false){
+const away=w.autonomous&&w.lastActive?Math.min(1440,Math.floor((Date.now()-w.lastActive)/60000)):0;
+const npcContext=w.info.npcs.map(({portrait,expressions,...n})=>n);
+
 
 return `
 あなたは自由度の高いAI RPGのゲームマスターです。
@@ -1058,6 +1383,12 @@ return `
 ・世界情勢は時間経過と出来事に応じて自然に変化する。
 ・世界設定を無視した展開を勝手に作らない。
 ・既存の重要な記憶を省略しない。
+・NPC同士にも目的、関係、恋愛、対立、成長、所属の変化がある。プレイヤーの見ていない場所でも自然な範囲で進展する。
+・NPCの会話行は「人物名「セリフ」」の形式（名前＋かぎ括弧）で、地の文と改行して区別する。
+・好感度は実際の出来事に合わせて少しずつ変化させる。恋愛は相互の意思を尊重し、年齢にふさわしい描写にする。
+・日付、時刻、季節、現在地、所持品を矛盾なく管理する。確定済みの場所・関係・出来事を削除しない。
+・選択肢は提案のみ。プレイヤーは自由に別の行動を入力できる。
+・ユーザーが修正した物語は確定事実として優先し、関連する記憶・状態を再照合する。
 
 【作品名】
 ${w.title}
@@ -1072,7 +1403,7 @@ ${w.memory}
 ${w.info.player}
 
 【登録済み人物】
-${JSON.stringify(w.info.npcs.map(({portrait,...n})=>n))}
+${JSON.stringify(npcContext)}
 
 【仲間】
 ${w.info.party}
@@ -1086,6 +1417,13 @@ ${w.info.world}
 【直近の物語】
 ${w.history.slice(-6000)}
 
+【世界の詳細状態】
+${JSON.stringify(w.scene)}
+【修正・再照合指示】
+${w.revisionNote||"なし"}
+【離席経過】
+${away>=15&&!regenerate?"現実で約"+away+"分経過。世界の設定に応じて周囲やNPCの出来事だけを自然に進める。プレイヤーを勝手に動かさない。":"特になし"}
+${regenerate?"【再生成】直前の行動前の状態から、整合性を保ちつつ異なる自然な展開を作る。":""}
 【今回の行動】
 ${action}
 
@@ -1110,12 +1448,23 @@ Markdown、コードブロック、前置きは禁止。
 "relationship":"主人公との関係",
 "appearance":"性別、年齢、種族、髪型、髪色、瞳、体格、顔立ち、服装、特徴を日本語で具体的に",
 "portraitPrompt":"外見と一致する詳細な英語の人物描写",
-"state":"現在の状態"
+"state":"現在の状態",
+"goal":"自分の目的",
+"mood":"通常・笑顔・怒り・悲しみ・驚き のいずれか",
+"affinity":0,
+"growth":"能力や立場、内面の変化"
 }
 ],
 "party":"現在の仲間一覧と人数",
 "quests":"進行中、達成済み、失敗した依頼",
-"world":"世界や勢力の現在の情勢"
+"world":"世界や勢力の現在の情勢",
+"choices":["行動の提案1","行動の提案2","行動の提案3"],
+"scene":{
+"place":"現在地","date":"世界内の日付","time":"時刻","season":"季節","inventory":"所持金・所持品",
+"locations":[{"name":"場所名","detail":"特徴","connection":"他の場所とのつながり"}],
+"relations":[{"from":"人物名","to":"別の人物名","state":"現在の関係・変化"}],
+"events":["今回生じた世界の出来事（プレイヤー不在の出来事を含む）"]
+}
 }
 
 memoryは重要な過去の情報を維持し、原則3000文字以内。
@@ -1125,6 +1474,8 @@ npcsは今回新しく登場した人物、または情報が変化した人物�
 過去の記憶にいる未登録人物も、確認できる情報があれば登録する。
 新規人物や変化がなければnpcsは空配列にする。
 新規NPCの外見は世界観と既知の設定を優先し、未指定の特徴は自然に補完する。既存NPCの外見と英語描写は維持する。portraitPrompt以外は日本語で記述する。
+choicesは3〜4個の短い自由行動案。sceneの場所・人間関係は変更・新規分だけ、eventsは今回の新しい出来事のみ。未確定の情報は空文字にしてよい。
+affinityは -100 〜 100（未知の場合はnull）、moodは定義された5種類のみ。
 JSONを途中で終了しない。
 `;
 }
@@ -1136,119 +1487,75 @@ return text&&
 !["不明","変更なし","更新なし","同上"].includes(text);
 }
 
-async function play(){
+function mergeScene(old,raw){
+if(!raw||typeof raw!=="object")return old;
+const sc=cleanScene(raw),next=cleanScene(old);
+for(const k of ["place","date","time","season","inventory"])if(usableText(sc[k]))next[k]=sc[k];
+const locations=new Map(next.locations.map(x=>[npcKey(x.name),x]));
+for(const x of sc.locations){
+const k=npcKey(x.name),prior=locations.get(k)||{};
+locations.set(k,{name:prior.name||x.name,detail:x.detail||prior.detail||"",connection:x.connection||prior.connection||""});
+}
+if(next.place&&!locations.has(npcKey(next.place)))locations.set(npcKey(next.place),{name:next.place,detail:"",connection:old.place&&old.place!==next.place?old.place:""});
+next.locations=[...locations.values()].slice(-60);
+const relations=new Map(next.relations.map(x=>[npcKey(x.from)+"|"+npcKey(x.to),x]));
+for(const x of sc.relations)relations.set(npcKey(x.from)+"|"+npcKey(x.to),x);
+next.relations=[...relations.values()].slice(-60);
+next.events=[...new Set([...next.events,...sc.events])].slice(-30);
+return next;
+}
+async function play(options={}){
 if(busy||storageBlocked)return;
-
+clearTimeout(draftTimer);
 refreshUsage();
-
 const w=current();
-const action=$("action").value.trim();
-const password=$("password").value;
-
 if(!w)return;
-
-if(!password||!action){
-status("通信設定のパスワードと行動を入力してください。");
-return;
-}
-
-if(db.usage.count>=db.limit){
-status("本日の送信上限に達しました。");
-return;
-}
-
+const regenerate=options.regenerate===true,cp=options.checkpoint;
+const action=regenerate?cp?.action:$("action").value.trim();
+const password=$("password").value;
+if(!password||!action){status("通信設定のパスワードと行動を入力してください。");return;}
+if(db.usage.count>=db.limit){status("本日の送信上限に達しました。");return;}
 busy=true;
-
-$("send").disabled=true;
-$("gameSetting").disabled=true;
-$("memory").disabled=true;
-$("action").disabled=true;
-
-status("AIが物語と記録を生成中…");
-
+$("send").disabled=true;$("gameSetting").disabled=true;$("memory").disabled=true;$("action").disabled=true;
+refreshStoryControls();renderChoices();renderSlots();
+status(regenerate?"別の展開を生成中…":"AIが物語と記録を生成中…");
 const before=clone(w);
-
 try{
-
-w.setting=$("gameSetting").value;
-w.memory=$("memory").value;
-w.draft=action;
-
-if(!persist()){
-Object.assign(w,before);
-throw new Error("保存できないため通信を停止しました。");
+if(!regenerate){
+w.setting=$("gameSetting").value;w.memory=$("memory").value;w.draft=action;
+if(!persist()){Object.assign(w,before);throw new Error("保存できないため通信を停止しました。");}
 }
-
-const message=buildMessage(w,action);
-const reply=await requestAI(password,message);
-const result=parseReply(reply);
-
-const next=clone(w);
-
-if(usableText(result.memory)){
-next.memory=result.memory;
-}
-
-["player","party","quests","world"].forEach(k=>{
-if(usableText(result[k])){
-next.info[k]=result[k];
-}
-});
-
-next.info.npcs=mergeNpcs(
-w.info.npcs,
-result.npcs
-);
+const base=regenerate?restoreCheckpoint(w,cp):w;
+const message=buildMessage(base,action,regenerate);
+const reply=await requestAI(password,message),result=parseReply(reply);
+const next=clone(base);
+if(usableText(result.memory))next.memory=result.memory;
+for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
+next.info.npcs=mergeNpcs(base.info.npcs,result.npcs);
 next.info.npcs.forEach(assignNpcVoice);
-
-next.history+="\n\n【あなた】\n"+action+
-"\n\n【物語】\n"+result.story.trim();
-
-next.draft="";
-
-const index=db.works.findIndex(x=>x.id===w.id);
-
-if(index<0){
-throw new Error("作品データを取得できませんでした。");
-}
-
-db.works[index]=next;
-
-if(!persist()){
-db.works[index]=w;
-
-throw new Error(
-"保存容量が不足している可能性があります。\n今回の物語は確定していません。\n以前の記録と入力内容は保持されています。"
-);
-}
-
-$("memory").value=next.memory;
-$("action").value="";
-
-showStory();
-renderInfo();
-
-status("記憶・図鑑更新／自動セーブ完了！");
-if(db.audio?.enabled)speakText(result.story.trim(),next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
+next.scene=mergeScene(base.scene,result.scene);
+next.choices=cleanChoices(result.choices);
+const escapedAction=action.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
+const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
+next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
+next.draft=regenerate?$("action").value:"";
+next.revisionNote=partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";
+next.lastActive=Date.now();
+next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
+if(!replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
+syncGame(next);
+status(partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！");
+if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const fresh=next.info.npcs.filter(n=>!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)));
 for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}}
 }
-
-}catch(e){
-status(e.message||"予期しないエラーが発生しました。");
-}finally{
-busy=false;
-
-$("gameSetting").disabled=false;
-$("memory").disabled=false;
-$("action").disabled=false;
-
-refreshUsage();
-renderInfo();
+}catch(e){status(e.message||"予期しないエラーが発生しました。");}
+finally{
+busy=false;$("gameSetting").disabled=false;$("memory").disabled=false;$("action").disabled=false;
+refreshUsage();renderChoices();renderInfo();
 }
 }
-
 async function generatePortrait(w,n,password,replace=false){
 if(n.portrait&&!replace)return;
 refreshUsage();
@@ -1274,9 +1581,83 @@ if(portrait.length>90000)throw Error("画像容量超過");
 const previous=n.portrait;
 n.portrait=portrait;
 if(!persist()){n.portrait=previous;throw Error("保存容量不足。物語は保存済みです。");}
-renderInfo();status(n.name+"の画像を保存しました！");
+renderInfo();showStory();status(n.name+"の画像を保存しました！");
 }finally{clearTimeout(timer);}
 }
+function editNpcProfile(name){
+if(busy||storageBlocked)return;
+const n=current()?.info.npcs.find(x=>x.name===name);if(!n)return;
+const personality=prompt("性格・話し方・口調（次の応答から維持）",n.personality);
+if(personality===null)return;
+const goal=prompt("人物の目的",n.goal||"");if(goal===null)return;
+const old={...n};n.personality=trimField(personality,500);n.goal=trimField(goal,500);
+if(!persist()){Object.assign(n,old);return;}
+renderInfo();status("人格と目的を保存しました。");
+}
+async function compressedImage(src,maxSide,quality,maxLength){
+const img=new Image();
+await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像を読み込めませんでした。"));img.src=src;});
+const c=document.createElement("canvas"),scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+let imgData=c.toDataURL("image/jpeg",quality);
+while(imgData.length>maxLength&&quality>0.25){quality-=0.12;imgData=c.toDataURL("image/jpeg",quality);}
+if(imgData.length>maxLength)throw Error("画像容量超過");
+return imgData;
+}
+async function requestImage(promptText,maxSide,quality,maxLength){
+refreshUsage();if(db.portraitUsage.count>=PORTRAIT_LIMIT)throw Error("本日の画像生成上限です。");
+const password=$("password").value;if(!password)throw Error("通信設定のパスワードを入力してください。");
+db.portraitUsage.count++;if(!persist()){db.portraitUsage.count--;throw Error("保存容量不足");}refreshUsage();
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+try{
+const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt:promptText.slice(0,1800)}),signal:controller.signal});
+if(!r.ok)throw Error("画像通信エラー "+r.status);
+const data=await r.json();if(typeof data.image!=="string"||data.image.length>15000000)throw Error("画像形式エラー");
+return await compressedImage("data:image/jpeg;base64,"+data.image,maxSide,quality,maxLength);
+}finally{clearTimeout(timer);}
+}
+async function manualExpression(name){
+const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n||busy||storageBlocked)return;
+if(!n.appearance&&!n.portraitPrompt){status("先に外見を設定してください。");return;}
+const mood=prompt("生成する表情：笑顔 / 怒り / 悲しみ / 驚き","笑顔");
+if(!MOODS.slice(1).includes(mood))return;
+if(n.expressions?.[mood]&&!confirm("この表情を再生成しますか？"))return;
+busy=true;refreshUsage();renderInfo();status(n.name+"の表情を生成中…");
+try{
+const img=await requestImage("Anime visual novel character portrait, one fully clothed character, consistent appearance, plain background, no text. Expression: "+mood+"; Appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese appearance: "+n.appearance,320,0.55,90000);
+const old=n.expressions;n.expressions={...old,[mood]:img};if(!persist()){n.expressions=old;throw Error("保存容量不足");}
+status("表情を保存しました。今後の会話で対応する気分が選ばれると表示されます。");
+}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
+}
+async function generateBackground(){
+const w=current(),place=w?.scene.place;if(!place||busy||storageBlocked)return;
+if(!confirm("現在地「"+place+"」の背景を画像生成しますか？ 画像生成枠を1回消費します。"))return;
+if(!w.backgrounds[place]&&Object.keys(w.backgrounds).length>=20){status("背景の保存上限（20か所）です。不要な背景を削除してください。");return;}
+busy=true;refreshUsage();renderInfo();status("背景を生成中…");
+try{
+const loc=w.scene.locations.find(x=>x.name===place);
+const img=await requestImage("Wide landscape visual novel environment background, detailed scenery, no people, no characters, no text, no watermark. Place: "+place+"; "+(loc?.detail||"")+"; World: "+w.setting.slice(0,700),640,0.6,MAX_SCENE_IMAGE);
+const old=w.backgrounds[place];w.backgrounds[place]=img;if(!persist()){if(old)w.backgrounds[place]=old;else delete w.backgrounds[place];throw Error("保存容量不足");}
+status("現在地の背景を保存しました。");
+}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
+}
+function removeBackground(){
+const w=current(),place=w?.scene.place;if(!place||busy||storageBlocked||!w.backgrounds[place])return;
+const old=w.backgrounds[place];delete w.backgrounds[place];if(!persist()){w.backgrounds[place]=old;return;}
+renderInfo();status("背景を外しました。");
+}
+$("backgroundFile").addEventListener("change",async()=>{
+const w=current(),place=w?.scene.place,file=$("backgroundFile").files[0];
+if(!file||!place||busy||storageBlocked)return;
+if(!w.backgrounds[place]&&Object.keys(w.backgrounds).length>=20){status("背景の保存上限（20か所）です。");$("backgroundFile").value="";return;}
+const url=URL.createObjectURL(file);busy=true;refreshUsage();renderInfo();
+try{
+const image=await compressedImage(url,640,0.6,MAX_SCENE_IMAGE);
+const old=w.backgrounds[place];w.backgrounds[place]=image;if(!persist()){if(old)w.backgrounds[place]=old;else delete w.backgrounds[place];throw Error("保存容量不足");}
+status("背景を保存しました。");
+}catch(e){status(e.message);}finally{URL.revokeObjectURL(url);$("backgroundFile").value="";busy=false;refreshUsage();renderInfo();}
+});
 function editAppearance(name){
 if(busy||storageBlocked)return;
 const n=current()?.info.npcs.find(x=>x.name===name);if(!n)return;
@@ -1363,6 +1744,7 @@ storageBlocked=false;
 currentId=null;
 
 $("dailyLimit").value=db.limit;
+$("autoPortrait").checked=db.autoPortrait!==false;
 $("importFile").value="";
 
 showPage("home");
@@ -1407,7 +1789,7 @@ status("保存データの読み込みに失敗しました。上書き保存を
 }
 
 $("dailyLimit").value=db.limit;
-
+$("autoPortrait").checked=db.autoPortrait!==false;
 refreshUsage();
 renderWorks();
 
@@ -1415,6 +1797,16 @@ if(!storageBlocked)persist();
 }
 
 init();
+$("autoPortrait").addEventListener("change",()=>{const old=db.autoPortrait;db.autoPortrait=$("autoPortrait").checked;if(!persist()){db.autoPortrait=old;$("autoPortrait").checked=old!==false;}});
+$("action").addEventListener("input",()=>{clearTimeout(draftTimer);draftTimer=setTimeout(persistDraft,300);});
+$("action").addEventListener("change",persistDraft);
+window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);persistDraft();});
+$("autonomous").addEventListener("change",()=>{
+const w=current();if(!w||busy||storageBlocked)return;
+const old=w.autonomous,prior=w.lastActive;w.autonomous=$("autonomous").checked;w.lastActive=Date.now();
+if(!persist()){w.autonomous=old;w.lastActive=prior;$("autonomous").checked=old;return;}
+status(w.autonomous?"次回の行動で離席時間を反映します。":"離席時間の反映を停止しました。");
+});
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 $("voiceEnabled").addEventListener("change",saveAudioSettings);
 $("voiceVolume").addEventListener("input",saveAudioSettings);
@@ -1428,3 +1820,4 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
