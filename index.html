@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.9</title>
+<title>AI WORLD｜個人ワールド Ver.8.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -597,7 +597,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.9</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.0</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -650,6 +650,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <textarea id="description" rows="2"></textarea>
 <label>世界観・ゲーム設定</label>
 <textarea id="settingInput" rows="10"></textarea>
+<details><summary>登場予定キャラクター</summary><div id="editorPlans"></div></details>
 <label>サムネイル画像</label>
 <input id="imageInput" type="file" accept="image/*">
 <img id="preview" class="cover hidden">
@@ -678,7 +679,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <textarea id="action" rows="2" aria-label="行動やセリフを入力" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
 </div>
-</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('Phone')"><span class="device-icon phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1 4-2 2c1.2 2.8 3.1 4.7 6 6l2-2 4 1v3c0 1.7-1.4 3-3 3C10.3 20 4 13.7 4 6c0-1.7 1.3-3 3-3Z"/></svg></span><span class="app-name">電話</span></button><button class="device-app" type="button" onclick="selectGameTab('Appraisal')"><span class="device-icon appraisal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="4"/><path d="M12 10v4m-2-2h4"/></svg></span><span class="app-name">鑑定記録</span></button><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePhone" class="device-app-page hidden" role="region" aria-label="電話">
+</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('Phone')"><span class="device-icon phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1 4-2 2c1.2 2.8 3.1 4.7 6 6l2-2 4 1v3c0 1.7-1.4 3-3 3C10.3 20 4 13.7 4 6c0-1.7 1.3-3 3-3Z"/></svg></span><span class="app-name">電話</span></button><button class="device-app" type="button" onclick="selectGameTab('Appraisal')"><span class="device-icon appraisal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="4"/><path d="M12 10v4m-2-2h4"/></svg></span><span class="app-name">鑑定記録</span></button><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Plans')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8"/></svg></span><span class="app-name">登場予定</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePhone" class="device-app-page hidden" role="region" aria-label="電話">
 <header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>電話</h3></header>
 <div id="phoneHome">
 <p class="phone-intro">登録した人物にゲーム内で電話できます。通話は通常の送信枠を使います。</p>
@@ -702,7 +703,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <p id="npcImageUsage" class="small" aria-live="polite"></p>
 <div id="npcList"></div>
 <details id="npcArchivePanel" class="hidden"><summary>削除済みNPC（<span id="npcArchiveCount">0</span>人）・復元</summary><p class="small">図鑑から外した人物です。元の記録・画像は復元できます。</p><div id="npcArchiveList"></div></details>
-</details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
+</details></div><div id="panePlans" class="device-app-page hidden" role="region" aria-label="登場予定キャラクター"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')">‹ 端末</button><h3>登場予定キャラクター</h3></header><div id="gamePlans"></div></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
 <summary>主人公ステータス</summary>
 <div id="playerImagePanel"></div>
 <div id="playerInfo" class="info"></div>
@@ -1384,6 +1385,7 @@ memory:str(w.memory),
 draft:str(w.draft),
 info:normalizedInfo,
 npcArchive,
+plannedNpcs:cleanPlannedNpcs(w.plannedNpcs),
 scene:cleanScene(w.scene),
 choices:cleanChoices(w.choices),
 socialPosts:cleanSocialPosts(w.socialPosts,countTurns(w.history)),
@@ -1518,7 +1520,7 @@ refreshUsage();
 }
 
 const GAME_TABS=["Story","Terminal","Social"];
-const DEVICE_APPS=["Phone","Appraisal","People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
+const DEVICE_APPS=["Phone","Appraisal","People","Plans","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
 let phoneScale=1;
 let viewportHoldUntil=0,restingHeight=0,restingWidth=0,restingLayoutWidth=0,restingScale=1;
@@ -1635,6 +1637,7 @@ const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
 }else if(name==="Social"){const feed=$("paneSocial");feed.scrollTop=0;if(current())renderSocial(current(),true);}
 if(name==="Phone"&&current())renderPhone(current());
 if(name==="Appraisal"&&current())renderAppraisals(current());
+if(name==="Plans"&&current())renderPlanPanel("game",current());
 if(name==="Album"){if(current())renderAlbum(current());}else $("albumGrid").replaceChildren();
 if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
@@ -1745,6 +1748,7 @@ $("editorSave").disabled=false;
 editingId=id;
 
 const w=db.works.find(x=>x.id===id);
+editorPlanDraft=cleanPlannedNpcs(w?.plannedNpcs);renderPlanPanel("editor",w);
 
 $("editorTitle").textContent=w?"作品を編集":"新しい作品";
 $("titleInput").value=w?.title||"";
@@ -1831,6 +1835,7 @@ $("editorSave").disabled=false;
 
 function saveWork(){
 if(imageBusy||storageBlocked)return;
+if($("editorPlans").querySelector(".plan-edit-form")){status("登場予定キャラクターの入力を保存するか、キャンセルしてください。");return;}
 
 const title=$("titleInput").value.trim();
 
@@ -1847,6 +1852,7 @@ id:old?.id||uid(),
 title,
 description:$("description").value,
 setting:$("settingInput").value,
+plannedNpcs:editorPlanDraft,
 cover
 });
 
@@ -1879,7 +1885,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),manualImages:cleanManualImages(),npcArchive:[],revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),manualImages:cleanManualImages({npcs:(w.manualImages?.npcs||[]).filter(n=>plannedNpc(w,n.name))}),npcArchive:[],revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -2411,7 +2417,7 @@ $("devicePlace").textContent=w.scene.place||"場所未確定";
 $("deviceDate").textContent=[w.scene.date,w.scene.time,w.scene.season].filter(Boolean).join(" ・ ")||"日時未確定";
 const image=w.backgrounds?.[w.scene.place]||w.cover||"";
 const wall=$("deviceWallpaper");wall.classList.toggle("hidden",!image);$("terminalHome").classList.toggle("has-wallpaper",!!image);if(image)wall.src=image;else wall.removeAttribute("src");
-renderSocial(w);if(activeGameTab==="Album")renderAlbum(w);if(activeGameTab==="Phone")renderPhone(w);if(activeGameTab==="Appraisal")renderAppraisals(w);
+renderSocial(w);if(activeGameTab==="Album")renderAlbum(w);if(activeGameTab==="Phone")renderPhone(w);if(activeGameTab==="Appraisal")renderAppraisals(w);if(activeGameTab==="Plans")renderPlanPanel("game",w);
 }
 function renderScene(w){
 const sc=w.scene;
@@ -2772,6 +2778,92 @@ function filterNamedNpcUpdates(w,result,action=""){
  });
 }
 
+// Per-work author-side casting list; it is independent of story checkpoints.
+const PLAN_LIMIT=20;
+let editorPlanDraft=[];
+function cleanPlannedNpcs(raw){
+ const out=[],seen=new Set();
+ for(const p of Array.isArray(raw)?raw:[]){
+  const name=trimField(p?.name,100),key=npcKey(name);
+  if(!isPersonalNpcName(name)||seen.has(key))continue;
+  seen.add(key);out.push({name,role:trimField(p.role,200),personality:trimField(p.personality,350),appearance:trimField(p.appearance,500),background:trimField(p.background,600),meetingPlace:trimField(p.meetingPlace,200),meetingCondition:trimField(p.meetingCondition,350)});
+  if(out.length>=PLAN_LIMIT)break;
+ }
+ return out;
+}
+function plannedNpc(w,name){return (w?.plannedNpcs||[]).find(p=>npcKey(p.name)===npcKey(name));}
+function planState(w,p){
+ if((w?.info?.npcs||[]).some(n=>npcKey(n.name)===npcKey(p.name)))return "図鑑登録済み";
+ if(blockedNpcKeys(w).has(npcKey(p.name)))return "図鑑から削除済み";
+ return "未遭遇・登場待ち";
+}
+function pendingPlans(w){return cleanPlannedNpcs(w.plannedNpcs).filter(p=>planState(w,p)==="未遭遇・登場待ち");}
+function savePlanList(mode,w,list){
+ const clean=cleanPlannedNpcs(list);
+ if(mode==="editor"){editorPlanDraft=clean;renderPlanPanel(mode,w);status("登場予定を編集しました。作品を保存すると確定します。");return true;}
+ const live=current();if(!live||live.id!==w.id||busy||storageBlocked)return false;
+ const old=live.plannedNpcs;live.plannedNpcs=clean;
+ if(!persist()){live.plannedNpcs=old;status("保存容量不足。登場予定は更新されませんでした。");return false;}
+ renderPlanPanel(mode,live);status("登場予定を保存しました。AI通信は使用していません。");return true;
+}
+function renderPlanPanel(mode,w){
+ const host=$(mode==="editor"?"editorPlans":"gamePlans");if(!host)return;
+ const list=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(w?.plannedNpcs);
+ const blocked=busy||storageBlocked;
+ host.replaceChildren();
+ const note=document.createElement("p");note.className="small";note.textContent="制作者用の設定です。名前を明かして出会うまでは図鑑に入りません。出会う場所・条件が空なら、自然な機会をAIが判断します。";host.appendChild(note);
+ const add=makeButton("＋ 登場予定を追加（"+list.length+"/"+PLAN_LIMIT+"）","secondary",()=>showPlanForm(mode,w,null));add.disabled=blocked||list.length>=PLAN_LIMIT;host.appendChild(add);
+ if(!list.length){const empty=document.createElement("p");empty.className="small";empty.textContent="まだ登場予定の人物はいません。";host.appendChild(empty);}
+ for(const p of list){
+  const card=document.createElement("div");card.className="character";
+  const title=document.createElement("h4");title.textContent=p.name;card.appendChild(title);
+  const label=document.createElement("p");label.className="small";label.textContent=planState(w,p)+(p.role?" ・ "+p.role:"");card.appendChild(label);
+  const where=document.createElement("p");where.textContent=[p.meetingPlace&&"場所："+p.meetingPlace,p.meetingCondition&&"条件："+p.meetingCondition].filter(Boolean).join(" ／ ")||"自然な出会い";card.appendChild(where);
+  const pic=w&&manualNpcImage(w,p.name);if(pic){const img=document.createElement("img");img.src=pic;img.alt=p.name;img.style.maxWidth="96px";img.style.borderRadius="8px";card.appendChild(img);}
+  const row=document.createElement("div");row.className="row";
+  const edit=makeButton("設定を編集","secondary",()=>showPlanForm(mode,w,p)),del=makeButton("予定から外す","danger",()=>{if(busy||storageBlocked||!confirm(p.name+"の登場予定だけを外しますか？図鑑・物語・画像は保持します。"))return;savePlanList(mode,w,list.filter(x=>npcKey(x.name)!==npcKey(p.name)));});edit.disabled=del.disabled=blocked;row.append(edit,del);card.appendChild(row);
+  if(mode==="game")card.appendChild(npcManualPanel(w,p));
+  host.appendChild(card);
+ }
+}
+function showPlanForm(mode,w,existing){
+ if(busy||storageBlocked)return;
+ const host=$(mode==="editor"?"editorPlans":"gamePlans"),list=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);
+ const prior=host.querySelector(".plan-edit-form");if(prior){if(!confirm("編集中の入力を破棄しますか？"))return;prior.remove();}
+ const form=document.createElement("div");form.className="character plan-edit-form";
+ const fields=[["name","名前（必須）",100,"例：ルミナ"],["role","職業・立場",200,"例：旅の商人"],["personality","性格・口調",350,"例：明るいが秘密主義"],["appearance","外見",500,"髪型、服装、年齢など"],["background","背景・能力・目的",600,"人物の設定や秘密"],["meetingPlace","出会う場所（任意）",200,"例：王都の酒場"],["meetingCondition","出会う条件・きっかけ（任意）",350,"例：主人公が依頼を受けた後"]];
+ const inputs={};
+ for(const [key,label,max,placeholder] of fields){
+  const id="plan-"+mode+"-"+key,lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;const input=document.createElement(key==="name"||key==="role"||key==="meetingPlace"?"input":"textarea");input.id=id;input.maxLength=max;input.placeholder=placeholder;input.value=existing?.[key]||"";if(input.tagName==="TEXTAREA")input.rows=2;if(key==="name"&&existing)input.readOnly=true;inputs[key]=input;form.append(lab,input);
+ }
+ const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");form.appendChild(feedback);
+ const row=document.createElement("div");row.className="row";
+ const save=makeButton(existing?"変更を保存":"登場予定に追加","",()=>{
+  if(busy||storageBlocked)return;
+  const raw=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]));
+  const plan=cleanPlannedNpcs([raw])[0];if(!plan){feedback.textContent="肩書や仮名ではなく、固有の名前を入力してください。";return;}
+  if(!existing&&(list.length>=PLAN_LIMIT||list.some(p=>npcKey(p.name)===npcKey(plan.name)))){feedback.textContent="同じ名前が登録済み、または上限に達しています。";return;}
+  const next=existing?list.map(p=>npcKey(p.name)===npcKey(existing.name)?plan:p):[...list,plan];
+  if(!savePlanList(mode,w,next))feedback.textContent="保存できませんでした。";
+ });
+ row.append(save,makeButton("キャンセル","secondary",()=>form.remove()));form.appendChild(row);
+ host.insertBefore(form,host.children[2]||null);form.scrollIntoView({block:"nearest"});
+}
+function filterPlannedEncounters(w,result,updates,action=""){
+ const pending=new Map(pendingPlans(w).map(p=>[npcKey(p.name),p]));
+ const story=npcKey(str(result?.story));
+ return updates.flatMap(raw=>{
+  const p=pending.get(npcKey(raw.name));if(!p)return [raw];
+  const evidence=npcKey(str(raw.encounterEvidence));
+  // Plans are not visible in the player's book before a genuine, named encounter.
+  if(raw.socialOnly===true||raw.encountered!==true||!evidence||evidence.length>600||!story.includes(evidence)||!evidence.includes(npcKey(p.name)))return [];
+  const next={...raw,name:p.name};
+  for(const k of ["role","personality","appearance"])if(p[k])next[k]=p[k];
+  if(p.appearance){next.portraitPrompt="";next.appearanceLocked=true;} // use the authoritative custom description for generation
+  return [next];
+ });
+}
+
 function mergeNpcs(oldList,newList){
 const map=new Map();
 
@@ -3113,6 +3205,9 @@ ${w.info.player}
 
 【登録済み人物】
 ${JSON.stringify(npcContext)}
+【制作者専用・まだ出会っていない登場予定人物】
+${JSON.stringify(pendingPlans(w))}
+これはゲームマスターだけが知る設定であり、主人公の知識ではない。名前、秘密、外見、予定地や条件を先に本文・記憶・図鑑・SNSへ漏らさない。meetingPlace（場所）とmeetingCondition（条件）が指定されていれば、両方が自然に満たされるまで登場を待つ。未指定なら物語に合う機会に出会わせる。主人公を強制移動させない。毎ターン登場させる必要はなく、新規予定人物は原則一回の行動につき一人まで。本人の性格・背景・外見と名前は設定を尊重する。名前を明かす前に出会った場合はその匿名人物を同一人物として継続し、別の人物として再登場させない。噂・名前だけ・遠方の活動・SNS投稿は出会いと扱わない。実際に対面または直接本人と会話し、名前が判明した時だけnpcsへ登録する。予定人物が登場したらencountered:trueと名前および直接の交流を含むstoryの連続した原文encounterEvidenceを必ず出力する。未遭遇ならnpcsに入れない。
 【図鑑から手動削除された人物名】
 ${JSON.stringify([...blockedNpcKeys(w)])}
 上記の手動削除名は過去の記憶にあってもnpcsへ再登録しない。物語本文の過去の事実は変更しない。
@@ -3168,6 +3263,8 @@ Markdown、コードブロック、前置きは禁止。
 {
 "name":"判明済みの固有名",
 "nameSource":"self / introduced / known / appraisal のいずれか（既存人物の更新は空文字でもよい）",
+"encountered":false,
+"encounterEvidence":"登場予定人物に実際に会い名前が判明した時、その名前と直接交流を含む今回のstory原文。その他は空文字",
 "nameEvidence":"selfは本人の名乗り、introducedは他者の紹介や名前の判明を含むstory原文の連続した引用。knownは既知の名前を含む過去の物語・世界設定・今回の行動の原文。appraisalは鑑定fieldsで名前を明示。既存人物の更新は空文字でもよい",
 "role":"職業や役割",
 "personality":"性格",
@@ -3267,7 +3364,7 @@ const reply=await requestAI(password,message),result=parseReply(reply);
 const next=clone(base);
 if(usableText(result.memory))next.memory=result.memory;
 for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
-const namedNpcUpdates=filterNamedNpcUpdates(base,result,action);
+const namedNpcUpdates=filterPlannedEncounters(base,result,filterNamedNpcUpdates(base,result,action),action);
 next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,namedNpcUpdates));
 updateSocialContacts(next,result);
 next.info.npcs.forEach(assignNpcVoice);
@@ -3492,7 +3589,7 @@ function pickEventImage(){
 }
 function pickManualImage(target){
  const w=current();if(!w||busy||storageBlocked)return;
- if(target.kind==="npc"&&!w.info.npcs.some(n=>n.name===target.name))return;
+ if(target.kind==="npc"&&!w.info.npcs.some(n=>n.name===target.name)&&!plannedNpc(w,target.name))return;
  if(target.kind==="npc"&&!manualNpc(w,target.name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
  const previous=target.kind==="player"?w.manualImages.player:target.kind==="npc"?manualNpcImage(w,target.name,target.mood):"";
  if(previous&&!confirm("登録済みの手動画像を変更しますか？ AI画像はそのまま残ります。"))return;
@@ -3502,7 +3599,7 @@ function updateManualImage(w,target,image){
  const old=w.manualImages,next=cleanManualImages(old);
  if(target.kind==="player")next.player=image;
  else if(target.kind==="npc"){
-  if(!MOODS.includes(target.mood)||!w.info.npcs.some(n=>n.name===target.name))throw Error("対象の人物が見つかりません。");
+  if(!MOODS.includes(target.mood)||(!w.info.npcs.some(n=>n.name===target.name)&&!plannedNpc(w,target.name)))throw Error("対象の人物が見つかりません。");
   let n=next.npcs.find(n=>npcKey(n.name)===npcKey(target.name));
   if(!n){if(!image)return;if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name:target.name,portrait:"",expressions:{}};next.npcs.push(n);}
   if(target.mood==="通常")n.portrait=image;else if(image)n.expressions[target.mood]=image;else delete n.expressions[target.mood];
