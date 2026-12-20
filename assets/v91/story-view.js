@@ -110,7 +110,18 @@ function storyQuoteSpans(body){
 }
 function compileDialogueTokens(body,raw,npcs=[],replay=false){
  const source=str(body),declared=cleanDeclaredDialogue(raw),base=tokenizeNarrative(source,npcs,declared);
- const baseDialogue=base.filter(t=>t.type==="dialogue"),byQuote=new Map(baseDialogue.map(t=>[t.quoteStart,t])),spans=storyQuoteSpans(source),used=new Set();
+ const baseDialogue=base.filter(t=>t.type==="dialogue"),spans=storyQuoteSpans(source),used=new Set();
+ // Recover the common Japanese prose form 名前は「…」 without stripping the
+ // narrative subject or assuming the identity of pronouns/anonymous people.
+ for(const span of spans){
+  if(baseDialogue.some(t=>t.quoteStart===span.quoteStart))continue;
+  const prefix=source.slice(Math.max(0,span.quoteStart-130),span.quoteStart).trimEnd();
+  const subject=prefix.match(/(?:^|[\s。、！？!?…」』])([^\s。、！？!?…「」『』]{1,100})[はがも]$/u);
+  const n=subject?resolveDialogueNpc(npcs,subject[1]):null;
+  if(n)baseDialogue.push({type:"dialogue",start:span.quoteStart,...span,name:n.name,npc:n});
+ }
+ baseDialogue.sort((a,b)=>a.quoteStart-b.quoteStart);
+ const byQuote=new Map(baseDialogue.map(t=>[t.quoteStart,t]));
  for(const d of declared){
   if(!d.quote)continue;
   const matches=spans.filter(t=>t.quote===d.quote);
