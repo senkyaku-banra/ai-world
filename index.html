@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.8</title>
+<title>AI WORLD｜個人ワールド Ver.7.9</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -597,7 +597,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.8</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.9</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -698,6 +698,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 </div>
 <div id="paneAppraisal" class="device-app-page hidden" role="region" aria-label="鑑定記録"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>鑑定記録</h3></header><p class="appraisal-intro">物語で「〇〇を鑑定」「スキルを確認」「得意武器を調べる」などと入力すると、世界観に合う情報が記録されます。</p><div class="appraisal-archive-head"><h4>鑑定履歴</h4><span id="appraisalCount">0件</span></div><div id="appraisalList"></div></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
 <summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
+<p class="small">新しい人物は名前が判明すると自動登録されます。</p>
 <p id="npcImageUsage" class="small" aria-live="polite"></p>
 <div id="npcList"></div>
 <details id="npcArchivePanel" class="hidden"><summary>削除済みNPC（<span id="npcArchiveCount">0</span>人）・復元</summary><p class="small">図鑑から外した人物です。元の記録・画像は復元できます。</p><div id="npcArchiveList"></div></details>
@@ -2565,7 +2566,7 @@ const list=$("npcList");
 list.replaceChildren();renderNpcArchive(w);
 
 if(!info.npcs.length){
-list.textContent="人物と出会うと自動登録されます。";
+list.textContent="人物の名前が判明すると自動登録されます。";
 return;
 }
 
@@ -2732,6 +2733,43 @@ status("物語を初期化しました。");
 
 function npcKey(name){
 return name.normalize("NFKC").trim().toLowerCase();
+}
+
+// New registrations require a personal name actually known in the story.
+// Existing records are intentionally not migrated or removed.
+function isPersonalNpcName(value){
+ const name=npcKey(str(value)).replace(/\s+/g,"");
+ if(!name||/[?？「」『』。！？\r\n]/.test(name)||/(?:名前|氏名|本名)(?:が|は)?(?:不明|未判明|未確認|未定|未公開|なし)|(?:仮名|匿名|名無し|未命名)[(（:：]/.test(name))return false;
+ const simple=name.replace(/^(?:謎の|正体不明の|通りすがりの|近くの|見知らぬ|名無しの|無名の|名前のない|名前不明の|年老いた|若い|年配の|不明な|無口な|怪しい|美しい|背の高い|黒髪の|金髪の|白髪の|赤髪の|青髪の|一人の|二人目の|ギルドの|村の|街の|町の|酒場の|店の|受付の|宿の|城の|門の)+/,"").replace(/(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?:[a-z0-9]+|[一二三四五六七八九十]+号?|[甲乙丙])$/u,"").replace(/(?:さん|ちゃん|くん|君|様|殿|氏|その[一二三四五六七八九十0-9]+)$/,"");
+ if(/^(?:名無し|無名|名前不明|名前未判明|未命名|不明|未確認|未判明|未公開|匿名|仮名|モブ|npc|unknown|unnamed|none|未設定|未登録|人物|誰か|相手|彼|彼女|主人公|プレイヤー|男|女|男性|女性|青年|少年|少女|老人|老女|子供|子ども|おじさん|おばさん|店員|客|客人|門番|村人|町人|街の人|住民|市民|冒険者|旅人|兵士|騎士|商人|受付嬢|受付係|受付|通行人|衛兵|店主|マスター|女将|従業員|職員|使用人|執事|メイド|侍女|給仕|男の人|女の人|魔法使い|魔術師|戦士|盗賊|山賊|傭兵|僧侶|神官|女神|神|王|王様|国王|王女|王子|領主|村長|町長|隊長|団長|ギルドマスター|医者|医師|看護師|教師|先生|学生|生徒|警官|警察官|刑事|運転手|案内人|配達員|記者|研究者|怪物|魔物|敵|仲間|友人|父|母|兄|姉|弟|妹|お父さん|お母さん)$/.test(simple))return false;
+ if(/^(?:名無し|無名|名前不明|名前未判明|未命名|正体不明|謎の人物|不明な人物|モブ)(?:の.*)?$/.test(name))return false;
+ if(/^(?:[a-z]|\d+|(?:npc|mob|unknown|unnamed)[_\-]?\d+)$/.test(name))return false;
+ return true;
+}
+function filterNamedNpcUpdates(w,result,action=""){
+ const existing=new Set((w.info?.npcs||[]).map(n=>npcKey(n.name)));
+ const story=npcKey(str(result?.story)),prior=npcKey(str(w.history)),setting=npcKey(str(w.setting)),playerAction=npcKey(str(action));
+ return (Array.isArray(result?.npcs)?result.npcs:[]).filter(raw=>{
+  if(!raw||typeof raw.name!=="string")return false;
+  const name=npcKey(raw.name);
+  if(existing.has(name))return true; // retain previously recorded people and their images
+  if(!isPersonalNpcName(raw.name))return false;
+  const source=raw.nameSource,evidence=npcKey(str(raw.nameEvidence));
+  if(source==="appraisal"){
+   if(!appraisalIntent(action)&&!/鑑定(?:が|を|結果|スキル)|解析結果|スキャン結果|ステータス(?:画面|が表示)/.test(str(result.story)))return false;
+   return (Array.isArray(result.appraisals)?result.appraisals:[]).some(a=>a?.kind==="人物"&&["success","partial"].includes(a.status)&&Array.isArray(a.fields)&&a.fields.some(f=>/^(?:名前|氏名|姓名|本名|通称|名|人物名)$/.test(str(f?.label).trim())&&npcKey(str(f?.value))===name));
+  }
+  if(!evidence||evidence.length>600||!evidence.includes(name))return false;
+  if(source==="self"||source==="introduced"){
+   if(!story.includes(evidence))return false;
+   // A dialogue speaker label alone is not proof that the player learned the name.
+   // Accept words inside a spoken quote, or explicit narration of the revelation.
+   const spoken=[...evidence.matchAll(/[「『]([^」』]+)[」』]/g)].some(m=>m[1].includes(name));
+   return spoken||/(?:名乗|名前|本名|氏名|名は|名を|という名|と名づけ|と名付け|と呼ばれ|と紹介|と判明|と明か|と名告)/.test(evidence);
+  }
+  if(source==="known")return story.includes(name)&&(prior.includes(evidence)||setting.includes(evidence)||playerAction.includes(evidence));
+  return false;
+ });
 }
 
 function mergeNpcs(oldList,newList){
@@ -3023,7 +3061,11 @@ return `
 ・NPCは性格、目的、意思を持ち自律的に行動する。ただし自律性とは主人公への常時反応ではない。主人公と無関係な仕事、生活、仲間、目的も持ち、必要な時だけ関わる。
 ・人物名、人数、所属、関係性を混同しない。
 ・過去の重要な出来事を維持する。
-・NPCの死亡や離脱も図鑑に記録し、人物自体は消さない。
+・登録済みNPCの死亡や離脱も図鑑に記録し、人物自体は消さない。
+・初対面のNPCは、自然な自己紹介ができる場面なら本人から自分の固有名を名乗らせる。主人公に名前を尋ねる行動を強制しない。店員・通行人など一時的な人物や、名乗りを拒む人物に無理に名前を与えない。
+・一度名乗った人物に毎回自己紹介をさせない。名乗りが不自然な状況では次の自然な機会まで待つ。
+・名前が判明するまでは地の文・セリフの話者名を「受付嬢」「兵士」等の役割で統一し、npcsには出さない。AIだけが知る名前を先に地の文、話者ラベル、記憶、SNS等に出さない。明かされない限り匿名のまま。肩書、役割、番号、仮の識別名は人物名として登録しない。
+・新規図鑑登録は本人の自己紹介を優先し、他者の紹介・明示的な名前の判明・正当な鑑定結果・プレイヤーがすでに知る設定上の名前でも可。名乗りや判明の発言・描写をstory本文に実際に書き、nameSourceとnameEvidenceを付ける。名前を話者ラベルに書くだけでは判明扱いにしない。登録は固有名のみ、役割や敬称を付けない。
 ・再会したNPCには以前の名前を使用する。同一人物を敬称・愛称・別表記・肩書だけの違いで新規登録しない。別人である根拠がある場合のみ新規登録する。
 ・不明な情報は不明とする。
 ・確定済みの人物設定を理由なく変更しない。
@@ -3050,7 +3092,7 @@ return `
 ・世界内SNSのNPC自動投稿は、主人公が直接交流した重要人物のうち、今回の物語で現在進行形の出来事に実際に関与する人物のみ。昔会っただけの人物、別の土地や過去の章にいる人物、噂や回想や名前が出ただけの人物、現在の展開と関係のない仲間は自動投稿しない。毎ターン最大2人。該当者や投稿する理由がなければ0件。主人公自身の投稿はアプリで本人が行う。
 ・activeSocialNpcsには、今回のstoryで主人公と実際に会話・同行・共同の行動をした、または通信・具体的な事件への関与によって現在の展開に実際の影響を与えた重要人物だけを入れる。見守り・観察・監視・遠方からの独り言・感想・SNS投稿自身は関与の証拠にならない。対象者の名前はstory本文にも明記する。対象がいなければ[]。socialPostsのauthorはこの配列に含まれる人物だけ。SNSのために物語や登場人物を強制的に追加しない。
 ・各自動投稿にはengagement（present=同席し実際に交流または共同行動、contact=実際に本人に届いた通信・連絡、impact=具体的な新事件で主人公の展開に影響）とevidence（投稿そのものや感想ではなく、本人の名前と具体的関与を含むstory本文の連続した原文）を必ず添える。根拠がなければ投稿しない。
-・npcsのsocialContactは、主人公が実際に直接会話・交流した物語上重要な人物だけtrue。名前が出ただけ、遠方の有名人、単なる通行人や一時的なモブ、SNSのみで判明した人物はfalse。今回初めて重要な交流をした本人はstoryに名前を明記し、npcsのsocialContactをtrueにして登録・更新する。既にtrueの人物は維持する。自動投稿者はsocialContactがtrueかつactiveSocialNpcsに含まれる人物だけ。死亡済みなど投稿できない人物を除く。
+・npcsのsocialContactは、主人公が実際に直接会話・交流した物語上重要な人物だけtrue。名前が出ただけ、遠方の有名人、単なる通行人や一時的なモブ、SNSのみで判明した人物はfalse。今回初めて重要な交流をした本人は自然な自己紹介などで名前が判明した場合に限り、storyに名前を明記し、npcsのsocialContactをtrueにして登録・更新する。既にtrueの人物は維持する。自動投稿者はsocialContactがtrueかつactiveSocialNpcsに含まれる人物だけ。死亡済みなど投稿できない人物を除く。
 ・投稿は人物本人の一人称・性格・口調で、現在していること、気になった変化、噂への反応、他人との交流などを日本語の短文で書く。自分が知り得ない秘密やプレイヤーの内心を書かない。事実や時系列と矛盾させない。
 ・現代のSNSが存在しない世界では、魔法の通信端末、掲示板、手紙など世界観に合う形式で自然に扱う。投稿のためだけにストーリーを強制しない。
 ・投稿は0〜2件。投稿のために新規人物を作らない。同じ人物の自動投稿は直近2ターンにあれば今回は行わない。直近の投稿と同じ内容・愚痴・反応も繰り返さない。プレイヤーからの直接のSNS返信・電話はこの間隔制限の対象外。投稿する必要がなければ0件でよい。
@@ -3124,7 +3166,9 @@ Markdown、コードブロック、前置きは禁止。
 "player":"主人公名、現在地、日時、体力、能力、所持金、所持品",
 "npcs":[
 {
-"name":"人物名",
+"name":"判明済みの固有名",
+"nameSource":"self / introduced / known / appraisal のいずれか（既存人物の更新は空文字でもよい）",
+"nameEvidence":"selfは本人の名乗り、introducedは他者の紹介や名前の判明を含むstory原文の連続した引用。knownは既知の名前を含む過去の物語・世界設定・今回の行動の原文。appraisalは鑑定fieldsで名前を明示。既存人物の更新は空文字でもよい",
 "role":"職業や役割",
 "personality":"性格",
 "affiliation":"所属",
@@ -3158,8 +3202,8 @@ Markdown、コードブロック、前置きは禁止。
 memoryは重要な過去の情報を維持し、原則3000文字以内。
 player、party、quests、worldは更新後の全情報を簡潔に記述する。
 変化がない項目は以前の情報をそのまま記述する。
-npcsは今回新しく登場した人物、または情報が変化した人物だけ出力する。
-過去の記憶にいる未登録人物も、確認できる情報があれば登録する。
+npcsは今回名前が判明した新規人物、または情報が変化した登録済み人物だけ出力する。匿名人物は記憶で役割を維持し、図鑑に登録しない。
+過去の未登録人物は今回実際に関わり、既知の固有名が確認できる場合のみknownとして登録する。AIが記憶内で勝手に付けた名前や、未開示の設定名だけでは登録しない。
 新規人物や変化がなければnpcsは空配列にする。
 新規NPCの外見は世界観と既知の設定を優先し、未指定の特徴は自然に補完する。既存NPCの外見と英語描写は維持する。portraitPrompt以外は日本語で記述する。
 choicesは3〜4個の短い自由行動案。sceneの場所・人間関係は変更・新規分だけ、eventsは今回の新しい出来事のみ。未確定の情報は空文字にしてよい。
@@ -3223,7 +3267,8 @@ const reply=await requestAI(password,message),result=parseReply(reply);
 const next=clone(base);
 if(usableText(result.memory))next.memory=result.memory;
 for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
-next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,result.npcs));
+const namedNpcUpdates=filterNamedNpcUpdates(base,result,action);
+next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,namedNpcUpdates));
 updateSocialContacts(next,result);
 next.info.npcs.forEach(assignNpcVoice);
 next.scene=mergeScene(base.scene,result.scene);
@@ -3244,7 +3289,7 @@ syncGame(next);
 status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
-const candidates=autoPortraitCandidates(w,next,result.npcs,result.story);
+const candidates=autoPortraitCandidates(w,next,namedNpcUpdates,result.story);
 for(const n of candidates.slice(0,2)){
  if(db.portraitUsage.count>=PORTRAIT_LIMIT-PORTRAIT_MANUAL_RESERVE){imageStatus("手動生成用に残りの画像枠を確保しています。");break;}
  try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}
