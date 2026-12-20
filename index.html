@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.1</title>
+<title>AI WORLD｜個人ワールド Ver.7.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:0.0625rem solid #41334e;border-radius:0.625rem;padding:0.625rem;margin:0.5rem 0}
 @media(max-width:500px){body{padding:0.5625rem}h1{font-size:1.5625rem}.grid{gap:0.5rem}.workbody{padding:0.5rem}.game-actions{position:relative}.story-tools button{font-size:0.75rem}#story{max-height:55dvh}.speaker img,.speaker-icon{width:2.5rem;height:3rem;flex-basis:2.5rem}}
 
-/* Ver.7.1: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.7.2: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(0.75rem,env(safe-area-inset-top)) max(0.75rem,env(safe-area-inset-right)) max(1.125rem,env(safe-area-inset-bottom)) max(0.75rem,env(safe-area-inset-left))}
 button,input,textarea{font-size:1rem}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:0.25rem}.game-header button{padding:0.375rem}.game-nav button{font-size:0.625rem}.game-actions #send{min-width:4.0625rem;padding:0.4375rem}.story-tools button{font-size:0.6875rem}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.7.1 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.7.2 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:1.0625rem;--nav-icon:1.6875rem;--nav-height:4.5rem;
  --tool-font:1.0625rem;--tool-height:3.25rem;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.7.1 — world device and in-world social timeline. */
+/* Ver.7.2 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:1rem 0.8125rem 1.25rem;border-radius:1.4375rem;background:#1a233c;border:0.0625rem solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -387,7 +387,7 @@ body.touch-composer.composing .story-tools,
 body.touch-composer.composing #choices,
 body.touch-composer.composing .game-nav{display:none}
 
-/* Ver.7.1 — calm, high-contrast typography and truly phone-sized controls. */
+/* Ver.7.2 — calm, high-contrast typography and truly phone-sized controls. */
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:var(--control-font);background:#101119;color:#f5f3fa}
 #story{background:#181923;border:0.0625rem solid #3e394d;line-height:1.85;padding:0.875rem 0.8125rem;scroll-padding-bottom:0.875rem;border-radius:0.875rem}
 .story-turn{color:#f1eef7;line-height:1.85;font-weight:400}
@@ -526,7 +526,7 @@ body.touch-composer.sns-composing #paneSocial .social-head,body.touch-composer.s
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.1</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.2</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -779,7 +779,7 @@ function socialPostKey(p){return p.kind==="player"?"player|"+p.id:p.turn+"|"+npc
 function legacySocialContact(n,history){
  if(n.socialOnly||!history||/^(?:謎の|通りすがりの)?(?:男|女|男性|女性|店員|客|門番|村人|冒険者|兵士|商人|受付嬢|受付|通行人|衛兵|老人|少女|少年|店主|子供|子ども)(?:[A-ZＡ-Ｚ0-9０-９])?$/.test(n.name))return false;
  const k=npcKey(n.name);
- return storyParts(history).some(p=>p.story.split("\n").some(line=>{const m=dialogueMatch(line);return m&&npcKey(m[1])===k;}));
+ return storyParts(history).some(p=>tokenizeNarrative(p.story,[n]).some(t=>t.type==="dialogue"&&npcKey(t.name)===k));
 }
 function updateSocialContacts(next,result){
  const rawByName=new Map((Array.isArray(result.npcs)?result.npcs:[]).filter(x=>x&&typeof x.name==="string").map(x=>[npcKey(x.name),x]));
@@ -883,9 +883,9 @@ for(const row of Array.isArray(raw)?raw.slice(-1000):[]){
  for(const item of row.lines.slice(0,50)){
   const name=trimField(item?.name,60);
   if(!name||!Number.isInteger(item.line)||item.line<1||item.line>100||!MOODS.includes(item.mood)||seen.has(item.line))continue;
-  seen.add(item.line);lines.push({line:item.line,name,mood:item.mood});
+  seen.add(item.line);lines.push({line:item.line,name,mood:item.mood,...(Number.isInteger(item.start)&&item.start>=0&&item.start<=1000000?{start:item.start}:{})});
  }
- if(lines.length)turns.set(row.turn,{turn:row.turn,lines});
+ if(lines.length)turns.set(row.turn,{turn:row.turn,lines,...(row.format===2?{format:2}:{})});
 }
 return [...turns.values()].sort((a,b)=>a.turn-b.turn);
 }
@@ -1470,51 +1470,145 @@ if(/驚|まさか|信じられない|えっ|ええっ|うそ[！!?？]|嘘[！!?
 if(/嬉し|うれし|笑顔|ありがとう|やった[！!]|よかった|楽しい|おめでとう|ふふ[っ！!、。]|あはは/.test(text))return "笑顔";
 return "通常";
 }
-function matchDialogueMoods(body,raw){
- const declared=cleanDialogueMoods([{turn:1,lines:raw}])[0]?.lines||[];
- const matches=[];let line=0;
- for(const text of body.split("\n")){
-  const m=dialogueMatch(text);if(!m)continue;
-  line++;
-  const name=m[1].trim();
-  const mood=declared.find(x=>x.line===line&&npcKey(x.name)===npcKey(name))?.mood||inferDialogueMood(m[2]);
-  matches.push({line,name,mood});
+// Find actual speaker labels before a quotation, including labels within narration.
+// Keep the original source positions and quotation punctuation for replay and old saves.
+function dialogueClosingQuote(body,start){
+ const stack=[body[start]==="「"?"」":"』"];
+ for(let i=start+1;i<body.length;i++){
+  const c=body[i];
+  if(c==="「"||c==="『")stack.push(c==="「"?"」":"』");
+  else if(c===stack.at(-1)){stack.pop();if(!stack.length)return i;}
  }
- return matches;
+ return -1;
 }
-function renderNarrative(block,body,npcs,declared=[]){
-const lines=body.split("\n"),moods=matchDialogueMoods(body,declared);
-let narrator=null,lineIndex=0;
-for(const line of lines){
-const match=dialogueMatch(line);
-const name=match?.[1]?.trim();
-const emotion=match?moods[lineIndex++]?.mood||"通常":"通常";
-const n=name&&npcs.find(x=>npcKey(x.name)===npcKey(name));
-if(n){
-narrator=null;
-const bubble=document.createElement("div");bubble.className="speaker";
-bubble.setAttribute("data-speaker-tone",String(speakerTone(n.name)));
-bubble.setAttribute("data-speaker-mood",emotion);
-const pic=n.expressions?.[emotion]||n.portrait||"";
-const avatar=document.createElement(pic?"img":"div");
-if(pic){avatar.src=pic;avatar.alt=n.name+"・"+(n.expressions?.[emotion]?emotion:"通常");}else{avatar.className="speaker-icon";avatar.textContent=n.name.slice(0,1);}
-const detail=document.createElement("div");
-const head=document.createElement("div");head.className="speaker-heading";
-const speaker=document.createElement("strong");speaker.textContent=n.name;head.appendChild(speaker);
-if(emotion!=="通常"){const mood=document.createElement("span");mood.className="speaker-mood";mood.textContent=emotion;head.appendChild(mood);}
-const p=document.createElement("p");p.textContent="「"+match[2]+"」";
-detail.append(head,p);bubble.append(avatar,detail);block.appendChild(bubble);
-}else{
-if(!narrator){narrator=document.createElement("div");narrator.className="story-turn";block.appendChild(narrator);}
-narrator.textContent+=(narrator.textContent?"\n":"")+line;
+function speakerLabel(raw){
+ const t=raw.trim();
+ if(t.startsWith("【")&&t.endsWith("】"))return {name:t.slice(1,-1).trim(),wrapped:true};
+ if(t.startsWith("**")&&t.endsWith("**"))return {name:t.slice(2,-2).trim(),wrapped:true};
+ return {name:t,wrapped:false};
 }
+function explicitUnknownSpeaker(name,strong,marked){
+ if(!name||name.length>30||/^(?:あなた|主人公|プレイヤー|ナレーション|地の文|システム|選択肢|タイトル|メニュー|アイテム|スキル|クエスト|イベント|依頼|説明|名前|セリフ|物語|彼|彼女|彼ら|それ|これ|ここ|そこ)$/.test(name))return false;
+ if(marked&&/^[\p{L}\p{N}ー・\-・'’ .]{1,30}$/u.test(name))return true;
+ // Unregistered names are rendered only when the label is unambiguous.
+ // Plain prose (e.g. 彼女は「…」) must remain narration.
+ return strong&&/^[ァ-ヺー・]{2,30}$/u.test(name.normalize("NFKC"));
 }
+function findDialogueSpeaker(body,floor,open,names){
+ let end=open;
+ while(end>floor&&/\s/.test(body[end-1]))end--;
+ let colon=false;
+ if(end>floor&&/[：:]/.test(body[end-1])){
+  colon=true;end--;while(end>floor&&/\s/.test(body[end-1]))end--;
+ }
+ if(end<=floor)return null;
+ let fallback=null,declaredMatch=null;
+ for(let i=Math.max(floor,end-120);i<end;i++){
+  if(i>floor&&!/[\s。！？!?…、,.：:;；」』）)\]】]/.test(body[i-1]))continue;
+  const raw=body.slice(i,end);
+  if(raw!==raw.trim()||/[\r\n]/.test(raw))continue;
+  const label=speakerLabel(raw),name=label.name;
+  if(!name||name.length>100)continue;
+  const recognized=names.get(npcKey(name));
+  if(recognized?.npc)return {start:i,name:recognized.name,npc:recognized.npc};
+  if(recognized&&!declaredMatch)declaredMatch={start:i,name:recognized.name,npc:null};
+  const preceding=body.slice(Math.max(floor,i-120),i).trimEnd();
+  const strong=i===floor||!preceding||/[。！？!?…」』]$/.test(preceding)||/[\r\n]\s*$/.test(body.slice(Math.max(floor,i-120),i));
+  if(!fallback&&explicitUnknownSpeaker(name,strong,colon||label.wrapped)&&strong)fallback={start:i,name,npc:null};
+ }
+ return declaredMatch||fallback;
+}
+function tokenizeNarrative(body,npcs=[],declared=[]){
+ const source=str(body),names=new Map(),tokens=[];
+ for(const row of Array.isArray(declared)?declared:[]){
+  const name=trimField(row?.name,100);if(name&&!/[。！？!?「」『』\r\n]/.test(name))names.set(npcKey(name),{name,npc:null});
+ }
+ for(const npc of Array.isArray(npcs)?npcs:[]){if(npc?.name)names.set(npcKey(npc.name),{name:npc.name,npc});}
+ let cursor=0,scan=0;
+ while(scan<source.length){
+  const j=source.slice(scan).search(/[「『]/);if(j<0)break;
+  const open=scan+j,close=dialogueClosingQuote(source,open);
+  if(close<0){scan=open+1;continue;}
+  const speaker=findDialogueSpeaker(source,cursor,open,names);
+  if(speaker&&source.slice(open+1,close).trim()){
+   if(speaker.start>cursor)tokens.push({type:"narration",text:source.slice(cursor,speaker.start),start:cursor,end:speaker.start});
+   tokens.push({type:"dialogue",...speaker,text:source.slice(open+1,close),quote:source.slice(open,close+1),end:close+1});
+   cursor=close+1;
+  }
+  scan=close+1;
+ }
+ if(cursor<source.length)tokens.push({type:"narration",text:source.slice(cursor),start:cursor,end:source.length});
+ return tokens;
+}
+function cleanDeclaredDialogue(raw){return cleanDialogueMoods([{turn:1,lines:raw}])[0]?.lines||[];}
+function matchDialogueMoods(body,raw,npcs=[]){
+ const declared=cleanDeclaredDialogue(raw);
+ return tokenizeNarrative(body,npcs,declared).filter(x=>x.type==="dialogue").map((t,i)=>{
+  const line=i+1;
+  const mood=declared.find(x=>x.line===line&&npcKey(x.name)===npcKey(t.name))?.mood||inferDialogueMood(t.text);
+  return {line,name:t.name,mood,start:t.start};
+ });
+}
+// Version 6.9–7.1 indexed only whole-line quotes. Don't apply those indexes
+// to newly discovered inline dialogue, which could belong to another speaker.
+function legacyDialogueMoodMap(body,tokens,declared){
+ const byStart=new Map(tokens.filter(t=>t.type==="dialogue").map(t=>[t.start,t]));
+ const result=new Map();let offset=0,ordinal=0;
+ for(const line of str(body).split("\n")){
+  const m=dialogueMatch(line);
+  if(m){
+   ordinal++;
+   const start=offset+line.search(/\S/),end=offset+line.trimEnd().length;
+   const token=byStart.get(start);
+   const mood=declared.find(x=>x.line===ordinal&&npcKey(x.name)===npcKey(m[1].trim()))?.mood;
+   if(token&&token.end===end&&npcKey(token.name)===npcKey(m[1].trim())&&mood)result.set(start,mood);
+  }
+  offset+=line.length+1;
+ }
+ return result;
+}
+function storyDialogueTokens(body,npcs,record){
+ const declared=cleanDeclaredDialogue(Array.isArray(record)?record:record?.lines);
+ const tokens=tokenizeNarrative(body,npcs,record?.format===2?declared:[]);
+ const legacy=record?.format!==2?legacyDialogueMoodMap(body,tokens,declared):null;
+ const offsets=new Map(declared.filter(x=>Number.isInteger(x.start)).map(x=>[x.start,x]));
+ for(const t of tokens){
+  if(t.type!=="dialogue")continue;
+  const d=offsets.get(t.start);
+  const stored=legacy?legacy.get(t.start):d&&npcKey(d.name)===npcKey(t.name)?d.mood:undefined;
+  t.mood=stored||inferDialogueMood(t.text);
+ }
+ return tokens;
+}
+function renderNarrative(block,body,npcs,record){
+ const tokens=storyDialogueTokens(body,npcs,record);
+ for(const t of tokens){
+  if(t.type==="narration"){
+   if(!t.text.trim())continue;
+   const narrator=document.createElement("div");narrator.className="story-turn";
+   narrator.textContent=t.text.trim();block.appendChild(narrator);continue;
+  }
+  const n=t.npc,name=t.name,emotion=t.mood;
+  const bubble=document.createElement("div");bubble.className="speaker";
+  bubble.setAttribute("data-speaker-tone",String(speakerTone(name)));
+  bubble.setAttribute("data-speaker-mood",emotion);
+  const pic=n?.expressions?.[emotion]||n?.portrait||"";
+  const avatar=document.createElement(pic?"img":"div");
+  if(pic){avatar.src=pic;avatar.alt=name+"・"+(n?.expressions?.[emotion]?emotion:"通常");}
+  else{avatar.className="speaker-icon";avatar.textContent=Array.from(name)[0]||"?";}
+  const detail=document.createElement("div");
+  const head=document.createElement("div");head.className="speaker-heading";
+  const speaker=document.createElement("strong");speaker.textContent=name;head.appendChild(speaker);
+  if(emotion!=="通常"){const mood=document.createElement("span");mood.className="speaker-mood";mood.textContent=emotion;head.appendChild(mood);}
+  const p=document.createElement("p");p.textContent=t.quote;
+  detail.append(head,p);bubble.append(avatar,detail);block.appendChild(bubble);
+ }
 }
 function showStory(){
 cancelStoryEdit();
 const w=current(), box=$("story");box.replaceChildren();
 const parts=storyParts(w?.history||"");
-const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x.lines]));
+const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x]));
 if(!parts.length){box.textContent="ここから物語が始まります。";}
 let turn=0;
 for(const p of parts){
@@ -2360,7 +2454,7 @@ return `
 ・既存の重要な記憶を省略しない。
 ・NPC同士にも目的、関係、恋愛、対立、成長、所属の変化がある。プレイヤーの見ていない場所でも自然な範囲で進展する。
 ・NPCの会話行は「人物名「セリフ」」の形式（名前＋かぎ括弧）で、地の文と改行して区別する。
-・dialogueMoodsはstory内の名前付き会話行を上から1、2、3…と数え、各セリフの瞬間の表情（通常・笑顔・怒り・悲しみ・驚き）をname、line、moodで記録する。地の文は数えない。同じ人物が複数回話す場合もセリフごとに判断する。会話がなければ空配列。
+・dialogueMoodsはstory内の人物名付きセリフを出現順に1、2、3…と数え、各セリフの表情（通常・笑顔・怒り・悲しみ・驚き）をname、line、moodで記録する。地の文は数えない。原則として地の文と会話は改行して分離し、同じ行に混ざった場合でも名前付き発言を1件ずつ数える。会話がなければ空配列。
 ・好感度は実際の出来事に合わせて少しずつ変化させる。恋愛は相互の意思を尊重し、年齢にふさわしい描写にする。
 ・日付、時刻、季節、現在地、所持品を矛盾なく管理する。確定済みの場所・関係・出来事を削除しない。
 ・選択肢は提案のみ。プレイヤーは自由に別の行動を入力できる。
@@ -2537,7 +2631,7 @@ const socialReplyCount=applySocialReplies(base,next,result.socialReplies);
 const escapedAction=action.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
-next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),lines:matchDialogueMoods(escapedStory,result.dialogueMoods)}],countTurns(next.history));
+next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),format:2,lines:matchDialogueMoods(escapedStory,result.dialogueMoods,next.info.npcs)}],countTurns(next.history));
 next.draft=regenerate?$("action").value:"";
 next.revisionNote=partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";
 next.lastActive=Date.now();
