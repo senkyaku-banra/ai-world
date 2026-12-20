@@ -3,8 +3,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI WORLD｜個人ワールド Ver.6.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI WORLD｜個人ワールド Ver.6.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -81,28 +81,138 @@ textarea{resize:vertical;line-height:1.6}
 .map-node small{display:block;color:#c9bed8;margin-top:3px}
 .slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
 @media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
+
+/* Ver.6.1: one viewport adventure, separate touch-friendly tabs. */
+:root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
+body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button,input,textarea{font-size:16px}
+button{transition:background .15s,opacity .15s}
+button:active:not(:disabled){filter:brightness(.92)}
+#appHeader{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 0 16px}
+#appHeader h1{font-size:25px;text-align:left;margin:0;letter-spacing:.09em}
+#appHeader .subtitle{margin:0;text-align:right;font-size:11px}
+#homeSettingsAnchor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#homeSettingsAnchor details{margin:0;min-width:0;padding:10px 12px}
+#homeSettingsAnchor details[open]{grid-column:1/-1}
+#appUsage>summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+#appUsage>summary::-webkit-details-marker{display:none}
+#appUsage>summary::before{content:"▸";color:#a48abb}
+#appUsage[open]>summary::before{content:"▾"}
+#remaining{font-size:17px}
+#limitText{font-size:12px;color:#bfb4cf}
+#home>.new-work{margin:2px 0 8px;background:#8157c8}
+#home h2{font-size:19px;margin:14px 0 8px}
+.work{border-color:#44384f;background:#201c2b}
+.workbody h3{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.workbody .small{line-height:1.5;margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.work-menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.work-menu button{font-size:12px;padding:6px 3px;margin:0;min-height:40px}
+.work-menu .danger{background:#442b3a;color:#f0b4c6}
+.workbody>.play-work{margin:6px 0}
+#editor label{color:#d8c9ea;font-size:14px;font-weight:600}
+#editor textarea{min-height:90px}
+#settingInput{min-height:260px!important}
+.editor-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;bottom:0;z-index:3;background:#101018f5;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+body.playing{overflow:hidden;overscroll-behavior:none;padding:0}
+body.playing main{height:100vh;height:var(--app-height,100dvh);max-width:900px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;overflow:hidden}
+body.playing #appHeader,body.playing #globalStatusAnchor{display:none}
+#game:not(.hidden){display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;gap:5px}
+.game-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;flex:none;padding:2px 0}
+.game-header button{width:auto;margin:0;font-size:13px;background:#2a2535;border:1px solid #453953;padding:7px 10px;min-height:44px}
+#gameTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;line-height:1.4;color:#f5eefc;margin:0}
+#gameRemaining{color:#d9c0ff;font-size:12px;white-space:nowrap}
+.game-panels{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.game-pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:2px 1px 12px}
+#paneStory{display:flex;flex-direction:column;gap:5px;padding:0;overflow:hidden}
+#sceneBanner{min-height:44px;max-height:65px;margin:0;flex:none;border-radius:10px}
+#sceneBanner.has-art{min-height:60px;background-position:center 45%}
+.scene-label{padding:7px 11px;min-height:44px;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;overflow:hidden}
+.scene-label strong{font-size:15px;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sceneMeta{display:flex;flex-wrap:nowrap;gap:4px;min-width:0;overflow:auto;scrollbar-width:none;margin-left:auto;flex-shrink:0;max-width:54%}
+#sceneMeta span{white-space:nowrap;font-size:10px;padding:3px 5px;border:0;background:#110e1c95}
+#sceneMeta::-webkit-scrollbar{display:none}
+#story{flex:1;min-height:0;max-height:none;background:#16151e;border:1px solid #302b3b;padding:13px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:12px;font-size:16px;line-height:1.8}
+#story .turn:last-child{margin-bottom:1px}
+.story-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}
+.story-tools button{margin:0;padding:5px 2px;min-height:40px;font-size:12px;font-weight:600;background:#282333;border:1px solid #3d334b}
+#choices{flex:none;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;margin:0;gap:6px;padding:2px 0}
+#choices:empty{display:none}
+#choices button{flex:0 0 auto;max-width:min(78%,310px);min-width:96px;min-height:42px;padding:8px 11px;line-height:1.35;white-space:normal;font-size:13px;border-color:#584568;color:#e0cdfb}
+.game-actions{position:relative;bottom:auto;flex:none;display:flex;align-items:stretch;gap:7px;background:transparent;padding:1px 0;backdrop-filter:none;min-width:0}
+.game-actions textarea{min-width:0;width:100%;flex:1;min-height:54px;max-height:112px;resize:none;margin:0;padding:10px 12px;line-height:1.42;border-radius:13px;background:#272335;border-color:#514269;font-size:16px}
+.game-actions #send{width:auto;min-width:75px;padding:9px 12px;align-self:stretch;margin:0;border-radius:12px;background:#8b60ce;color:white}
+#gameStatusAnchor{flex:none;max-height:68px;overflow:auto}
+#gameStatusAnchor #status{margin:0;padding:4px 7px;font-size:12px;line-height:1.4;background:#241d30;border-radius:7px}
+#gameStatusAnchor:has(#status:empty){display:none}
+.game-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;gap:3px;background:#1e1b29;border-top:1px solid #3b3249;padding:5px 2px max(5px,env(safe-area-inset-bottom));border-radius:12px 12px 0 0}
+.game-nav button{background:transparent;color:#b4a9c8;border:0;min-height:53px;padding:5px 0;margin:0;border-radius:9px;font-size:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-weight:600}
+.game-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.game-nav button[aria-selected="true"]{background:#493461;color:#f0e2ff}
+.game-pane:not(#paneStory) details{margin:7px 0;padding:13px 14px;background:#1b1925;border-color:#3a3148}
+.game-pane:not(#paneStory) details>summary{min-height:44px;display:list-item;align-content:center}
+.game-pane:not(#paneStory) details[open]>summary{border-bottom:1px solid #3b324a;margin-bottom:8px}
+.game-pane textarea{width:100%;font-size:16px}
+.game-pane .character h3{font-size:17px}
+.game-pane .info{font-size:15px;line-height:1.7}
+#storyEditor{flex:none;margin:0;max-height:48%;overflow:auto;padding:10px}
+#storyEditor label{margin:0}
+#storyEditor textarea{min-height:95px;max-height:180px;resize:vertical}
+#storyEditor .row button{margin:0}
+#paneSettings .danger-zone{margin-top:18px;border-color:#664052}
+#paneSettings .danger-zone summary{color:#e4b1c0}
+#paneSettings .danger-zone button{margin:0}
+.jump-latest{width:auto;min-height:40px;padding:5px 8px;font-size:12px;margin:0}
+.game-pane-head{display:flex;align-items:center;justify-content:space-between;margin:8px 3px}
+.game-pane-head h3{font-size:19px;margin:0;color:#f1e9fb}
+#paneStory.keyboard-open .story-tools,body.keyboard-open .game-nav,body.keyboard-open #sceneBanner{display:none}
+body.keyboard-open #paneStory .story-tools{display:none}
+body.keyboard-open #choices{display:none}
+@media(max-width:590px){
+ body:not(.playing){padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #appHeader h1{font-size:22px}
+ #appHeader .subtitle{font-size:10px}
+ #homeSettingsAnchor{gap:5px}
+ #homeSettingsAnchor details{padding:9px 8px;font-size:13px}
+ #appUsage summary{font-size:12px}
+ #remaining{font-size:15px}
+ #works.grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .work{display:grid;grid-template-columns:34% minmax(0,1fr);min-height:140px}
+ .work .cover{height:100%;aspect-ratio:auto}
+ .workbody{padding:8px}
+ .workbody h3{font-size:15px}
+ .workbody .small{font-size:12px;-webkit-line-clamp:2}
+ .work-menu button{font-size:11px;min-height:44px}
+ #gameTitle{font-size:15px}
+ .game-header button{padding:7px 8px;min-height:44px;font-size:12px}
+ #story{padding:11px}
+ .speaker{padding:8px;gap:8px}
+ .speaker img,.speaker-icon{width:42px;height:52px;flex-basis:42px}
+ .game-actions textarea{min-height:54px}
+ .game-actions #send{min-width:72px}
+ .story-tools button{min-height:44px}
+}
+@media(max-width:340px){.game-header{gap:4px}.game-header button{padding:6px}.game-nav button{font-size:10px}.game-actions #send{min-width:65px;padding:7px}.story-tools button{font-size:11px}.work{grid-template-columns:30% minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
 
-<h1>AI WORLD</h1>
-<p class="subtitle">あなただけの世界へ ― Ver.6.0</p>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.1</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
-<div class="panel">
+<div id="homeSettingsAnchor">
+<details id="appUsage">
+<summary><span>残り</span><span><span id="remaining">0</span><span id="limitText"></span></span></summary>
 <div class="small">本日のメッセージ残量（独自上限）</div>
-<span id="remaining">0</span>
-<span id="limitText"></span>
 <div class="bar"><div id="meter"></div></div>
 <div id="usageText" class="small"></div>
 <div class="small">日本時間16時または17時にリセット</div>
 <div class="small">無料枠節約・通信安定化モード</div>
 <div class="small" id="portraitUsage"></div>
 <label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成</label>
-</div>
+</details>
 
-<details>
+<details id="appConnection">
 <summary>通信設定</summary>
 <label>パスワード</label>
 <input id="password" type="password" placeholder="初回のみパスワードを入力" autocomplete="current-password">
@@ -114,9 +224,10 @@ textarea{resize:vertical;line-height:1.6}
 <button onclick="saveLimit()">上限を保存</button>
 <p class="small">独自の送信上限です。Gemini公式の残量ではありません。再通信も送信回数に含まれます。</p>
 </details>
+</div>
 
 <section id="home">
-<button onclick="openEditor()">＋ 新しい作品を作る</button>
+<button class="new-work" onclick="openEditor()">＋ 新しい作品を作る</button>
 <h2>マイ作品一覧</h2>
 <div id="works" class="grid"></div>
 
@@ -142,19 +253,16 @@ textarea{resize:vertical;line-height:1.6}
 <input id="imageInput" type="file" accept="image/*">
 <img id="preview" class="cover hidden">
 <button class="secondary" onclick="clearCover()">画像を外す</button>
-<button id="editorSave" onclick="saveWork()">作品を保存</button>
-<button class="secondary" onclick="goHome()">戻る</button>
+<div class="editor-footer"><button class="secondary" onclick="goHome()">戻る</button><button id="editorSave" onclick="saveWork()">作品を保存</button></div>
 </section>
 
-<section id="game" class="hidden">
-<button class="secondary" onclick="goHome()">← 作品一覧へ</button>
-<h2 id="gameTitle"></h2>
-<div id="sceneBanner" class="scene-banner"><div class="scene-label"><strong id="scenePlace">場所未設定</strong><div class="game-meta" id="sceneMeta"></div></div></div>
+<section id="game" class="hidden"><header class="game-header"><button type="button" class="secondary" onclick="goHome()" aria-label="作品一覧へ">‹ 一覧</button><h2 id="gameTitle"></h2><button type="button" id="gameRemaining" onclick="selectGameTab('Settings')" aria-label="残り回数と通信設定">残り 0</button></header><div class="game-panels"><div id="paneStory" class="game-pane" role="tabpanel" aria-labelledby="tabStory"><div id="sceneBanner" class="scene-banner"><div class="scene-label"><strong id="scenePlace">場所未設定</strong><div class="game-meta" id="sceneMeta"></div></div></div>
 <div id="story" aria-live="polite"></div>
 <div class="story-tools">
 <button id="reroll" class="secondary" onclick="regenerateStory()">再生成</button>
 <button id="undo" class="secondary" onclick="undoStory()">巻き戻し</button>
 <button id="editStoryBtn" class="secondary" onclick="editLatestStory()">文章編集</button>
+<button id="advance" class="secondary" onclick="advanceWorld()">時間経過</button>
 </div>
 <div id="storyEditor" class="panel hidden">
 <label for="storyEditText">最新の物語を編集</label>
@@ -164,68 +272,41 @@ textarea{resize:vertical;line-height:1.6}
 </div>
 <div id="choices" class="choices"></div>
 <div class="game-actions">
-<textarea id="action" rows="3" placeholder="行動やセリフを自由に入力"></textarea>
-<div class="row"><button id="send" onclick="play()">行動する</button><button id="advance" class="secondary" onclick="advanceWorld()">時間を進める</button></div>
+<textarea id="action" rows="2" placeholder="行動やセリフを自由に入力"></textarea>
+<button id="send" onclick="play()">行動する</button>
 </div>
-<div id="gameStatusAnchor"></div>
-<details><summary>世界の時間・地図・背景</summary>
-<div id="sceneInfo" class="info"></div>
+</div><div id="panePeople" class="game-pane hidden" role="tabpanel" aria-labelledby="tabPeople"><div class="game-pane-head"><h3>人物・仲間</h3></div><details open>
+<summary>主人公ステータス</summary>
+<div id="playerInfo" class="info"></div>
+</details><details open>
+<summary>仲間一覧</summary>
+<div id="partyInfo" class="info"></div>
+</details><details open>
+<summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
+<div id="npcList"></div>
+</details></div><div id="paneWorld" class="game-pane hidden" role="tabpanel" aria-labelledby="tabWorld"><div class="game-pane-head"><h3>世界情報</h3></div><details open><summary>世界の時間・地図・背景</summary>
+<img id="scenePreview" class="cover hidden" alt="現在地の背景画像" style="max-height:240px;object-fit:cover;border-radius:10px;margin:8px 0"><div id="sceneInfo" class="info"></div>
 <label><input type="checkbox" id="autonomous" style="width:auto"> 離席中の経過を次の行動に反映（追加通信なし）</label>
 <p class="small">離席中は通信せず、次の行動で最大24時間分の変化をAIに提案します。プレイヤーの行動は勝手に決めません。</p>
 <h3>訪問・判明した場所</h3><ul id="mapList" class="map-list"></ul>
 <label for="backgroundFile">現在地の背景を画像で設定</label>
 <input id="backgroundFile" type="file" accept="image/*">
 <div class="row"><button id="genBackground" class="secondary" onclick="generateBackground()">背景を生成</button><button id="removeBackground" class="secondary" onclick="removeBackground()">背景を外す</button></div>
-</details>
-<details><summary>人間関係・世界イベント</summary><div id="relationshipInfo" class="info"></div><div id="eventInfo" class="info"></div></details>
-<details><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details>
-
-<details>
-<summary>世界観・ゲーム設定</summary>
-<textarea id="gameSetting" rows="6"></textarea>
-<button onclick="saveCurrent()">設定を保存</button>
-</details>
-
-<details>
-<summary>主人公ステータス</summary>
-<div id="playerInfo" class="info"></div>
-</details>
-
-<details>
-<summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
-<div id="npcList"></div>
-</details>
-
-<details>
-<summary>仲間一覧</summary>
-<div id="partyInfo" class="info"></div>
-</details>
-
-<details>
-<summary>クエスト一覧</summary>
-<div id="questInfo" class="info"></div>
-</details>
-
-<details>
+</details><details open><summary>人間関係・世界イベント</summary><div id="relationshipInfo" class="info"></div><div id="eventInfo" class="info"></div></details><details open>
 <summary>世界情勢</summary>
 <div id="worldInfo" class="info"></div>
-</details>
-
-<details>
+</details></div><div id="paneRecords" class="game-pane hidden" role="tabpanel" aria-labelledby="tabRecords"><div class="game-pane-head"><h3>冒険の記録</h3></div><details open>
+<summary>クエスト一覧</summary>
+<div id="questInfo" class="info"></div>
+</details><details>
 <summary>AI長期記憶ノート</summary>
 <textarea id="memory" rows="10"></textarea>
 <button onclick="saveCurrent()">記憶を保存</button>
-</details>
-
-<details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details>
-
-<div class="row">
-<button onclick="saveCurrent()">自動保存データを保存</button>
-<button class="secondary" onclick="loadCurrent()">自動保存データをロード</button>
-</div>
-
-<button class="danger" onclick="resetStory()">物語を初期化</button>
-</section>
+</details><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneSettings" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSettings"><div class="game-pane-head"><h3>ゲーム設定</h3></div><div id="gameSettingsAnchor"></div><details open>
+<summary>世界観・ゲーム設定</summary>
+<textarea id="gameSetting" rows="6"></textarea>
+<button onclick="saveCurrent()">設定を保存</button>
+</details><details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details><details class="danger-zone"><summary>初期化・リセット</summary><p class="small">現在の物語と図鑑を初期化します。セーブスロットは残ります。</p><button class="danger" onclick="resetStory()">物語を初期化</button></details></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14"/><path d="M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabPeople" aria-controls="panePeople" aria-selected="false" onclick="selectGameTab('People')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg><span>人物</span></button><button type="button" role="tab" id="tabWorld" aria-controls="paneWorld" aria-selected="false" onclick="selectGameTab('World')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>世界</span></button><button type="button" role="tab" id="tabRecords" aria-controls="paneRecords" aria-selected="false" onclick="selectGameTab('Records')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l3 3v15H6zM16 3v4h3M9 11h7M9 15h7"/></svg><span>記録</span></button><button type="button" role="tab" id="tabSettings" aria-controls="paneSettings" aria-selected="false" onclick="selectGameTab('Settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>設定</span></button></nav></section>
 
 </main>
 
@@ -456,6 +537,7 @@ $("portraitUsage").textContent="画像生成：本日 "+db.portraitUsage.count+"
 const left=Math.max(0,db.limit-db.usage.count);
 
 $("remaining").textContent=left;
+$("gameRemaining").textContent="残り "+left;
 $("limitText").textContent=" / "+db.limit+"回";
 $("meter").style.width=Math.min(100,left/db.limit*100)+"%";
 $("usageText").textContent="本日の送信回数："+db.usage.count+"回";
@@ -484,12 +566,40 @@ db.limit=old;
 refreshUsage();
 }
 
+const GAME_TABS=["Story","People","World","Records","Settings"];
+let activeGameTab="Story";
+function syncViewport(){
+const v=window.visualViewport;
+if(v&&document.documentElement?.style)document.documentElement.style.setProperty("--app-height",Math.round(v.height)+"px");
+const keyboard=!!(v&&window.innerHeight-v.height>130&&/INPUT|TEXTAREA/.test(document.activeElement?.tagName||""));
+document.body.classList.toggle("keyboard-open",keyboard);
+}
+function resizeComposer(){const a=$("action");if(!a||a.classList.contains("hidden"))return;a.style.height="auto";if(a.scrollHeight>0)a.style.height=Math.max(54,Math.min(112,a.scrollHeight+2))+"px";}
+function selectGameTab(name){
+if(!GAME_TABS.includes(name))return;
+activeGameTab=name;
+for(const t of GAME_TABS){
+$("pane"+t).classList.toggle("hidden",t!==name);
+$("tab"+t).setAttribute("aria-selected",String(t===name));
+}
+if(name==="Story"){
+const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
+}
+syncViewport();
+}
 function showPage(id){
 cancelStoryEdit();
-$(id==="game"?"gameStatusAnchor":"globalStatusAnchor").appendChild($("status"));
+const inGame=id==="game";
+$(inGame?"gameStatusAnchor":"globalStatusAnchor").appendChild($("status"));
+const anchor=$(inGame?"gameSettingsAnchor":"homeSettingsAnchor");
+anchor.appendChild($("appUsage"));anchor.appendChild($("appConnection"));
+$("homeSettingsAnchor").classList.toggle("hidden",id!=="home");
+document.body.classList.toggle("playing",inGame);
 ["home","editor","game"].forEach(name=>{
 $(name).classList.toggle("hidden",name!==id);
 });
+if(inGame){selectGameTab("Story");}else{document.body.classList.toggle("keyboard-open",false);window.scrollTo?.(0,0);}
+syncViewport();
 }
 
 function goHome(){
@@ -535,7 +645,7 @@ card.className="work";
 const image=document.createElement(w.cover?"img":"div");
 image.className="cover";
 
-if(w.cover)image.src=w.cover;
+if(w.cover){image.src=w.cover;image.alt=w.title+"の表紙";}
 
 image.onclick=()=>openGame(w.id);
 card.appendChild(image);
@@ -555,13 +665,16 @@ body.appendChild(desc);
 
 body.appendChild(makeButton(
 w.history?"続きから遊ぶ":"遊ぶ",
-"",
+"play-work",
 ()=>openGame(w.id)
 ));
 
-body.appendChild(makeButton("編集","secondary",()=>openEditor(w.id)));
-body.appendChild(makeButton("複製","secondary",()=>duplicateWork(w.id)));
-body.appendChild(makeButton("一覧から削除","danger",()=>deleteWork(w.id)));
+const menu=document.createElement("div");menu.className="work-menu";
+menu.append(
+makeButton("編集","secondary",()=>openEditor(w.id)),
+makeButton("複製","secondary",()=>duplicateWork(w.id)),
+makeButton("削除","danger",()=>deleteWork(w.id)));
+body.appendChild(menu);
 
 card.appendChild(body);
 list.appendChild(card);
@@ -805,7 +918,7 @@ const block=document.createElement("div");block.className="turn";
 if(p.action!==undefined){const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
 renderNarrative(block,p.story,w.info.npcs);box.appendChild(block);
 }
-box.scrollTop=box.scrollHeight;
+box.scrollTop=box.scrollHeight;resizeComposer();
 renderChoices();refreshStoryControls();
 }
 function refreshStoryControls(){
@@ -824,7 +937,7 @@ function renderChoices(){
 const box=$("choices");box.replaceChildren();
 const w=current();if(!w)return;
 for(const choice of w.choices||[]){
-const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=choice;persistDraft();$("action").focus();});
+const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=choice;resizeComposer();persistDraft();$("action").focus();});
 btn.disabled=busy;box.appendChild(btn);
 }
 }
@@ -835,6 +948,7 @@ const meta=$("sceneMeta");meta.replaceChildren();
 for(const val of [sc.date,sc.time,sc.season].filter(Boolean)){const chip=document.createElement("span");chip.textContent=val;meta.appendChild(chip);}
 const banner=$("sceneBanner"),image=w.backgrounds?.[sc.place];
 banner.classList.toggle("has-art",!!image);banner.style.backgroundImage=image?"url("+image+")":"";
+const preview=$("scenePreview");preview.classList.toggle("hidden",!image);if(image)preview.src=image;else preview.removeAttribute("src");
 $("sceneInfo").textContent=["現在地："+(sc.place||"未確定"),"日付："+(sc.date||"未確定"),"時刻："+(sc.time||"未確定"),"季節："+(sc.season||"未確定"),"所持品・所持金："+(sc.inventory||"主人公ステータスを参照")].join("\n");
 const map=$("mapList");map.replaceChildren();
 for(const loc of sc.locations){
@@ -1513,7 +1627,8 @@ if(!w)return;
 const regenerate=options.regenerate===true,cp=options.checkpoint;
 const action=regenerate?cp?.action:$("action").value.trim();
 const password=$("password").value;
-if(!password||!action){status("通信設定のパスワードと行動を入力してください。");return;}
+if(!action){status("行動やセリフを入力してください。");return;}
+if(!password){persistDraft();selectGameTab("Settings");$("appConnection").open=true;status("通信設定にパスワードを入力して、物語タブに戻ってください。");return;}
 if(db.usage.count>=db.limit){status("本日の送信上限に達しました。");return;}
 busy=true;
 $("send").disabled=true;$("gameSetting").disabled=true;$("memory").disabled=true;$("action").disabled=true;
@@ -1797,8 +1912,13 @@ if(!storageBlocked)persist();
 }
 
 init();
+if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);window.visualViewport.addEventListener("scroll",syncViewport);}
+window.addEventListener("resize",syncViewport);
+for(const t of GAME_TABS){$("tab"+t).addEventListener("keydown",e=>{const i=GAME_TABS.indexOf(t);let target=null;if(e.key==="ArrowRight")target=GAME_TABS[(i+1)%GAME_TABS.length];if(e.key==="ArrowLeft")target=GAME_TABS[(i-1+GAME_TABS.length)%GAME_TABS.length];if(e.key==="Home")target=GAME_TABS[0];if(e.key==="End")target=GAME_TABS.at(-1);if(target){e.preventDefault();selectGameTab(target);$("tab"+target).focus();}});}
+window.addEventListener("focusin",syncViewport);
+window.addEventListener("focusout",()=>setTimeout(syncViewport,0));
 $("autoPortrait").addEventListener("change",()=>{const old=db.autoPortrait;db.autoPortrait=$("autoPortrait").checked;if(!persist()){db.autoPortrait=old;$("autoPortrait").checked=old!==false;}});
-$("action").addEventListener("input",()=>{clearTimeout(draftTimer);draftTimer=setTimeout(persistDraft,300);});
+$("action").addEventListener("input",()=>{resizeComposer();clearTimeout(draftTimer);draftTimer=setTimeout(persistDraft,300);});
 $("action").addEventListener("change",persistDraft);
 window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);persistDraft();});
 $("autonomous").addEventListener("change",()=>{
@@ -1820,4 +1940,5 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
