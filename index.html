@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.6</title>
+<title>AI WORLD｜個人ワールド Ver.6.7</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:0.0625rem solid #41334e;border-radius:0.625rem;padding:0.625rem;margin:0.5rem 0}
 @media(max-width:500px){body{padding:0.5625rem}h1{font-size:1.5625rem}.grid{gap:0.5rem}.workbody{padding:0.5rem}.game-actions{position:relative}.story-tools button{font-size:0.75rem}#story{max-height:55dvh}.speaker img,.speaker-icon{width:2.5rem;height:3rem;flex-basis:2.5rem}}
 
-/* Ver.6.6: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.7: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(0.75rem,env(safe-area-inset-top)) max(0.75rem,env(safe-area-inset-right)) max(1.125rem,env(safe-area-inset-bottom)) max(0.75rem,env(safe-area-inset-left))}
 button,input,textarea{font-size:1rem}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:0.25rem}.game-header button{padding:0.375rem}.game-nav button{font-size:0.625rem}.game-actions #send{min-width:4.0625rem;padding:0.4375rem}.story-tools button{font-size:0.6875rem}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.6.6 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.6.7 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:1.0625rem;--nav-icon:1.6875rem;--nav-height:4.5rem;
  --tool-font:1.0625rem;--tool-height:3.25rem;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.6.6 — world device and in-world social timeline. */
+/* Ver.6.7 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:1rem 0.8125rem 1.25rem;border-radius:1.4375rem;background:#1a233c;border:0.0625rem solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -387,7 +387,7 @@ body.touch-composer.composing .story-tools,
 body.touch-composer.composing #choices,
 body.touch-composer.composing .game-nav{display:none}
 
-/* Ver.6.6 — calm, high-contrast typography and truly phone-sized controls. */
+/* Ver.6.7 — calm, high-contrast typography and truly phone-sized controls. */
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:var(--control-font);background:#101119;color:#f5f3fa}
 #story{background:#181923;border:0.0625rem solid #3e394d;line-height:1.85;padding:0.875rem 0.8125rem;scroll-padding-bottom:0.875rem;border-radius:0.875rem}
 .story-turn{color:#f1eef7;line-height:1.85;font-weight:400}
@@ -461,12 +461,13 @@ body.touch-composer #gameStatusAnchor #status{max-height:4rem}
 :root[data-compact-phone="true"] body.touch-composer .device-icon{width:3.6875rem;height:3.6875rem}
 
 :root{font-size:calc(16px * var(--phone-scale,1))}
+.portrait-error{color:#ffb9bf;background:#35232d;border:1px solid #784957;border-radius:.625rem;padding:.625rem;line-height:1.5;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.6</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.7</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -478,6 +479,7 @@ body.touch-composer #gameStatusAnchor #status{max-height:4rem}
 <div class="small">日本時間16時または17時にリセット</div>
 <div class="small">無料枠節約・通信安定化モード</div>
 <div class="small" id="portraitUsage"></div>
+<p class="small" id="imageStatus" aria-live="polite">画像生成の結果はここに表示されます。</p>
 <label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成</label>
 </details>
 
@@ -604,6 +606,7 @@ let imageBusy=false;
 let imageVersion=0;
 let storageBlocked=false;
 const PORTRAIT_LIMIT=10;
+const PORTRAIT_RETRY_MS=10*60*1000;
 const UNDO_LIMIT=5;
 const SLOT_LIMIT=3;
 const MOODS=["通常","笑顔","怒り","悲しみ","驚き"];
@@ -655,6 +658,8 @@ affiliation:str(n.affiliation).slice(0,300),
 relationship:str(n.relationship).slice(0,500),
 appearance:str(n.appearance).slice(0,1000),
 portraitPrompt:str(n.portraitPrompt).slice(0,1000),
+portraitAttemptAt:Math.max(0,Math.min(Date.now(),Number(n.portraitAttemptAt)||0)),
+portraitError:str(n.portraitError).slice(0,200),
 appearanceLocked:n.appearanceLocked===true,
 state:str(n.state).slice(0,500),
 portrait:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(n.portrait))&&n.portrait.length<=90000?n.portrait:"",
@@ -827,7 +832,7 @@ db.usage={day:today(),count:0,zone:"Pacific"};
 }
 
 if(db.portraitUsage?.day!==today())db.portraitUsage={day:today(),count:0};
-$("portraitUsage").textContent="画像生成：本日 "+db.portraitUsage.count+" / "+PORTRAIT_LIMIT+" 回（独自上限）";
+$("portraitUsage").textContent="画像通信：本日 "+db.portraitUsage.count+" / "+PORTRAIT_LIMIT+" 回（試行回数・独自上限）";
 const left=Math.max(0,db.limit-db.usage.count);
 
 $("remaining").textContent=left;
@@ -1445,7 +1450,7 @@ function restoreCheckpoint(w,cp){
 const out=clone(w),state=cleanState(cp);
 state.info.npcs=state.info.npcs.map(n=>{
 const old=w.info.npcs.find(x=>npcKey(x.name)===npcKey(n.name));
-return old?{...n,portrait:old.portrait,expressions:old.expressions}:n;
+return old?{...n,portrait:old.portrait,expressions:old.expressions,portraitAttemptAt:old.portraitAttemptAt,portraitError:old.portraitError}:n;
 });
 Object.assign(out,state,{history:w.history.slice(0,cp.historyLength),draft:cp.action,setting:cp.setting});
 return out;
@@ -1565,7 +1570,9 @@ title.textContent=n.name;
 card.appendChild(title);
 if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:15rem;border-radius:.625rem;display:block;margin:.5rem auto";card.appendChild(img);}
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
-const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy||storageBlocked;card.appendChild(b);
+const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;card.appendChild(b);
+if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
+else if(!n.portrait){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
 const expression=makeButton("表情画像を生成","secondary",()=>manualExpression(n.name));expression.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;card.appendChild(expression);
 
@@ -1679,10 +1686,10 @@ if(!n)return;
 
 const key=npcKey(n.name);
 const old=map.get(key)||{};
-const merged={...n,...old,portrait:old.portrait||"",expressions:old.expressions||{}};
+const merged={...n,...old,portrait:old.portrait||"",expressions:old.expressions||{},portraitAttemptAt:old.portraitAttemptAt||0,portraitError:old.portraitError||""};
 
 Object.keys(n).forEach(k=>{
-if(["portrait","appearanceLocked","expressions"].includes(k))return;
+if(["portrait","appearanceLocked","expressions","portraitAttemptAt","portraitError"].includes(k))return;
 if(k==="portraitPrompt"&&old.appearanceLocked)return;
 if(k==="voiceGender"&&!["female","male","neutral"].includes(raw.voiceGender))return;
 if(k==="affinity"){if(n.affinity!==null)merged.affinity=n.affinity;return;}
@@ -2140,8 +2147,11 @@ syncGame(next);
 status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
-const fresh=next.info.npcs.filter(n=>!n.socialOnly&&!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)&&!o.socialOnly));
-for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}}
+const candidates=autoPortraitCandidates(w,next,result.npcs,result.story);
+for(const n of candidates.slice(0,2)){
+ if(db.portraitUsage.count>=PORTRAIT_LIMIT)break;
+ try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}
+}
 }
 }catch(e){status(e.message||"予期しないエラーが発生しました。");}
 finally{
@@ -2149,33 +2159,41 @@ busy=false;$("gameSetting").disabled=false;$("memory").disabled=false;$("action"
 refreshUsage();renderChoices();renderInfo();
 }
 }
+function autoPortraitCandidates(previous,next,returned,story=""){
+const active=new Set((Array.isArray(returned)?returned:[]).filter(x=>x&&typeof x.name==="string"&&x.socialOnly!==true).map(x=>npcKey(x.name)));
+const old=new Map(previous.info.npcs.map(n=>[npcKey(n.name),n]));
+const now=Date.now();
+return next.info.npcs.filter(n=>{
+const k=npcKey(n.name),before=old.get(k);
+const newlyMet=!before||before.socialOnly;
+return !n.socialOnly&&!n.portrait&&(usableText(n.appearance)||usableText(n.portraitPrompt))&&(newlyMet||active.has(k)||str(story).normalize("NFKC").includes(n.name.normalize("NFKC")))&&(!n.portraitAttemptAt||now-n.portraitAttemptAt>=PORTRAIT_RETRY_MS);
+}).sort((a,b)=>Number(!!old.get(npcKey(a.name))&&!old.get(npcKey(a.name)).socialOnly)-Number(!!old.get(npcKey(b.name))&&!old.get(npcKey(b.name)).socialOnly));
+}
+function imageStatus(text){
+$("imageStatus").textContent=text;
+}
 async function generatePortrait(w,n,password,replace=false){
 if(n.portrait&&!replace)return;
+if(!usableText(n.appearance)&&!usableText(n.portraitPrompt))throw Error("外見情報を設定してから画像を生成してください。");
 refreshUsage();
 if(db.portraitUsage.count>=PORTRAIT_LIMIT)throw Error("本日の画像生成上限です。");
 if(!password)throw Error("通信設定のパスワードを入力してください。");
-db.portraitUsage.count++;
-if(!persist()){db.portraitUsage.count--;throw Error("保存容量不足");}
-refreshUsage();
+const previous=n.portrait,priorAttempt=n.portraitAttemptAt,priorError=n.portraitError;
+n.portraitAttemptAt=Date.now();n.portraitError="";
+if(!persist()){n.portraitAttemptAt=priorAttempt;n.portraitError=priorError;throw Error("保存容量不足");}
 status(n.name+"の画像を生成中…（物語は保存済み）");
-const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),60000);
 try{
 const prompt=("High quality anime visual novel character portrait, single person, fully clothed, plain background, no text, no letters, no signature, no watermark. Strictly follow character appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese reference: "+n.appearance+"; Role: "+n.role+"; World: "+w.title+" "+w.setting.slice(0,250)).slice(0,1800);
-const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt}),signal:controller.signal});
-if(!r.ok){const detail=await r.json().catch(()=>null);throw Error("画像通信エラー "+r.status+(typeof detail?.error==="string"?"："+detail.error.slice(0,150):""));}
-const data=await r.json();
-if(typeof data.image!=="string"||data.image.length>15000000)throw Error("画像形式エラー");
-const img=new Image();
-await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像読み込み失敗"));img.src="data:image/jpeg;base64,"+data.image;});
-const c=document.createElement("canvas");const scale=Math.min(1,320/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-const portrait=c.toDataURL("image/jpeg",0.55);
-if(portrait.length>90000)throw Error("画像容量超過");
-const previous=n.portrait;
-n.portrait=portrait;
-if(!persist()){n.portrait=previous;throw Error("保存容量不足。物語は保存済みです。");}
+n.portrait=await requestImage(prompt,320,0.55,90000,password);
+n.portraitError="";
+if(!persist()){n.portrait=previous;throw Error("保存容量不足。以前の画像・物語は保持されています。");}
 renderInfo();showStory();status(n.name+"の画像を保存しました！");
-}finally{clearTimeout(timer);}
+imageStatus(n.name+"：生成・圧縮・保存完了");
+}catch(e){
+n.portrait=previous;n.portraitError=str(e.message||"画像生成失敗").slice(0,200);
+persist();imageStatus(n.name+"："+n.portraitError);
+throw e;
+}
 }
 function editNpcProfile(name){
 if(busy||storageBlocked)return;
@@ -2189,26 +2207,73 @@ renderInfo();status("人格と目的を保存しました。");
 }
 async function compressedImage(src,maxSide,quality,maxLength){
 const img=new Image();
-await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像を読み込めませんでした。"));img.src=src;});
-const c=document.createElement("canvas"),scale=Math.min(1,maxSide/Math.max(img.width,img.height));
-c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-let imgData=c.toDataURL("image/jpeg",quality);
-while(imgData.length>maxLength&&quality>0.25){quality-=0.12;imgData=c.toDataURL("image/jpeg",quality);}
-if(imgData.length>maxLength)throw Error("画像容量超過");
-return imgData;
+await new Promise((resolve,reject)=>{
+const timer=setTimeout(()=>reject(Error("画像の読み込みがタイムアウトしました。")),20000);
+img.onload=()=>{clearTimeout(timer);resolve();};
+img.onerror=()=>{clearTimeout(timer);reject(Error("返された画像を読み込めませんでした。"));};
+img.src=src;
+});
+const width=img.naturalWidth||img.width,height=img.naturalHeight||img.height;
+if(!(width>0&&height>0))throw Error("画像のサイズを取得できませんでした。");
+const c=document.createElement("canvas"),ctx=c.getContext("2d");
+if(!ctx)throw Error("このブラウザでは画像を圧縮できません。");
+for(let sizeAttempt=0;sizeAttempt<4;sizeAttempt++){
+const scale=Math.min(1,maxSide*Math.pow(.8,sizeAttempt)/Math.max(width,height));
+c.width=Math.max(1,Math.round(width*scale));c.height=Math.max(1,Math.round(height*scale));
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
+ctx.drawImage(img,0,0,c.width,c.height);
+for(let q=quality;q>=.24;q-=.1){
+const data=c.toDataURL("image/jpeg",q);
+if(imageData(data,maxLength))return data;
 }
-async function requestImage(promptText,maxSide,quality,maxLength){
+}
+throw Error("画像を保存できるサイズに圧縮できませんでした。");
+}
+function imagePayloadSource(payload){
+let raw=typeof payload==="string"?payload:payload?.image??payload?.result?.image??payload?.data?.image;
+if(raw&&typeof raw==="object")raw=raw.base64??raw.image;
+if(typeof raw!=="string"||!raw||raw.length>15000000)throw Error("画像サーバーから有効な画像データが返されませんでした。");
+const match=raw.trim().match(/^data:image\/(jpeg|jpg|png|webp);base64,([\s\S]+)$/i);
+const body=(match?match[2]:raw).replace(/\s/g,"").replace(/-/g,"+").replace(/_/g,"/");
+if(!/^[A-Za-z0-9+/]+={0,2}$/.test(body))throw Error("画像データの形式が正しくありません。");
+const mime=body.startsWith("/9j/")?"jpeg":body.startsWith("iVBORw0KGgo")?"png":body.startsWith("UklGR")?"webp":match?.[1]?.toLowerCase().replace("jpg","jpeg");
+if(!mime)throw Error("画像の形式（JPEG・PNG・WebP）を確認できませんでした。");
+return "data:image/"+mime+";base64,"+body;
+}
+function imageHttpError(code){
+if(code===401||code===403)return "画像通信の認証に失敗しました（"+code+"）。通信設定のパスワードを確認してください。";
+if(code===429)return "画像生成側の利用上限・混雑に達しました（429）。時間を置いて再試行してください。";
+if([502,503,504].includes(code))return "画像生成サーバーが混雑・停止中です（"+code+"）。時間を置いて再試行してください。";
+return "画像生成サーバーが通信エラーを返しました（"+code+"）。";
+}
+async function requestImage(promptText,maxSide,quality,maxLength,password=$("password").value){
 refreshUsage();if(db.portraitUsage.count>=PORTRAIT_LIMIT)throw Error("本日の画像生成上限です。");
-const password=$("password").value;if(!password)throw Error("通信設定のパスワードを入力してください。");
+if(!password)throw Error("通信設定のパスワードを入力してください。");
 db.portraitUsage.count++;if(!persist()){db.portraitUsage.count--;throw Error("保存容量不足");}refreshUsage();
-const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+imageStatus("画像サーバーに接続中…");
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+let objectUrl="";
 try{
-const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt:promptText.slice(0,1800)}),signal:controller.signal});
-if(!r.ok)throw Error("画像通信エラー "+r.status);
-const data=await r.json();if(typeof data.image!=="string"||data.image.length>15000000)throw Error("画像形式エラー");
-return await compressedImage("data:image/jpeg;base64,"+data.image,maxSide,quality,maxLength);
-}finally{clearTimeout(timer);}
+let r;
+try{r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,type:"portrait",prompt:promptText.slice(0,1800)}),signal:controller.signal});}
+catch(e){throw Error(e.name==="AbortError"?"画像生成がタイムアウトしました（90秒）。時間を置いて再試行してください。":"画像サーバーに接続できません。ネット接続を確認してください。");}
+if(!r.ok)throw Error(imageHttpError(r.status));
+const contentType=r.headers?.get?.("content-type")||"";
+let src;
+if(/^image\/(jpeg|png|webp)(?:;|$)/i.test(contentType)){
+const blob=await r.blob();if(!blob.size||blob.size>11000000)throw Error("画像データの容量が正しくありません。");
+objectUrl=URL.createObjectURL(blob);src=objectUrl;
+}else{
+let data;try{data=await r.json();}catch(e){throw Error("画像サーバーの応答を読み込めませんでした。");}
+if(data?.error||data?.success===false){const code=Number(data?.error?.code||data?.errors?.[0]?.code);throw Error(code>=400&&code<=599?imageHttpError(code):"画像サーバーが生成エラーを返しました。");}
+src=imagePayloadSource(data);
+}
+imageStatus("画像取得成功。保存用に圧縮中…");
+const result=await compressedImage(src,maxSide,quality,maxLength);
+imageStatus("画像取得・圧縮完了");
+return result;
+}catch(e){imageStatus(str(e.message)||"画像生成失敗");throw e;}
+finally{clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);}
 }
 async function manualExpression(name){
 const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n||busy||storageBlocked)return;
@@ -2220,8 +2285,9 @@ busy=true;refreshUsage();renderInfo();status(n.name+"の表情を生成中…");
 try{
 const img=await requestImage("Anime visual novel character portrait, one fully clothed character, consistent appearance, plain background, no text. Expression: "+mood+"; Appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese appearance: "+n.appearance,320,0.55,90000);
 const old=n.expressions;n.expressions={...old,[mood]:img};if(!persist()){n.expressions=old;throw Error("保存容量不足");}
+imageStatus(n.name+"："+mood+"の画像を保存しました。");
 status("表情を保存しました。今後の会話で対応する気分が選ばれると表示されます。");
-}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
+}catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
 }
 async function generateBackground(){
 const w=current(),place=w?.scene.place;if(!place||busy||storageBlocked)return;
@@ -2232,8 +2298,9 @@ try{
 const loc=w.scene.locations.find(x=>x.name===place);
 const img=await requestImage("Wide landscape visual novel environment background, detailed scenery, no people, no characters, no text, no watermark. Place: "+place+"; "+(loc?.detail||"")+"; World: "+w.setting.slice(0,700),640,0.6,MAX_SCENE_IMAGE);
 const old=w.backgrounds[place];w.backgrounds[place]=img;if(!persist()){if(old)w.backgrounds[place]=old;else delete w.backgrounds[place];throw Error("保存容量不足");}
+imageStatus(place+"：背景を保存しました。");
 status("現在地の背景を保存しました。");
-}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
+}catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
 }
 function removeBackground(){
 const w=current(),place=w?.scene.place;if(!place||busy||storageBlocked||!w.backgrounds[place])return;
@@ -2267,8 +2334,8 @@ if(n.portrait&&!confirm("画像を再生成しますか？ 成功するまで以
 busy=true;refreshUsage();renderInfo();
 try{const password=$("password").value;
 if(!password)throw Error("通信設定のパスワードを入力してください。");
-if(!n.portraitPrompt&&n.appearance){const reply=await requestAI(password,"Translate the following character appearance into a faithful English image prompt. Return only the English description, no JSON. Do not invent or alter stated details. "+n.appearance);const old=n.portraitPrompt;n.portraitPrompt=reply.trim().slice(0,1000);if(!persist()){n.portraitPrompt=old;throw Error("保存容量不足");}}
-await generatePortrait(w,n,password,true);}catch(e){status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
+
+await generatePortrait(w,n,password,true);}catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();}
 }
 function exportData(){
 if(busy||storageBlocked)return;
@@ -2430,6 +2497,7 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
 
 
