@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.8.4</title>
+<title>AI WORLD｜個人ワールド Ver.8.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -614,7 +614,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.4</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.5</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -2936,7 +2936,11 @@ function renderPlanPanel(mode,w){
   const pic=w&&manualNpcImage(w,p.name);if(pic){const img=document.createElement("img");img.src=pic;img.alt=p.name;img.style.maxWidth="96px";img.style.borderRadius="8px";card.appendChild(img);}
   const row=document.createElement("div");row.className="row";
   const edit=makeButton("設定を編集","secondary",()=>showPlanForm(mode,w,p)),del=makeButton("予定から外す","danger",()=>{if(busy||storageBlocked||!confirm(p.name+"の登場予定だけを外しますか？図鑑・物語・画像は保持します。"))return;savePlanList(mode,w,list.filter(x=>npcKey(x.name)!==npcKey(p.name)));});edit.disabled=del.disabled=blocked;row.append(edit,del);card.appendChild(row);
-  if(mode==="game")card.appendChild(npcManualPanel(w,p));
+  if(mode==="game"){
+   if(planState(w,p)==="未遭遇・登場待ち"){const register=makeButton("遭遇済みとして図鑑に登録","secondary",()=>registerMetPlan(p.name));register.disabled=blocked;card.appendChild(register);}
+   else if(planState(w,p)==="図鑑登録済み"){const open=makeButton("キャラクター図鑑を開く","secondary",()=>selectGameTab("People"));open.disabled=blocked;card.appendChild(open);}
+   card.appendChild(npcManualPanel(w,p));
+  }
   host.appendChild(card);
  }
 }
@@ -2965,21 +2969,61 @@ function showPlanForm(mode,w,existing){
  row.append(save,makeButton("キャンセル","secondary",()=>form.remove()));form.appendChild(row);
  host.insertBefore(form,host.children[2]||null);form.scrollIntoView({block:"nearest"});
 }
+function plannedNpcRecord(p,raw={}){
+ const next={...raw,name:p.name,socialOnly:false};
+ for(const k of ["role","personality","appearance","goal"])if(p[k])next[k]=p[k];
+ if(p.speech)next.personality=[p.personality||next.personality,p.speech].filter(Boolean).join("／").slice(0,500);
+ if(p.profile)next.appearance=[p.appearance||next.appearance,p.profile].filter(Boolean).join("／").slice(0,1000);
+ if(p.appearance){next.portraitPrompt="";next.appearanceLocked=true;}
+ return next;
+}
+function explicitPlanIntroduction(story,p,raw){
+ const name=npcKey(p.name),escaped=name.replace(/[.*+?^$\{\}()|[\]\\]/g,"\\$&");
+ const selfName=new RegExp("(?:私|わたし|あたし|俺|おれ|僕|ぼく|我|わし|拙者|自分)(?:の名前|の名)?[はが]\\s*"+escaped+"(?:です|だ|よ|と申|といい|といいます|と呼|じゃ|。|！|!|、|$)|(?:^|[。！!？?、\\s])"+escaped+"(?:と申します|といいます|と申す|です[。！!、]|だ[。！!、]|です$|だ$)");
+ const body=str(story).normalize("NFKC").toLowerCase();
+ const lines=tokenizeNarrative(body,[p]);
+ // A role label or no label may precede a genuine self-introduction.
+ for(const m of body.matchAll(/[「『]([^」』]+)[」』]/g)){
+  if(!selfName.test(m[1])||raw?.socialOnly===true)continue;
+  const nearby=body.slice(Math.max(0,m.index-100),Math.min(body.length,m.index+m[0].length+70));
+  if(/(?:遠くから|遠方|別の場所|天界から|ひとりごと|独り言|回想|夢の中|sns|投稿|噂)/i.test(nearby))continue;
+  if(/(?:あなた(?:に|へ|の目の前|の方|と)|主人公(?:に|へ|と)|目の前|対面|握手|向かい合|こちらに|あなたを見|声をかけ)/.test(nearby))return true;
+ }
+ for(const t of lines){
+  if(t.type!=="dialogue"||npcKey(t.name)!==name||!selfName.test(t.text))continue;
+  const nearby=body.slice(Math.max(0,t.start-150),Math.min(body.length,t.end+100));
+  if(/(?:遠くから|遠方|別の場所|天界から|ひとりごと|独り言|回想|夢の中|sns|投稿|噂)/i.test(nearby)&&raw?.encountered!==true)continue;
+  if(raw?.socialOnly===true)continue;
+  if(raw?.encountered===true||/(?:あなた|主人公|目の前|対面|握手|向かい合|こちらに|声をかけ|自己紹介|名乗)/.test(nearby))return true;
+ }
+ return false;
+}
 function filterPlannedEncounters(w,result,updates,action=""){
  const pending=new Map(pendingPlans(w).map(p=>[npcKey(p.name),p]));
- const story=npcKey(str(result?.story));
- return updates.flatMap(raw=>{
-  const p=pending.get(npcKey(raw.name));if(!p)return [raw];
-  const evidence=npcKey(str(raw.encounterEvidence));
-  // Plans are not visible in the player's book before a genuine, named encounter.
-  if(raw.socialOnly===true||raw.encountered!==true||!evidence||evidence.length>600||!story.includes(evidence)||!evidence.includes(npcKey(p.name)))return [];
-  const next={...raw,name:p.name};
-  for(const k of ["role","personality","appearance","goal"])if(p[k])next[k]=p[k];
-  if(p.speech)next.personality=[p.personality||next.personality,p.speech].filter(Boolean).join("／").slice(0,500);
-  if(p.profile)next.appearance=[p.appearance||next.appearance,p.profile].filter(Boolean).join("／").slice(0,1000);
-  if(p.appearance){next.portraitPrompt="";next.appearanceLocked=true;} // use the authoritative custom description for generation
-  return [next];
- });
+ const story=npcKey(str(result?.story)),accepted=[],seen=new Set();
+ const approved=new Map(updates.map(raw=>[npcKey(raw.name),raw]));
+ const candidates=new Map((Array.isArray(result?.npcs)?result.npcs:[]).filter(x=>x&&typeof x.name==="string").map(raw=>[npcKey(raw.name),raw]));
+ for(const raw of updates){
+  const key=npcKey(raw.name);if(!pending.has(key)){accepted.push(raw);continue;}
+ }
+ for(const [key,p] of pending){
+  const raw=approved.get(key),candidate=candidates.get(key);
+  const evidence=npcKey(str(raw?.encounterEvidence));
+  const strict=raw&&raw.socialOnly!==true&&raw.encountered===true&&evidence&&evidence.length<=600&&story.includes(evidence)&&evidence.includes(key);
+  const explicit=explicitPlanIntroduction(result?.story,p,candidate);
+  if(!strict&&!explicit)continue;
+  if(seen.has(key))continue;seen.add(key);
+  accepted.push(plannedNpcRecord(p,raw||candidate||{}));
+ }
+ return accepted;
+}
+function registerMetPlan(name){
+ const w=current(),p=plannedNpc(w,name);if(!w||!p||busy||storageBlocked||planState(w,p)!=="未遭遇・登場待ち")return;
+ if(!confirm("「"+p.name+"」とは物語内で既に出会い、名前が判明していますか？\n登場予定の設定・画像を引き継いで図鑑に登録します。"))return;
+ const next=clone(w),n=cleanNpc(plannedNpcRecord(p,{relationship:"遭遇済み",state:"名前が判明"}));
+ if(!n)return;assignNpcVoice(n);next.info.npcs=[...next.info.npcs,n];
+ if(!replaceCurrent(w,next)){status("保存できませんでした。以前のデータは保持されています。");return;}
+ syncGame(next);status(p.name+"を図鑑に登録しました。画像・登場予定の設定は保持されています。");
 }
 
 function mergeNpcs(oldList,newList){
@@ -3325,7 +3369,7 @@ ${w.info.player}
 ${JSON.stringify(npcContext)}
 【制作者専用・まだ出会っていない登場予定人物】
 ${JSON.stringify(pendingPlans(w).map(({expressions,...p})=>({...p,expressions:Object.fromEntries(Object.entries(expressions||{}).map(([m,e])=>[m,{description:e.description,when:e.when}]))})))}
-これはゲームマスターだけが知る設定であり、主人公の知識ではない。名前、秘密、外見、予定地や条件を先に本文・記憶・図鑑・SNSへ漏らさない。meetingPlace（場所）とmeetingCondition（条件）が指定されていれば、両方が自然に満たされるまで登場を待つ。未指定なら物語に合う機会に出会わせる。主人公を強制移動させない。毎ターン登場させる必要はなく、新規予定人物は原則一回の行動につき一人まで。本人の性格・背景・外見と名前は設定を尊重する。プロフィール・話し方・能力・目的・expressionsの表情描写と切替条件も尊重する。名前を明かす前に出会った場合はその匿名人物を同一人物として継続し、別の人物として再登場させない。噂・名前だけ・遠方の活動・SNS投稿は出会いと扱わない。実際に対面または直接本人と会話し、名前が判明した時だけnpcsへ登録する。予定人物が登場したらencountered:trueと名前および直接の交流を含むstoryの連続した原文encounterEvidenceを必ず出力する。未遭遇ならnpcsに入れない。
+これはゲームマスターだけが知る設定であり、主人公の知識ではない。名前、秘密、外見、予定地や条件を先に本文・記憶・図鑑・SNSへ漏らさない。meetingPlace（場所）とmeetingCondition（条件）が指定されていれば、両方が自然に満たされるまで登場を待つ。未指定なら物語に合う機会に出会わせる。主人公を強制移動させない。毎ターン登場させる必要はなく、新規予定人物は原則一回の行動につき一人まで。本人の性格・背景・外見と名前は設定を尊重する。プロフィール・話し方・能力・目的・expressionsの表情描写と切替条件も尊重する。名前を明かす前に出会った場合はその匿名人物を同一人物として継続し、別の人物として再登場させない。噂・名前だけ・遠方の活動・SNS投稿は出会いと扱わない。実際に対面または直接本人と会話し、名前が判明した時だけnpcsへ登録する。予定人物に出会って名前が判明したターンは、必ずnpcsに正確な登録名で追加し、encountered:true、名前の判明方法nameSource、名前判明の原文nameEvidence、名前と直接交流を含むstoryの連続した原文encounterEvidenceを同時に出力する。本人の自己紹介を自然な直接会話として描き、セリフ内に本人の名前を含める。未遭遇ならnpcsに入れない。
 【遭遇済みの事前登録人物の追加設定】
 ${JSON.stringify(cleanPlannedNpcs(w.plannedNpcs).filter(p=>planState(w,p)==="図鑑登録済み").map(p=>({name:p.name,profile:p.profile,speech:p.speech,background:p.background,abilities:p.abilities,goal:p.goal,expressions:Object.fromEntries(Object.entries(p.expressions||{}).map(([m,e])=>[m,{description:e.description,when:e.when}]))})))}
 事前設定にある表情描写と切替条件を尊重し、該当セリフのdialogueMoodsを適切な通常・笑顔・怒り・悲しみ・驚きにする。秘密や未判明の情報は勝手に開示しない。実際のプレイ中の変化や確定した成長は優先する。
@@ -3487,6 +3531,7 @@ if(usableText(result.memory))next.memory=result.memory;
 for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
 const namedNpcUpdates=filterPlannedEncounters(base,result,filterNamedNpcUpdates(base,result,action),action);
 next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,namedNpcUpdates));
+const newlyRegisteredPlans=pendingPlans(base).filter(p=>next.info.npcs.some(n=>npcKey(n.name)===npcKey(p.name))).map(p=>p.name);
 updateSocialContacts(next,result);
 next.info.npcs.forEach(assignNpcVoice);
 next.scene=mergeScene(base.scene,result.scene);
@@ -3504,7 +3549,7 @@ next.lastActive=Date.now();
 next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
 if(!replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
 syncGame(next);
-status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":""));
+status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":"")+(newlyRegisteredPlans.length?" ／ 図鑑登録："+newlyRegisteredPlans.join("・"):""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const candidates=autoPortraitCandidates(w,next,namedNpcUpdates,result.story);
