@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.4</title>
+<title>AI WORLD｜個人ワールド Ver.6.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
 @media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
 
-/* Ver.6.4: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.5: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 button,input,textarea{font-size:16px}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:4px}.game-header button{padding:6px}.game-nav button{font-size:10px}.game-actions #send{min-width:65px;padding:7px}.story-tools button{font-size:11px}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.6.4 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.6.5 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:18px;--nav-icon:30px;--nav-height:82px;
  --tool-font:17px;--tool-height:54px;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.6.4 — world device and in-world social timeline. */
+/* Ver.6.5 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:16px 13px 20px;border-radius:23px;background:#1a233c;border:1px solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -357,24 +357,41 @@ label{font-size:var(--control-font)}
 :root[data-ui-size="extra"] .device-icon{width:76px;height:76px}
 :root[data-ui-size="extra"] .device-icon svg{width:36px;height:36px}
 
-/* Stable iOS input focus: readable editable text, independent internal scrollers. */
+/* Stable phone composer: move the real editable field into the safe upper
+   portion BEFORE requesting the keyboard. Never reflow the app during focus. */
 :root{--focus-font-min:18px}
 input:not([type]),input[type="text"],input[type="password"],input[type="number"],input[type="search"],input[type="email"],textarea,select{
  font-size:max(var(--control-font,16px),var(--focus-font-min));
 }
-.game-pane textarea,#action,#storyEditText{
- font-size:max(var(--composer-font,18px),var(--focus-font-min));
-}
+.game-pane textarea,#action,#storyEditText{font-size:max(var(--composer-font,18px),var(--focus-font-min))}
 #action{font-size:max(var(--composer-font,18px),var(--focus-font-min),20px)}
-body.playing{position:fixed;top:0;left:0;width:100%;height:var(--app-height,100dvh);overflow:hidden}
-body.playing main{height:100%;max-height:100%;min-height:0}
-body.playing #story,body.playing .game-pane{overflow-anchor:none}
+#composeTrigger,#composeHeader{display:none}
+body.touch-composer:not(.composing) #action{display:none}
+body.touch-composer:not(.composing) #composeTrigger{
+ display:block;flex:1;min-width:0;text-align:left;width:100%;margin:0;padding:10px 12px;
+ min-height:var(--composer-h);max-height:var(--composer-max);overflow:hidden;
+ white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #514269;border-radius:13px;
+ background:#272335;color:#f6efff;font-weight:400;line-height:1.42;
+ font-size:max(var(--composer-font,18px),var(--focus-font-min),20px);
+}
+#composeTrigger[data-empty="true"]{color:#aaa4b6}
+body.touch-composer.composing #composeHeader{
+ display:flex;align-items:center;justify-content:flex-end;flex:none;order:-4;gap:8px;
+}
+#composeDone{width:auto;padding:8px 14px;min-height:44px;margin:0;background:#302741}
+body.touch-composer.composing #paneStory .game-actions{order:-3;flex:none;align-items:stretch}
+body.touch-composer.composing #action{display:block;min-height:76px;max-height:140px}
+body.touch-composer.composing #story{flex:0 1 auto;min-height:0;max-height:28vh}
+body.touch-composer.composing #sceneBanner,
+body.touch-composer.composing .story-tools,
+body.touch-composer.composing #choices,
+body.touch-composer.composing .game-nav{display:none}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.4</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.5</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -448,8 +465,10 @@ body.playing #story,body.playing .game-pane{overflow-anchor:none}
 <div class="row"><button id="applyStoryEdit" onclick="commitStoryEdit()">変更を保存</button><button class="secondary" onclick="cancelStoryEdit()">キャンセル</button></div>
 </div>
 <div id="choices" class="choices"></div>
+<div id="composeHeader"><button id="composeDone" class="secondary" type="button" onclick="endCompose()">入力を閉じる</button></div>
 <div class="game-actions">
-<textarea id="action" rows="2" placeholder="行動やセリフを自由に入力"></textarea>
+<button id="composeTrigger" type="button" aria-label="行動やセリフを入力" data-empty="true" onclick="beginCompose()">行動やセリフを自由に入力</button>
+<textarea id="action" rows="2" aria-label="行動やセリフを入力" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
 </div>
 </div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
@@ -769,30 +788,82 @@ refreshUsage();
 const GAME_TABS=["Story","Terminal","Social"];
 const DEVICE_APPS=["People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
-let viewportBaseline=0,viewportLastWidth=0;
+let viewportHoldUntil=0,restingHeight=0,restingWidth=0,restingLayoutWidth=0,restingScale=1;
+function isTouchDevice(){
+const screenSize=Math.min(window.screen?.width||9999,window.screen?.height||9999);
+return !!window.matchMedia?.("(pointer:coarse)")?.matches||!!(window.navigator?.maxTouchPoints&&screenSize<=1024);
+}
+function isTextEditing(){
+const a=document.activeElement,tag=String(a?.tagName||"").toUpperCase();
+return tag==="TEXTAREA"||(tag==="INPUT"&&!/^(checkbox|radio|range|file|button|submit|reset|color|hidden)$/i.test(a?.type||"text"));
+}
 function syncViewport(){
-const v=window.visualViewport,root=document.documentElement;
-const layoutWidth=Number(root?.clientWidth||window.innerWidth)||0;
+const v=window.visualViewport,root=document.documentElement,body=document.body;
+const touch=isTouchDevice(),composing=body.classList.contains("composing");
+body.classList.toggle("touch-composer",touch||composing);
+// iOS adjusts visualViewport, scroll offset, scale and sometimes innerWidth
+// during the keyboard animation. Never feed those transient values back into
+// the page layout or change the focused field's font size.
+if(composing||Date.now()<viewportHoldUntil){body.classList.toggle("keyboard-open",composing);return;}
+const editing=isTextEditing(),layoutWidth=Number(root?.clientWidth||window.innerWidth)||0;
 const layoutHeight=Number(window.innerHeight||root?.clientHeight)||0;
-const a=document.activeElement;
-const tag=String(a?.tagName||"").toUpperCase();
-const editing=tag==="TEXTAREA"||(tag==="INPUT"&&!/^(checkbox|radio|range|file|button|submit|reset|color|hidden)$/i.test(a?.type||"text"));
-// Keep text at least 18 visible pixels even when Safari has reduced page zoom.
-const touch=!!(window.navigator?.maxTouchPoints||window.matchMedia?.("(pointer:coarse)")?.matches);
+const visualWidth=Number(v?.width)||layoutWidth;
+const scale=Number(v?.scale)||1;
+const height=v?.height>0?Math.round(v.height*(visualWidth&&layoutWidth?layoutWidth/visualWidth:1)):layoutHeight;
+if(height<=0)return;
+if(touch&&editing){
+ const keyboard=restingHeight-height>110;
+ body.classList.toggle("keyboard-open",keyboard);
+ if(keyboard&&Math.abs(visualWidth-restingWidth)<8&&Math.abs(scale-restingScale)<.05)
+ root?.style?.setProperty("--app-height",height+"px");
+ return;
+}
+body.classList.toggle("keyboard-open",false);
+// During a normal user pinch keep the layout dimensions stable, not scaled.
+if(restingWidth&&Math.abs(scale-restingScale)>.05&&Math.abs(layoutWidth-restingLayoutWidth)<8)return;
 const screenWidth=window.matchMedia?.("(orientation:landscape)")?.matches?Math.max(window.screen?.width||0,window.screen?.height||0):Number(window.screen?.width)||0;
 const fontScale=touch&&screenWidth&&layoutWidth?Math.max(1,Math.min(3,layoutWidth/screenWidth)):1;
 root?.style?.setProperty("--focus-font-min",Math.ceil(18*fontScale)+"px");
-// Normalize visual-viewport height to layout CSS pixels, rather than reflowing on pinch zoom.
-const ratio=v?.width>0&&layoutWidth?layoutWidth/v.width:1;
-const height=v?.height>0?Math.round(v.height*ratio):layoutHeight;
-if(height<=0)return;
-if(layoutWidth&&Math.abs(viewportLastWidth-layoutWidth)>8){viewportBaseline=0;viewportLastWidth=layoutWidth;}
-const wasKeyboard=document.body.classList.contains("keyboard-open");
-const keyboard=touch&&(editing||wasKeyboard)&&Math.max(layoutHeight,viewportBaseline)-height>110;
-if(!keyboard&&!editing)viewportBaseline=height;
-else if(!viewportBaseline)viewportBaseline=Math.max(layoutHeight,height);
 root?.style?.setProperty("--app-height",height+"px");
-document.body.classList.toggle("keyboard-open",keyboard);
+restingHeight=height;restingWidth=visualWidth;restingScale=scale;restingLayoutWidth=layoutWidth;
+}
+function syncComposePreview(){
+const a=$("action"),b=$("composeTrigger");
+if(!a||!b)return;
+const draft=String(a.value||"");
+b.textContent=draft||"行動やセリフを自由に入力";
+b.setAttribute("data-empty",String(!draft));
+b.disabled=!!a.disabled;
+}
+let composeBlurTimer;
+function beginCompose(){
+const a=$("action");
+if(busy||storageBlocked||!a||a.disabled)return;
+clearTimeout(composeBlurTimer);
+if(isTouchDevice()){
+ cancelStoryEdit();
+ document.body.classList.toggle("composing",true);
+ document.body.classList.toggle("keyboard-open",true);
+ resizeComposer();
+ const story=$("story");story.scrollTop=story.scrollHeight;
+ // The visual input is now in the upper part of the game; focus only AFTER
+ // computing its new layout, in the same trusted tap handler.
+ void a.offsetHeight;
+}
+a.focus({preventScroll:true});
+}
+function endCompose(save=true){
+if(!document.body.classList.contains("composing"))return;
+clearTimeout(composeBlurTimer);
+viewportHoldUntil=Date.now()+650;
+const a=$("action");
+if(document.activeElement===a)a.blur?.();
+document.body.classList.toggle("composing",false);
+document.body.classList.toggle("keyboard-open",false);
+syncComposePreview();
+if(save)persistDraft();
+const story=$("story");story.scrollTop=story.scrollHeight;
+setTimeout(syncViewport,700);
 }
 let uiSize="large";
 function applyUiSize(value,save=true){
@@ -803,12 +874,13 @@ if(save){try{localStorage.setItem("aiworld_ui_size_v1",uiSize);}catch(e){status(
 resizeComposer();
 }
 function resizeComposer(){
-const a=$("action");if(!a||a.classList.contains("hidden"))return;
+const a=$("action");syncComposePreview();if(!a||a.classList.contains("hidden"))return;
 const heights=uiSize==="extra"?[76,155]:uiSize==="standard"?[56,122]:[68,142];
 a.style.height="auto";if(a.scrollHeight>0)a.style.height=Math.max(heights[0],Math.min(heights[1],a.scrollHeight+2))+"px";
 }
 function selectGameTab(name){
 if(!GAME_TABS.includes(name)&&!DEVICE_APPS.includes(name))return;
+if(name!=="Story")endCompose();
 activeGameTab=name;
 const root=DEVICE_APPS.includes(name)?"Terminal":name;
 for(const t of GAME_TABS){
@@ -828,6 +900,7 @@ if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
 }
 function showPage(id){
+endCompose();
 cancelStoryEdit();
 const inGame=id==="game";
 $(inGame?"gameStatusAnchor":"globalStatusAnchor").appendChild($("status"));
@@ -1361,6 +1434,7 @@ const w=current();if(!w||busy||storageBlocked||!w.slots[i]||!confirm("このス�
 const old=w.slots[i];w.slots[i]=null;if(!persist()){w.slots[i]=old;return;}renderSlots();status("スロットを削除しました。");
 }
 function persistDraft(){
+syncComposePreview();
 const w=current();if(!w||busy||storageBlocked)return;
 const prior=w.draft;w.draft=$("action").value;if(!persist())w.draft=prior;
 }
@@ -1948,13 +2022,14 @@ refreshUsage();
 const w=current();
 if(!w)return;
 const regenerate=options.regenerate===true,cp=options.checkpoint;
-const action=regenerate?cp?.action:$("action").value.trim();
+const action=regenerate?cp?.action:$("action").value.trim();syncComposePreview();
 const password=$("password").value;
-if(!action){status("行動やセリフを入力してください。");return;}
+if(!action){status("行動やセリフを入力してください。");if(isTouchDevice())beginCompose();return;}
+endCompose();
 if(!password){persistDraft();selectGameTab("Settings");$("appConnection").open=true;status("通信設定にパスワードを入力して、物語タブに戻ってください。");return;}
 if(db.usage.count>=db.limit){status("本日の送信上限に達しました。");return;}
 busy=true;
-$("send").disabled=true;$("gameSetting").disabled=true;$("memory").disabled=true;$("action").disabled=true;
+$("send").disabled=true;$("gameSetting").disabled=true;$("memory").disabled=true;$("action").disabled=true;syncComposePreview();
 refreshStoryControls();renderChoices();renderSlots();
 status(regenerate?"別の展開を生成中…":"AIが物語と記録を生成中…");
 const before=clone(w);
@@ -1991,7 +2066,7 @@ for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}ca
 }
 }catch(e){status(e.message||"予期しないエラーが発生しました。");}
 finally{
-busy=false;$("gameSetting").disabled=false;$("memory").disabled=false;$("action").disabled=false;
+busy=false;$("gameSetting").disabled=false;$("memory").disabled=false;$("action").disabled=false;syncComposePreview();
 refreshUsage();renderChoices();renderInfo();
 }
 }
@@ -2240,11 +2315,19 @@ let storedUiSize="large";try{storedUiSize=localStorage.getItem("aiworld_ui_size_
 applyUiSize(storedUiSize,false);
 syncViewport();
 $("uiSize").addEventListener("change",()=>applyUiSize($("uiSize").value));
-if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);window.visualViewport.addEventListener("scroll",syncViewport);}
+if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);}
 window.addEventListener("resize",syncViewport);
 for(const t of GAME_TABS){$("tab"+t).addEventListener("keydown",e=>{const i=GAME_TABS.indexOf(t);let target=null;if(e.key==="ArrowRight")target=GAME_TABS[(i+1)%GAME_TABS.length];if(e.key==="ArrowLeft")target=GAME_TABS[(i-1+GAME_TABS.length)%GAME_TABS.length];if(e.key==="Home")target=GAME_TABS[0];if(e.key==="End")target=GAME_TABS.at(-1);if(target){e.preventDefault();selectGameTab(target);$("tab"+target).focus();}});}
 window.addEventListener("focusin",syncViewport);
-window.addEventListener("focusout",()=>{setTimeout(syncViewport,0);setTimeout(syncViewport,350);});
+window.addEventListener("focusout",()=>{
+ if(document.body.classList.contains("composing")){
+ clearTimeout(composeBlurTimer);
+ composeBlurTimer=setTimeout(()=>{if(document.activeElement!==$("action"))endCompose();},400);
+ }else{
+ viewportHoldUntil=Date.now()+500;
+ setTimeout(syncViewport,550);
+ }
+});
 $("autoPortrait").addEventListener("change",()=>{const old=db.autoPortrait;db.autoPortrait=$("autoPortrait").checked;if(!persist()){db.autoPortrait=old;$("autoPortrait").checked=old!==false;}});
 $("action").addEventListener("input",()=>{resizeComposer();clearTimeout(draftTimer);draftTimer=setTimeout(persistDraft,300);});
 $("action").addEventListener("change",persistDraft);
@@ -2268,6 +2351,7 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
 
 
