@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.4</title>
+<title>AI WORLD｜個人ワールド Ver.7.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -589,7 +589,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.4</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.5</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -602,7 +602,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <div class="small">無料枠節約・通信安定化モード</div>
 <div class="small" id="portraitUsage"></div>
 <p class="small" id="imageStatus" aria-live="polite">画像生成の結果はここに表示されます。</p>
-<label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成</label>
+<label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成（最大8回／日・手動用に2回確保）</label>
 </details>
 
 <details id="appConnection">
@@ -690,6 +690,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 </div>
 <div id="paneAppraisal" class="device-app-page hidden" role="region" aria-label="鑑定記録"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>鑑定記録</h3></header><p class="appraisal-intro">物語で「〇〇を鑑定」「スキルを確認」「得意武器を調べる」などと入力すると、世界観に合う情報が記録されます。</p><div class="appraisal-archive-head"><h4>鑑定履歴</h4><span id="appraisalCount">0件</span></div><div id="appraisalList"></div></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
 <summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
+<p id="npcImageUsage" class="small" aria-live="polite"></p>
 <div id="npcList"></div>
 </details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
 <summary>主人公ステータス</summary>
@@ -754,6 +755,7 @@ let imageBusy=false;
 let imageVersion=0;
 let storageBlocked=false;
 const PORTRAIT_LIMIT=10;
+const PORTRAIT_MANUAL_RESERVE=2;
 const PORTRAIT_RETRY_MS=10*60*1000;
 const UNDO_LIMIT=5;
 const SLOT_LIMIT=3;
@@ -1395,6 +1397,21 @@ const get=t=>parts.find(p=>p.type===t)?.value;
 return get("year")+"-"+get("month")+"-"+get("day");
 }
 
+function imageBlockReason(){
+ if(storageBlocked)return "保存データの保護中です。";
+ if(busy)return "通信・保存処理中です。";
+ if(db.portraitUsage.count>=PORTRAIT_LIMIT)return "本日の画像通信の独自上限です。日本時間16時（夏時間）／17時（冬時間）に回復します。";
+ return "";
+}
+function refreshImageControls(){
+ const reason=imageBlockReason();
+ const remaining=Math.max(0,PORTRAIT_LIMIT-db.portraitUsage.count);
+ const text="画像通信：残り "+remaining+" / "+PORTRAIT_LIMIT+" 回（失敗した通信も試行に含む）"+(reason?"｜"+reason:"");
+ for(const id of ["portraitUsage","npcImageUsage"]){const el=$(id);if(el.textContent!==text)el.textContent=text;}
+ for(const button of document.querySelectorAll("#npcList [data-image-generate]")){
+  button.disabled=!!reason;button.title=reason;
+ }
+}
 function refreshUsage(){
 if(db.usage.zone!=="Pacific"){
 db.usage.day=today();
@@ -1404,7 +1421,7 @@ db.usage={day:today(),count:0,zone:"Pacific"};
 }
 
 if(db.portraitUsage?.day!==today())db.portraitUsage={day:today(),count:0};
-$("portraitUsage").textContent="画像通信：本日 "+db.portraitUsage.count+" / "+PORTRAIT_LIMIT+" 回（試行回数・独自上限）";
+refreshImageControls();
 const left=Math.max(0,db.limit-db.usage.count);
 
 $("remaining").textContent=left;
@@ -2446,7 +2463,7 @@ const phoneButton=makeButton(registered?"電話帳に登録済み・開く":"＋
 phoneButton.disabled=busy||storageBlocked||(!registered&&!phoneNpcAvailable(w,n.name));card.appendChild(phoneButton);
 if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:15rem;border-radius:.625rem;display:block;margin:.5rem auto";card.appendChild(img);}
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
-const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;card.appendChild(b);
+const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.setAttribute("data-image-generate","");card.appendChild(b);
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
 else if(!n.portrait){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
@@ -2458,7 +2475,7 @@ const icons=["🙂","😠","😢","😲"];
 for(const [i,mood] of MOODS.slice(1).entries()){
  const has=!!n.expressions?.[mood];
  const opt=makeButton("","expression-option",()=>manualExpression(n.name,mood));
- opt.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;
+ opt.setAttribute("data-image-generate","");
  const visual=document.createElement(has?"img":"span");
  if(has){visual.src=n.expressions[mood];visual.alt=n.name+"・"+mood;}else{visual.className="expression-placeholder";visual.textContent=icons[i];visual.setAttribute("aria-hidden","true");}
  const label=document.createElement("strong");label.textContent=mood;
@@ -2489,6 +2506,7 @@ card.appendChild(detail);
 appendNpcAppraisal(card,w,n);
 list.appendChild(card);
 });
+refreshImageControls();
 }
 
 function saveCurrent(silent=false){
@@ -3068,7 +3086,7 @@ if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length
 if($("autoPortrait").checked){
 const candidates=autoPortraitCandidates(w,next,result.npcs,result.story);
 for(const n of candidates.slice(0,2)){
- if(db.portraitUsage.count>=PORTRAIT_LIMIT)break;
+ if(db.portraitUsage.count>=PORTRAIT_LIMIT-PORTRAIT_MANUAL_RESERVE){imageStatus("手動生成用に残りの画像枠を確保しています。");break;}
  try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}
 }
 }
@@ -3160,8 +3178,8 @@ if(!mime)throw Error("画像の形式（JPEG・PNG・WebP）を確認できま�
 return "data:image/"+mime+";base64,"+body;
 }
 function imageHttpError(code){
-if(code===401||code===403)return "画像通信の認証に失敗しました（"+code+"）。通信設定のパスワードを確認してください。";
-if(code===429)return "画像生成側の利用上限・混雑に達しました（429）。時間を置いて再試行してください。";
+if(code===401||code===403)return "画像通信の認証・権限エラー（"+code+"）。通信設定のパスワードを確認し、正しい場合は画像サーバー側の設定を確認してください。";
+if(code===429)return "画像生成側の利用上限・混雑に達しました（429）。Cloudflare Workers AIの場合、無料枠は日本時間9時にリセットされます。";
 if([502,503,504].includes(code))return "画像生成サーバーが混雑・停止中です（"+code+"）。時間を置いて再試行してください。";
 return "画像生成サーバーが通信エラーを返しました（"+code+"）。";
 }
@@ -3195,7 +3213,8 @@ return result;
 finally{clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);}
 }
 async function manualExpression(name,requestedMood){
-const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n||busy||storageBlocked)return;
+refreshUsage();const blocked=imageBlockReason();if(blocked){status(blocked);return;}
+const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n)return;
 if(!n.appearance&&!n.portraitPrompt){status("先に外見を設定してください。");return;}
 const mood=requestedMood||prompt("生成する表情：笑顔 / 怒り / 悲しみ / 驚き","笑顔");
 if(!MOODS.slice(1).includes(mood))return;
@@ -3209,7 +3228,8 @@ status("表情を保存しました。対応する感情の会話で自動表示
 }catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
 }
 async function generateBackground(){
-const w=current(),place=w?.scene.place;if(!place||busy||storageBlocked)return;
+refreshUsage();const blocked=imageBlockReason();if(blocked){status(blocked);return;}
+const w=current(),place=w?.scene.place;if(!place)return;
 if(!confirm("現在地「"+place+"」の背景を画像生成しますか？ 画像生成枠を1回消費します。"))return;
 if(!w.backgrounds[place]&&Object.keys(w.backgrounds).length>=20){status("背景の保存上限（20か所）です。不要な背景を削除してください。");return;}
 busy=true;refreshUsage();renderInfo();status("背景を生成中…");
@@ -3247,7 +3267,7 @@ if(!persist()){Object.assign(n,old);return;}
 renderInfo();status("外見を保存しました。画像を再生成すると反映されます。");
 }
 async function manualPortrait(name){
-if(busy||storageBlocked)return;
+refreshUsage();const blocked=imageBlockReason();if(blocked){status(blocked);return;}
 const w=current();const n=w?.info.npcs.find(x=>x.name===name);if(!n)return;
 if(n.portrait&&!confirm("画像を再生成しますか？ 成功するまで以前の画像は保持されます。"))return;
 busy=true;refreshUsage();renderInfo();
@@ -3418,6 +3438,8 @@ $("rememberPassword").onclick=()=>{if(!field.value){note.textContent="パスワ�
 $("forgetPassword").onclick=()=>{try{localStorage.removeItem(key);field.value="";note.textContent="保存を解除しました。";}catch(e){note.textContent="解除できませんでした。";}};
 })();
 setInterval(refreshUsage,30000);
+window.addEventListener("focus",refreshUsage);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshUsage();});
 </script>
 </body>
 </html>
