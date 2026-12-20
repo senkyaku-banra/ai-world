@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.3</title>
+<title>AI WORLD｜個人ワールド Ver.6.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
 @media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
 
-/* Ver.6.3: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.4: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 button,input,textarea{font-size:16px}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:4px}.game-header button{padding:6px}.game-nav button{font-size:10px}.game-actions #send{min-width:65px;padding:7px}.story-tools button{font-size:11px}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.6.3 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.6.4 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:18px;--nav-icon:30px;--nav-height:82px;
  --tool-font:17px;--tool-height:54px;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.6.3 — world device and in-world social timeline. */
+/* Ver.6.4 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:16px 13px 20px;border-radius:23px;background:#1a233c;border:1px solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -356,12 +356,25 @@ label{font-size:var(--control-font)}
 @media(max-width:360px){.device-icon{width:59px;height:59px;border-radius:17px}.device-icon svg{width:29px;height:29px}.device-apps{gap:12px 4px}.device-home{padding:13px 10px}.social-post{grid-template-columns:43px minmax(0,1fr);gap:8px}.social-avatar{width:43px;height:43px}}
 :root[data-ui-size="extra"] .device-icon{width:76px;height:76px}
 :root[data-ui-size="extra"] .device-icon svg{width:36px;height:36px}
+
+/* Stable iOS input focus: readable editable text, independent internal scrollers. */
+:root{--focus-font-min:18px}
+input:not([type]),input[type="text"],input[type="password"],input[type="number"],input[type="search"],input[type="email"],textarea,select{
+ font-size:max(var(--control-font,16px),var(--focus-font-min));
+}
+.game-pane textarea,#action,#storyEditText{
+ font-size:max(var(--composer-font,18px),var(--focus-font-min));
+}
+#action{font-size:max(var(--composer-font,18px),var(--focus-font-min),20px)}
+body.playing{position:fixed;top:0;left:0;width:100%;height:var(--app-height,100dvh);overflow:hidden}
+body.playing main{height:100%;max-height:100%;min-height:0}
+body.playing #story,body.playing .game-pane{overflow-anchor:none}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.3</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.4</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -756,10 +769,29 @@ refreshUsage();
 const GAME_TABS=["Story","Terminal","Social"];
 const DEVICE_APPS=["People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
+let viewportBaseline=0,viewportLastWidth=0;
 function syncViewport(){
-const v=window.visualViewport;
-if(v&&document.documentElement?.style)document.documentElement.style.setProperty("--app-height",Math.round(v.height)+"px");
-const keyboard=!!(v&&window.innerHeight-v.height>130&&/INPUT|TEXTAREA/.test(document.activeElement?.tagName||""));
+const v=window.visualViewport,root=document.documentElement;
+const layoutWidth=Number(root?.clientWidth||window.innerWidth)||0;
+const layoutHeight=Number(window.innerHeight||root?.clientHeight)||0;
+const a=document.activeElement;
+const tag=String(a?.tagName||"").toUpperCase();
+const editing=tag==="TEXTAREA"||(tag==="INPUT"&&!/^(checkbox|radio|range|file|button|submit|reset|color|hidden)$/i.test(a?.type||"text"));
+// Keep text at least 18 visible pixels even when Safari has reduced page zoom.
+const touch=!!(window.navigator?.maxTouchPoints||window.matchMedia?.("(pointer:coarse)")?.matches);
+const screenWidth=window.matchMedia?.("(orientation:landscape)")?.matches?Math.max(window.screen?.width||0,window.screen?.height||0):Number(window.screen?.width)||0;
+const fontScale=touch&&screenWidth&&layoutWidth?Math.max(1,Math.min(3,layoutWidth/screenWidth)):1;
+root?.style?.setProperty("--focus-font-min",Math.ceil(18*fontScale)+"px");
+// Normalize visual-viewport height to layout CSS pixels, rather than reflowing on pinch zoom.
+const ratio=v?.width>0&&layoutWidth?layoutWidth/v.width:1;
+const height=v?.height>0?Math.round(v.height*ratio):layoutHeight;
+if(height<=0)return;
+if(layoutWidth&&Math.abs(viewportLastWidth-layoutWidth)>8){viewportBaseline=0;viewportLastWidth=layoutWidth;}
+const wasKeyboard=document.body.classList.contains("keyboard-open");
+const keyboard=touch&&(editing||wasKeyboard)&&Math.max(layoutHeight,viewportBaseline)-height>110;
+if(!keyboard&&!editing)viewportBaseline=height;
+else if(!viewportBaseline)viewportBaseline=Math.max(layoutHeight,height);
+root?.style?.setProperty("--app-height",height+"px");
 document.body.classList.toggle("keyboard-open",keyboard);
 }
 let uiSize="large";
@@ -1145,7 +1177,7 @@ function renderChoices(){
 const box=$("choices");box.replaceChildren();
 const w=current();if(!w)return;
 for(const choice of w.choices||[]){
-const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=choice;resizeComposer();persistDraft();$("action").focus();});
+const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=choice;resizeComposer();persistDraft();});
 btn.disabled=busy;box.appendChild(btn);
 }
 }
@@ -1291,7 +1323,7 @@ function editLatestStory(){
 const w=current();if(!w||busy||storageBlocked)return;
 const last=storyParts(w.history).at(-1);if(last?.action===undefined)return;
 storyEditSession={id:w.id,history:w.history};
-$("storyEditText").value=last.story;$("storyEditor").classList.toggle("hidden",false);$("storyEditText").focus();
+$("storyEditText").value=last.story;$("storyEditor").classList.toggle("hidden",false);$("storyEditText").focus({preventScroll:true});
 }
 function cancelStoryEdit(){
 storyEditSession=null;$("storyEditor").classList.add("hidden");
@@ -2206,12 +2238,13 @@ if(!storageBlocked)persist();
 init();
 let storedUiSize="large";try{storedUiSize=localStorage.getItem("aiworld_ui_size_v1")||"large";}catch(e){}
 applyUiSize(storedUiSize,false);
+syncViewport();
 $("uiSize").addEventListener("change",()=>applyUiSize($("uiSize").value));
 if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);window.visualViewport.addEventListener("scroll",syncViewport);}
 window.addEventListener("resize",syncViewport);
 for(const t of GAME_TABS){$("tab"+t).addEventListener("keydown",e=>{const i=GAME_TABS.indexOf(t);let target=null;if(e.key==="ArrowRight")target=GAME_TABS[(i+1)%GAME_TABS.length];if(e.key==="ArrowLeft")target=GAME_TABS[(i-1+GAME_TABS.length)%GAME_TABS.length];if(e.key==="Home")target=GAME_TABS[0];if(e.key==="End")target=GAME_TABS.at(-1);if(target){e.preventDefault();selectGameTab(target);$("tab"+target).focus();}});}
 window.addEventListener("focusin",syncViewport);
-window.addEventListener("focusout",()=>setTimeout(syncViewport,0));
+window.addEventListener("focusout",()=>{setTimeout(syncViewport,0);setTimeout(syncViewport,350);});
 $("autoPortrait").addEventListener("change",()=>{const old=db.autoPortrait;db.autoPortrait=$("autoPortrait").checked;if(!persist()){db.autoPortrait=old;$("autoPortrait").checked=old!==false;}});
 $("action").addEventListener("input",()=>{resizeComposer();clearTimeout(draftTimer);draftTimer=setTimeout(persistDraft,300);});
 $("action").addEventListener("change",persistDraft);
@@ -2235,6 +2268,7 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
 
 
