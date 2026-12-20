@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.8.3</title>
+<title>AI WORLD｜個人ワールド Ver.8.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -590,6 +590,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 .npc-image-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.5rem 0}
 .npc-image-actions button{min-height:48px;padding:.55rem .35rem;font-size:.9rem;line-height:1.35;white-space:normal;background:#67449a;border:1px solid #ac8be0;color:#fff}
 .npc-image-actions button:disabled{opacity:.5}
+.npc-image-actions .zip-upload{grid-column:1/-1;background:#315d68;border-color:#74b8bd}
 .manual-slot-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
 .manual-slot{min-width:0;display:flex;flex-direction:column;gap:.25rem}
 .manual-slot button.manual-slot-pick{padding:.4rem .2rem;min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25rem;overflow:hidden;background:#342b43;border:1px solid #6a597e;border-radius:.65rem;font-size:.9rem}
@@ -613,7 +614,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.3</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.4</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -764,6 +765,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 
 <input id="manualImageFile" type="file" accept="image/*" hidden>
 <input id="manualImageBatchFile" type="file" accept="image/*" multiple hidden>
+<input id="manualImageZipFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 </main>
 
 <script>
@@ -2607,6 +2609,7 @@ const phoneButton=makeButton(registered?"電話帳に登録済み・開く":"＋
 phoneButton.disabled=busy||storageBlocked||(!registered&&!phoneNpcAvailable(w,n.name));card.appendChild(phoneButton);
 const imageActions=document.createElement("div");imageActions.className="npc-image-actions";
 imageActions.append(manualControl("＋ 自分の画像を貼る",()=>pickManualImage({kind:"npc",name:n.name,mood:"通常"})),manualControl("＋ 表情画像をまとめて登録",()=>pickManualBatch(n.name)));
+const zipButton=manualControl("＋ ZIPで画像を一括登録",()=>pickManualBatch(n.name,true));zipButton.classList.add("zip-upload");imageActions.appendChild(zipButton);
 card.appendChild(imageActions);
 if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:15rem;border-radius:.625rem;display:block;margin:.5rem auto";card.appendChild(img);}
 card.appendChild(npcManualPanel(w,n,true));
@@ -3684,7 +3687,7 @@ function npcManualPanel(w,n,quickActions=false){
  const panel=document.createElement("details");panel.className="manual-image-panel";panel.open=true;
  const count=MOODS.filter(m=>manualNpcImage(w,n.name,m)).length;
  const summary=document.createElement("summary");summary.textContent="自分の画像を登録（"+count+"/5）";panel.appendChild(summary);
- if(!quickActions){const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickManualBatch(n.name));panel.appendChild(batch);}
+ if(!quickActions){const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickManualBatch(n.name));panel.appendChild(batch);panel.appendChild(manualControl("＋ ZIPで画像を一括登録",()=>pickManualBatch(n.name,true)));}
  const grid=document.createElement("div");grid.className="manual-slot-grid";
  for(const mood of MOODS){
   const card=document.createElement("div");card.className="manual-slot";
@@ -3721,11 +3724,11 @@ function assignBatchMoods(files,manifest={}){
 function npcImageTargetExists(w,name){
  return !!w&&(w.info.npcs.some(n=>npcKey(n.name)===npcKey(name))||!!plannedNpc(w,name));
 }
-function pickManualBatch(name){
+function pickManualBatch(name,zip=false){
  const w=current();if(!w||busy||storageBlocked||!npcImageTargetExists(w,name))return;
  if(!manualNpc(w,name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
  if(manualBatchDraft&&!confirm("未保存の一括選択を破棄して新しく画像を選びますか？"))return;
- pendingManualBatch={name,workId:w.id};const field=$("manualImageBatchFile");field.value="";field.click();
+ pendingManualBatch={name,workId:w.id};const field=$(zip?"manualImageZipFile":"manualImageBatchFile");field.value="";field.click();
 }
 function renderManualBatch(w,draft){
  const wrap=document.createElement("div");wrap.className="manual-batch-list";wrap.setAttribute("data-batch-preview","");
@@ -3768,13 +3771,65 @@ function saveManualBatch(draft){
  if(replacements.length&&!confirm("登録済みの "+replacements.map(x=>x.mood).join("・")+" の手動画像を変更しますか？ AI画像や他の表情は残ります。"))return;
  try{const count=applyNpcImageBatch(w,draft.name,draft.items);manualBatchDraft=null;renderInfo();showStory();status(count+"枚の手動画像を保存しました。AI通信は使用していません。");}catch(e){status(e.message);}
 }
-$("manualImageBatchFile").addEventListener("change",async()=>{
- const field=$("manualImageBatchFile"),files=Array.from(field.files||[]),target=pendingManualBatch,w=current();pendingManualBatch=null;field.value="";
+const ZIP_MAX_BYTES=30*1024*1024,ZIP_MAX_TOTAL=60*1024*1024;
+const ZIP_IMAGE_TYPES={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",heic:"image/heic",heif:"image/heif",avif:"image/avif"};
+function zipCrc32(bytes){
+ let crc=0xffffffff;
+ for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+ return (crc^0xffffffff)>>>0;
+}
+async function inflateZipImage(bytes,method,size){
+ if(method===0){if(bytes.length!==size)throw Error("ZIPの画像サイズが一致しません。");return bytes;}
+ if(method!==8)throw Error("このZIP圧縮方式には対応していません。");
+ if(typeof DecompressionStream!=="function")throw Error("このブラウザはZIP展開に未対応です。iPhoneのSafariを更新するか、展開済み画像を選択してください。");
+ let stream;
+ try{stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));}catch(e){throw Error("このブラウザではZIPを展開できません。展開済み画像を選択してください。");}
+ const reader=stream.getReader(),output=new Uint8Array(size);let offset=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>size)throw Error("ZIPの展開サイズが上限を超えました。");output.set(value,offset);offset+=value.length;}}
+ catch(e){await reader.cancel().catch(()=>{});throw e;}
+ finally{reader.releaseLock();}
+ if(offset!==size)throw Error("ZIPの画像サイズが一致しません。");return output;
+}
+async function unpackImageZip(file){
+ if(!file||file.size>ZIP_MAX_BYTES||file.size<22)throw Error("30MB以下の正常なZIPを選択してください。");
+ const bytes=new Uint8Array(await file.arrayBuffer()),v=new DataView(bytes.buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+ let end=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}}
+ if(end<0)throw Error("ZIPが破損しているか、対応外の形式です。");
+ const count=u16(end+10),centralSize=u32(end+12),centralStart=u32(end+16),centralEnd=centralStart+centralSize;
+ if(u16(end+4)||u16(end+6)||u16(end+8)!==count||count>256||centralEnd>end)throw Error("分割ZIP、ZIP64、または項目数の多いZIPには対応していません。");
+ const entries=[];let pos=centralStart,total=0;
+ for(let i=0;i<count;i++){
+  if(pos+46>centralEnd||u32(pos)!==0x02014b50)throw Error("ZIPの目録が破損しています。");
+  const flags=u16(pos+8),method=u16(pos+10),crc=u32(pos+16),compressed=u32(pos+20),size=u32(pos+24),nameLen=u16(pos+28),extra=u16(pos+30),comment=u16(pos+32),offset=u32(pos+42);
+  const next=pos+46+nameLen+extra+comment;if(next>centralEnd)throw Error("ZIPの目録が破損しています。");
+  let path;const encoded=bytes.subarray(pos+46,pos+46+nameLen);
+  try{path=new TextDecoder("utf-8",{fatal:true}).decode(encoded);}catch{path=new TextDecoder("shift_jis").decode(encoded);}
+  pos=next;const parts=path.replace(/\\/g,"/").split("/"),name=parts[parts.length-1],ext=name.split(".").pop().toLowerCase(),type=ZIP_IMAGE_TYPES[ext];
+  if(!name||typeof type!=="string"||parts.some(x=>x==="__MACOSX"||x.startsWith(".")))continue;
+  if(flags&1)throw Error("パスワード付きZIPには対応していません。");
+  if(method!==0&&method!==8)throw Error("このZIP圧縮方式には対応していません。");
+  total+=size;if(!size||size>ZIP_MAX_BYTES||total>ZIP_MAX_TOTAL||entries.length>=5)throw Error("ZIPには画像5枚まで、各30MB以下・展開後合計60MB以下で入れてください。");
+  if(offset+30>centralStart||u32(offset)!==0x04034b50||u16(offset+8)!==method||(u16(offset+6)&1))throw Error("ZIPの画像情報が破損しています。");
+  const start=offset+30+u16(offset+26)+u16(offset+28);
+  if(start+compressed>centralStart)throw Error("ZIPの画像データが破損しています。");
+  entries.push({name,type,method,crc,size,start,compressed});
+ }
+ if(pos!==centralEnd)throw Error("ZIPの目録サイズが一致しません。");
+ if(!entries.length)throw Error("ZIPの中に対応する画像がありません。");
+ const files=[];
+ for(const e of entries){const data=await inflateZipImage(bytes.subarray(e.start,e.start+e.compressed),e.method,e.size);if(zipCrc32(data)!==e.crc)throw Error("ZIP内の画像が破損しています。");files.push(new File([data],e.name,{type:e.type}));}
+ return files;
+}
+async function handleManualBatch(field,zip=false){
+ let files=Array.from(field.files||[]);const target=pendingManualBatch,w=current();pendingManualBatch=null;field.value="";
  if(!files.length||!target||!w||w.id!==target.workId||busy||storageBlocked)return;
- if(files.length>5){status("画像は一度に5枚まで選択してください。");return;}
- if(files.some(f=>f.size>30*1024*1024||f.type&&!f.type.startsWith("image/"))){status("30MB以下の画像を選択してください。");return;}
- const moods=assignBatchMoods(files,plannedNpc(w,target.name)?.expressions||{}),items=[];busy=true;refreshUsage();
+ busy=true;refreshUsage();
  try{
+  if(zip){status("ZIPを展開中…");files=await unpackImageZip(files[0]);}
+  if(files.length>5)throw Error("画像は一度に5枚まで選択してください。");
+  if(files.some(f=>f.size>30*1024*1024||f.type&&!f.type.startsWith("image/")))throw Error("30MB以下の画像を選択してください。");
+  const moods=assignBatchMoods(files,plannedNpc(w,target.name)?.expressions||{}),items=[];
   for(const [i,file] of files.entries()){
    status("画像を圧縮中… "+(i+1)+"/"+files.length);const url=URL.createObjectURL(file);
    try{items.push({filename:file.name||"画像 "+(i+1),mood:moods[i],image:await compressedImage(url,320,.6,90000)});}finally{URL.revokeObjectURL(url);}
@@ -3783,7 +3838,9 @@ $("manualImageBatchFile").addEventListener("change",async()=>{
   manualBatchDraft={...target,items};status("画像の表情を確認して保存してください。");
  }catch(e){status(e.message||"画像を読み込めませんでした。JPEG・PNGなどでお試しください。");}
  finally{busy=false;refreshUsage();renderInfo();if(manualBatchDraft?.workId===w.id&&npcKey(manualBatchDraft.name)===npcKey(target.name)){const root=$(activeGameTab==="Plans"?"panePlans":"panePeople");root?.querySelector("[data-batch-preview]")?.scrollIntoView({block:"nearest"});}}
-});
+}
+$("manualImageBatchFile").addEventListener("change",()=>handleManualBatch($("manualImageBatchFile")));
+$("manualImageZipFile").addEventListener("change",()=>handleManualBatch($("manualImageZipFile"),true));
 function renderPlayerImage(w){
  const panel=$("playerImagePanel");panel.replaceChildren();panel.className="manual-image-panel";
  if(w.manualImages?.player){const img=document.createElement("img");img.src=w.manualImages.player;img.alt="主人公の画像";panel.appendChild(img);}
