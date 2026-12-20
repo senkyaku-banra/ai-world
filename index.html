@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.8</title>
+<title>AI WORLD｜個人ワールド Ver.6.9</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:0.0625rem solid #41334e;border-radius:0.625rem;padding:0.625rem;margin:0.5rem 0}
 @media(max-width:500px){body{padding:0.5625rem}h1{font-size:1.5625rem}.grid{gap:0.5rem}.workbody{padding:0.5rem}.game-actions{position:relative}.story-tools button{font-size:0.75rem}#story{max-height:55dvh}.speaker img,.speaker-icon{width:2.5rem;height:3rem;flex-basis:2.5rem}}
 
-/* Ver.6.8: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.9: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(0.75rem,env(safe-area-inset-top)) max(0.75rem,env(safe-area-inset-right)) max(1.125rem,env(safe-area-inset-bottom)) max(0.75rem,env(safe-area-inset-left))}
 button,input,textarea{font-size:1rem}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:0.25rem}.game-header button{padding:0.375rem}.game-nav button{font-size:0.625rem}.game-actions #send{min-width:4.0625rem;padding:0.4375rem}.story-tools button{font-size:0.6875rem}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.6.8 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.6.9 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:1.0625rem;--nav-icon:1.6875rem;--nav-height:4.5rem;
  --tool-font:1.0625rem;--tool-height:3.25rem;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.6.8 — world device and in-world social timeline. */
+/* Ver.6.9 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:1rem 0.8125rem 1.25rem;border-radius:1.4375rem;background:#1a233c;border:0.0625rem solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -387,7 +387,7 @@ body.touch-composer.composing .story-tools,
 body.touch-composer.composing #choices,
 body.touch-composer.composing .game-nav{display:none}
 
-/* Ver.6.8 — calm, high-contrast typography and truly phone-sized controls. */
+/* Ver.6.9 — calm, high-contrast typography and truly phone-sized controls. */
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:var(--control-font);background:#101119;color:#f5f3fa}
 #story{background:#181923;border:0.0625rem solid #3e394d;line-height:1.85;padding:0.875rem 0.8125rem;scroll-padding-bottom:0.875rem;border-radius:0.875rem}
 .story-turn{color:#f1eef7;line-height:1.85;font-weight:400}
@@ -484,12 +484,43 @@ body.touch-composer #gameStatusAnchor #status{max-height:4rem}
 #socialReplyInput{font-size:max(var(--composer-font),var(--focus-font-min));background:#1b1b28;resize:none;line-height:1.5;min-height:5rem;max-height:10rem;margin:.5rem 0;border-color:#625876}
 .social-reply-composer>.small{margin:.45rem 0 0;line-height:1.5}
 body.touch-composer.sns-composing #paneSocial .social-head,body.touch-composer.sns-composing .game-nav{display:none}
+
+/* Character dialogue: stable identity color, readable distinct emotion per utterance. */
+[data-speaker-tone="0"]{--speaker-accent:#dfc3ff;--speaker-border:#8266a3;--speaker-bg:#282137}
+[data-speaker-tone="1"]{--speaker-accent:#ffd1e1;--speaker-border:#a06c86;--speaker-bg:#322333}
+[data-speaker-tone="2"]{--speaker-accent:#abe7ed;--speaker-border:#568e9b;--speaker-bg:#1c3038}
+[data-speaker-tone="3"]{--speaker-accent:#ffdaaa;--speaker-border:#a18055;--speaker-bg:#322a23}
+[data-speaker-tone="4"]{--speaker-accent:#bdedba;--speaker-border:#6a996d;--speaker-bg:#233228}
+[data-speaker-tone="5"]{--speaker-accent:#bccfff;--speaker-border:#637eb2;--speaker-bg:#232b3c}
+[data-speaker-tone="6"]{--speaker-accent:#ffd0b9;--speaker-border:#ab765e;--speaker-bg:#342822}
+[data-speaker-tone="7"]{--speaker-accent:#f9bdf0;--speaker-border:#95649c;--speaker-bg:#32243b}
+[data-speaker-tone="8"]{--speaker-accent:#a3edcf;--speaker-border:#518f7c;--speaker-bg:#1d332e}
+[data-speaker-tone="9"]{--speaker-accent:#ffe8a6;--speaker-border:#a8995d;--speaker-bg:#302d20}
+[data-speaker-tone="10"]{--speaker-accent:#a7dbff;--speaker-border:#568bad;--speaker-bg:#1f2e3c}
+[data-speaker-tone="11"]{--speaker-accent:#ffb9bd;--speaker-border:#ac656e;--speaker-bg:#35262d}
+.speaker[data-speaker-tone]{background:var(--speaker-bg);border:1px solid var(--speaker-border);border-left:.22rem solid var(--speaker-border);padding:.7rem;gap:.65rem}
+.speaker[data-speaker-tone] strong{color:var(--speaker-accent);overflow-wrap:anywhere;font-weight:750;line-height:1.35}
+.speaker[data-speaker-tone] img,.speaker[data-speaker-tone] .speaker-icon{border:1px solid var(--speaker-border);background:var(--speaker-bg);color:var(--speaker-accent);width:3rem;height:3.5625rem;flex:0 0 3rem}
+.speaker > div:last-child{min-width:0;flex:1}
+.speaker p{overflow-wrap:anywhere}
+.speaker-heading{display:flex;align-items:center;gap:.375rem .6rem;flex-wrap:wrap}
+.speaker-mood{color:var(--speaker-accent);border:1px solid var(--speaker-border);border-radius:.5rem;padding:.125rem .45rem;font-size:var(--small-font);font-weight:500;line-height:1.35;white-space:nowrap}
+.character[data-speaker-tone]{border-color:var(--speaker-border);background:var(--speaker-bg)}
+.character[data-speaker-tone] h3{color:var(--speaker-accent)}
+.expression-gallery{margin:.8rem 0;padding:.65rem;background:#12121d55;border:1px solid var(--speaker-border);border-radius:.8rem}
+.expression-gallery h4{margin:0 0 .5rem;font-size:var(--control-font);color:var(--speaker-accent)}
+.expression-note{font-size:var(--small-font);color:#d4cde0;margin:.4rem 0 .65rem;line-height:1.5}
+.expression-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.expression-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:5rem;gap:.35rem;margin:0;padding:.55rem .3rem;font-size:var(--control-font);line-height:1.35;background:#191923;border:1px solid var(--speaker-border);color:#f5efff;border-radius:.7rem;overflow-wrap:anywhere}
+.expression-option img,.expression-placeholder{width:3.25rem;height:3.25rem;object-fit:cover;border-radius:.5rem;border:1px solid var(--speaker-border)}
+.expression-placeholder{display:grid;place-items:center;font-size:1.7rem;background:var(--speaker-bg);color:var(--speaker-accent)}
+.expression-option small{font-size:var(--small-font);color:#ccc6d9}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.8</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.9</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -796,11 +827,26 @@ result.push({author,text,turn,place:trimField(p.place,100),date:trimField(p.date
 }
 return result.sort((a,b)=>a.turn-b.turn).slice(-SOCIAL_LIMIT);
 }
+function cleanDialogueMoods(raw,maxTurn=Infinity){
+const turns=new Map();
+for(const row of Array.isArray(raw)?raw.slice(-1000):[]){
+ if(!row||!Number.isInteger(row.turn)||row.turn<1||row.turn>maxTurn||!Array.isArray(row.lines))continue;
+ const seen=new Set(),lines=[];
+ for(const item of row.lines.slice(0,50)){
+  const name=trimField(item?.name,60);
+  if(!name||!Number.isInteger(item.line)||item.line<1||item.line>100||!MOODS.includes(item.mood)||seen.has(item.line))continue;
+  seen.add(item.line);lines.push({line:item.line,name,mood:item.mood});
+ }
+ if(lines.length)turns.set(row.turn,{turn:row.turn,lines});
+}
+return [...turns.values()].sort((a,b)=>a.turn-b.turn);
+}
 function countTurns(history){return storyParts(str(history)).filter(p=>p.action!==undefined).length;}
 function cleanState(raw={},includeHistory=false){
 const state={
 memory:str(raw?.memory),info:normalizeInfo(raw?.info),scene:cleanScene(raw?.scene),choices:cleanChoices(raw?.choices),
 socialPosts:cleanSocialPosts(raw?.socialPosts,includeHistory?countTurns(raw?.history):Infinity),
+dialogueMoods:cleanDialogueMoods(raw?.dialogueMoods,includeHistory?countTurns(raw?.history):Infinity),
 revisionNote:trimField(raw?.revisionNote,1600),lastActive:Number.isFinite(raw?.lastActive)?Math.max(0,raw.lastActive):0
 };
 if(includeHistory){state.history=str(raw?.history);state.draft=str(raw?.draft);}
@@ -833,6 +879,7 @@ info:normalizeInfo(info),
 scene:cleanScene(w.scene),
 choices:cleanChoices(w.choices),
 socialPosts:cleanSocialPosts(w.socialPosts,countTurns(w.history)),
+dialogueMoods:cleanDialogueMoods(w.dialogueMoods,countTurns(w.history)),
 undo:cleanUndo(w.undo,str(w.history)),
 slots:cleanSlots(w.slots),
 backgrounds:cleanBackgrounds(w.backgrounds),
@@ -1301,7 +1348,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],socialPosts:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -1362,23 +1409,53 @@ if(last<history.length)parts.push({story:history.slice(last)});
 return parts;
 }
 function avatarFor(n){return n?.expressions?.[n.mood]||n?.portrait||"";}
-function renderNarrative(block,body,npcs){
-const lines=body.split("\n");
-let narrator=null;
+function speakerTone(name){
+let hash=2166136261;
+for(const c of npcKey(name)){hash=Math.imul(hash^c.codePointAt(0),16777619);}
+return (hash>>>0)%12;
+}
+function dialogueMatch(line){return line.trim().match(/^([^「『：:]{1,60})[：:]?\s*[「『](.+)[」』]\s*$/);}
+function inferDialogueMood(text){
+if(/許さない|ふざけ|怒り|怒鳴|いい加減|腹が立|馬鹿野郎|黙れ|この野郎/.test(text))return "怒り";
+if(/悲し|寂し|つらい|涙|泣き|ごめんなさい|もう会えない|残念/.test(text))return "悲しみ";
+if(/驚|まさか|信じられない|えっ|ええっ|うそ[！!?？]|嘘[！!?？]|なんだって/.test(text))return "驚き";
+if(/嬉し|うれし|笑顔|ありがとう|やった[！!]|よかった|楽しい|おめでとう|ふふ[っ！!、。]|あはは/.test(text))return "笑顔";
+return "通常";
+}
+function matchDialogueMoods(body,raw){
+ const declared=cleanDialogueMoods([{turn:1,lines:raw}])[0]?.lines||[];
+ const matches=[];let line=0;
+ for(const text of body.split("\n")){
+  const m=dialogueMatch(text);if(!m)continue;
+  line++;
+  const name=m[1].trim();
+  const mood=declared.find(x=>x.line===line&&npcKey(x.name)===npcKey(name))?.mood||inferDialogueMood(m[2]);
+  matches.push({line,name,mood});
+ }
+ return matches;
+}
+function renderNarrative(block,body,npcs,declared=[]){
+const lines=body.split("\n"),moods=matchDialogueMoods(body,declared);
+let narrator=null,lineIndex=0;
 for(const line of lines){
-const match=line.trim().match(/^([^「『：:]{1,60})[：:]?\s*[「『](.+)[」』]\s*$/);
+const match=dialogueMatch(line);
 const name=match?.[1]?.trim();
+const emotion=match?moods[lineIndex++]?.mood||"通常":"通常";
 const n=name&&npcs.find(x=>npcKey(x.name)===npcKey(name));
 if(n){
 narrator=null;
 const bubble=document.createElement("div");bubble.className="speaker";
-const pic=avatarFor(n);
+bubble.setAttribute("data-speaker-tone",String(speakerTone(n.name)));
+bubble.setAttribute("data-speaker-mood",emotion);
+const pic=n.expressions?.[emotion]||n.portrait||"";
 const avatar=document.createElement(pic?"img":"div");
-if(pic){avatar.src=pic;avatar.alt=n.name;}else{avatar.className="speaker-icon";avatar.textContent=n.name.slice(0,1);}
+if(pic){avatar.src=pic;avatar.alt=n.name+"・"+(n.expressions?.[emotion]?emotion:"通常");}else{avatar.className="speaker-icon";avatar.textContent=n.name.slice(0,1);}
 const detail=document.createElement("div");
-const speaker=document.createElement("strong");speaker.textContent=n.name;
+const head=document.createElement("div");head.className="speaker-heading";
+const speaker=document.createElement("strong");speaker.textContent=n.name;head.appendChild(speaker);
+if(emotion!=="通常"){const mood=document.createElement("span");mood.className="speaker-mood";mood.textContent=emotion;head.appendChild(mood);}
 const p=document.createElement("p");p.textContent="「"+match[2]+"」";
-detail.append(speaker,p);bubble.append(avatar,detail);block.appendChild(bubble);
+detail.append(head,p);bubble.append(avatar,detail);block.appendChild(bubble);
 }else{
 if(!narrator){narrator=document.createElement("div");narrator.className="story-turn";block.appendChild(narrator);}
 narrator.textContent+=(narrator.textContent?"\n":"")+line;
@@ -1389,11 +1466,13 @@ function showStory(){
 cancelStoryEdit();
 const w=current(), box=$("story");box.replaceChildren();
 const parts=storyParts(w?.history||"");
+const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x.lines]));
 if(!parts.length){box.textContent="ここから物語が始まります。";}
+let turn=0;
 for(const p of parts){
 const block=document.createElement("div");block.className="turn";
-if(p.action!==undefined){const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
-renderNarrative(block,p.story,w.info.npcs);box.appendChild(block);
+if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
+renderNarrative(block,p.story,w.info.npcs,p.action!==undefined?moodTurns.get(turn):undefined);box.appendChild(block);
 }
 box.scrollTop=box.scrollHeight;resizeComposer();
 renderChoices();refreshStoryControls();
@@ -1686,6 +1765,7 @@ next.history=w.history.slice(0,last.start)+"\n\n【あなた】\n"+last.action+"
 next.revisionNote=("最新の物語をユーザーが修正。修正後の本文を事実として、矛盾する記憶・状態を次の応答で修正する。修正後："+updated).slice(0,1600);
 next.choices=[];next.draft=$("action").value;
 next.socialPosts=cleanSocialPosts(w.socialPosts).filter(p=>p.turn<countTurns(w.history));
+next.dialogueMoods=cleanDialogueMoods(w.dialogueMoods,countTurns(w.history)-1);
 if(replaceCurrent(w,next)){syncGame(next);status("文章を保存しました。次の行動で記録を再照合します。");}
 }
 function saveSlot(i){
@@ -1753,6 +1833,7 @@ return;
 info.npcs.forEach(n=>{
 const card=document.createElement("div");
 card.className="character";
+card.setAttribute("data-speaker-tone",String(speakerTone(n.name)));
 
 const title=document.createElement("h3");
 title.textContent=n.name;
@@ -1763,7 +1844,22 @@ const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary"
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
 else if(!n.portrait){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
-const expression=makeButton("表情画像を生成","secondary",()=>manualExpression(n.name));expression.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;card.appendChild(expression);
+const gallery=document.createElement("div");gallery.className="expression-gallery";
+const galleryTitle=document.createElement("h4");galleryTitle.textContent="表情差分";gallery.appendChild(galleryTitle);
+const note=document.createElement("p");note.className="expression-note";note.textContent="会話の感情に合わせて保存済み画像を自動表示。未生成時は通常画像を使用します。";gallery.appendChild(note);
+const grid=document.createElement("div");grid.className="expression-grid";
+const icons=["🙂","😠","😢","😲"];
+for(const [i,mood] of MOODS.slice(1).entries()){
+ const has=!!n.expressions?.[mood];
+ const opt=makeButton("","expression-option",()=>manualExpression(n.name,mood));
+ opt.disabled=busy||storageBlocked||db.portraitUsage.count>=PORTRAIT_LIMIT;
+ const visual=document.createElement(has?"img":"span");
+ if(has){visual.src=n.expressions[mood];visual.alt=n.name+"・"+mood;}else{visual.className="expression-placeholder";visual.textContent=icons[i];visual.setAttribute("aria-hidden","true");}
+ const label=document.createElement("strong");label.textContent=mood;
+ const state=document.createElement("small");state.textContent=has?"再生成":"生成（1回）";
+ opt.setAttribute("aria-label",n.name+"の"+mood+"を"+(has?"再生成":"生成"));opt.append(visual,label,state);grid.appendChild(opt);
+}
+gallery.appendChild(grid);card.appendChild(gallery);
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -1842,7 +1938,7 @@ w.history="";
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
-w.scene=cleanScene();w.choices=[];w.socialPosts=[];w.undo=[];w.revisionNote="";w.lastActive=0;
+w.scene=cleanScene();w.choices=[];w.socialPosts=[];w.dialogueMoods=[];w.undo=[];w.revisionNote="";w.lastActive=0;
 
 if(!persist()){
 Object.assign(w,backup);
@@ -2161,6 +2257,7 @@ return `
 ・既存の重要な記憶を省略しない。
 ・NPC同士にも目的、関係、恋愛、対立、成長、所属の変化がある。プレイヤーの見ていない場所でも自然な範囲で進展する。
 ・NPCの会話行は「人物名「セリフ」」の形式（名前＋かぎ括弧）で、地の文と改行して区別する。
+・dialogueMoodsはstory内の名前付き会話行を上から1、2、3…と数え、各セリフの瞬間の表情（通常・笑顔・怒り・悲しみ・驚き）をname、line、moodで記録する。地の文は数えない。同じ人物が複数回話す場合もセリフごとに判断する。会話がなければ空配列。
 ・好感度は実際の出来事に合わせて少しずつ変化させる。恋愛は相互の意思を尊重し、年齢にふさわしい描写にする。
 ・日付、時刻、季節、現在地、所持品を矛盾なく管理する。確定済みの場所・関係・出来事を削除しない。
 ・選択肢は提案のみ。プレイヤーは自由に別の行動を入力できる。
@@ -2223,6 +2320,7 @@ Markdown、コードブロック、前置きは禁止。
 
 {
 "story":"今回の物語と会話",
+"dialogueMoods":[{"line":1,"name":"会話した人物名","mood":"通常"}],
 "memory":"更新後の長期記憶全文",
 "player":"主人公名、現在地、日時、体力、能力、所持金、所持品",
 "npcs":[
@@ -2332,6 +2430,7 @@ const socialReplyCount=applySocialReplies(base,next,result.socialReplies);
 const escapedAction=action.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
+next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),lines:matchDialogueMoods(escapedStory,result.dialogueMoods)}],countTurns(next.history));
 next.draft=regenerate?$("action").value:"";
 next.revisionNote=partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";
 next.lastActive=Date.now();
@@ -2469,18 +2568,18 @@ return result;
 }catch(e){imageStatus(str(e.message)||"画像生成失敗");throw e;}
 finally{clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);}
 }
-async function manualExpression(name){
+async function manualExpression(name,requestedMood){
 const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n||busy||storageBlocked)return;
 if(!n.appearance&&!n.portraitPrompt){status("先に外見を設定してください。");return;}
-const mood=prompt("生成する表情：笑顔 / 怒り / 悲しみ / 驚き","笑顔");
+const mood=requestedMood||prompt("生成する表情：笑顔 / 怒り / 悲しみ / 驚き","笑顔");
 if(!MOODS.slice(1).includes(mood))return;
-if(n.expressions?.[mood]&&!confirm("この表情を再生成しますか？"))return;
+if(!confirm(n.name+"の「"+mood+"」を"+(n.expressions?.[mood]?"再生成":"生成")+"しますか？ 画像生成枠を1回消費します。"))return;
 busy=true;refreshUsage();renderInfo();status(n.name+"の表情を生成中…");
 try{
 const img=await requestImage("Anime visual novel character portrait, one fully clothed character, consistent appearance, plain background, no text. Expression: "+mood+"; Appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese appearance: "+n.appearance,320,0.55,90000);
 const old=n.expressions;n.expressions={...old,[mood]:img};if(!persist()){n.expressions=old;throw Error("保存容量不足");}
 imageStatus(n.name+"："+mood+"の画像を保存しました。");
-status("表情を保存しました。今後の会話で対応する気分が選ばれると表示されます。");
+status("表情を保存しました。対応する感情の会話で自動表示されます。");
 }catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
 }
 async function generateBackground(){
