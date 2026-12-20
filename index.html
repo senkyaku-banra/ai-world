@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.7</title>
+<title>AI WORLD｜個人ワールド Ver.7.8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -597,7 +597,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.7</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.8</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -700,6 +700,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
 <p id="npcImageUsage" class="small" aria-live="polite"></p>
 <div id="npcList"></div>
+<details id="npcArchivePanel" class="hidden"><summary>削除済みNPC（<span id="npcArchiveCount">0</span>人）・復元</summary><p class="small">図鑑から外した人物です。元の記録・画像は復元できます。</p><div id="npcArchiveList"></div></details>
 </details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
 <summary>主人公ステータス</summary>
 <div id="playerImagePanel"></div>
@@ -838,6 +839,25 @@ expressions:cleanExpressions(n.expressions)
 };
 }
 
+function cleanNpcArchive(raw){
+ const out=[],seen=new Set();
+ for(const entry of Array.isArray(raw)?raw:[]){
+  const npc=cleanNpc(entry?.npc),id=trimField(entry?.id,100);
+  if(!npc||!id||seen.has(id))continue;
+  seen.add(id);out.push({id,npc,block:entry.block===true,removedAt:Number.isFinite(entry.removedAt)?entry.removedAt:0});
+ }
+ return out;
+}
+function blockedNpcKeys(w){return new Set((w?.npcArchive||[]).filter(e=>e.block).map(e=>npcKey(e.npc.name)));}
+function filterArchivedNpcs(w,list){
+ const blocked=blockedNpcKeys(w);
+ return list.filter(n=>!blocked.has(npcKey(n.name)));
+}
+function storyNpcList(w){
+ const entries=[...(w?.info?.npcs||[])],seen=new Set(entries.map(n=>npcKey(n.name)));
+ for(const e of w?.npcArchive||[]){const k=npcKey(e.npc.name);if(!seen.has(k)){entries.push(e.npc);seen.add(k);}}
+ return entries;
+}
 function imageData(v,max=MAX_SCENE_IMAGE){
 return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(v))&&v.length<=max?v:"";
 }
@@ -1349,7 +1369,8 @@ return x&&x.state&&typeof x.state.history==="string"?{savedAt:Number.isFinite(x.
 });
 }
 function normalizeWork(w){
-const info=w.info||{};
+const info=w.info||{},npcArchive=cleanNpcArchive(w.npcArchive),normalizedInfo=normalizeInfo(info,str(w.history));
+normalizedInfo.npcs=filterArchivedNpcs({npcArchive},normalizedInfo.npcs);
 
 return {
 id:str(w.id)||uid(),
@@ -1360,7 +1381,8 @@ cover:str(w.cover).startsWith("data:image/")?w.cover:"",
 history:str(w.history),
 memory:str(w.memory),
 draft:str(w.draft),
-info:normalizeInfo(info,str(w.history)),
+info:normalizedInfo,
+npcArchive,
 scene:cleanScene(w.scene),
 choices:cleanChoices(w.choices),
 socialPosts:cleanSocialPosts(w.socialPosts,countTurns(w.history)),
@@ -1856,7 +1878,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),manualImages:cleanManualImages(),revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),manualImages:cleanManualImages(),npcArchive:[],revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -2095,7 +2117,7 @@ let turn=0;
 for(const p of parts){
 const block=document.createElement("div");block.className="turn";
 if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;if(w.manualImages?.player){const img=document.createElement("img");img.className="player-avatar";img.src=w.manualImages.player;img.alt="主人公";user.prepend(img);}block.appendChild(user);}
-renderNarrative(block,p.story,w.info.npcs,p.action!==undefined?moodTurns.get(turn):undefined);
+renderNarrative(block,p.story,storyNpcList(w),p.action!==undefined?moodTurns.get(turn):undefined);
 if(p.action!==undefined)for(const a of appraisalTurns.get(turn)||[])block.appendChild(appraisalCard(a));
  appendEventImages(block,w,turn,eventAnchor(p));
 box.appendChild(block);
@@ -2176,7 +2198,7 @@ next.socialPosts=cleanSocialPosts([...cleanSocialPosts(base.socialPosts),...post
 return posts.length;
 }
 function createPostAvatar(w,author){
-const n=w.info.npcs.find(x=>npcKey(x.name)===npcKey(author)),pic=npcImageFor(n,"通常",w)||avatarFor(n);
+const n=storyNpcList(w).find(x=>npcKey(x.name)===npcKey(author)),pic=npcImageFor(n,"通常",w)||avatarFor(n);
 const el=document.createElement(pic?"img":"div");el.className="social-avatar";
 if(pic){el.src=pic;el.alt=author;}else{el.textContent=author.slice(0,1);}
 return el;
@@ -2372,6 +2394,7 @@ for(const n of w.manualImages?.npcs||[]){if(n.portrait)images.push({src:n.portra
 const scenes=eventScenes(w);for(const e of w.manualImages?.events||[])images.push({src:e.image,label:e.title+" ・ "+(scenes.some(p=>p.turn===e.turn&&p.anchor===e.anchor)?(e.turn?"ターン "+e.turn:"導入"):"過去の場面・アルバムのみ"),eventId:e.id});
 if(w.cover)images.push({src:w.cover,label:"作品サムネイル"});
 for(const n of w.info.npcs){if(n.portrait)images.push({src:n.portrait,label:n.name});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood});}
+for(const e of w.npcArchive||[]){const n=e.npc;if(n.portrait)images.push({src:n.portrait,label:n.name+" ・ 削除済み記録"});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood+"（削除済み記録）"});}
 for(const [place,src] of Object.entries(w.backgrounds||{}))if(src)images.push({src,label:place+" ・ 背景"});
 if(!images.length){const empty=document.createElement("div");empty.className="empty-feed";empty.textContent="まだ保存済み画像がありません。";album.appendChild(empty);return;}
 for(const item of images){
@@ -2434,6 +2457,7 @@ const old=w.info.npcs.find(x=>npcKey(x.name)===npcKey(n.name));
 return old?{...n,portrait:old.portrait,expressions:old.expressions,portraitAttemptAt:old.portraitAttemptAt,portraitError:old.portraitError}:n;
 });
 Object.assign(out,state,{history:w.history.slice(0,cp.historyLength),draft:cp.action,setting:cp.setting});
+out.info.npcs=filterArchivedNpcs(out,out.info.npcs);
 return out;
 }
 function replaceCurrent(old,next){
@@ -2494,6 +2518,7 @@ function loadSlot(i){
 const w=current(),slot=w?.slots[i];if(!slot||busy||storageBlocked)return;
 if(!confirm("このスロットをロードしますか？ 現在の進行は置き換わります。"))return;
 const next={...clone(w),...clone(slot.state),setting:slot.setting,undo:[]};
+next.info.npcs=filterArchivedNpcs(next,next.info.npcs);
 if(replaceCurrent(w,next)){syncGame(next);status("スロット "+(i+1)+" をロードしました。");}
 }
 function deleteSlot(i){
@@ -2537,14 +2562,14 @@ $("npcCount").textContent=info.npcs.length;
 renderScene(w);
 
 const list=$("npcList");
-list.replaceChildren();
+list.replaceChildren();renderNpcArchive(w);
 
 if(!info.npcs.length){
 list.textContent="人物と出会うと自動登録されます。";
 return;
 }
 
-info.npcs.forEach(n=>{
+info.npcs.forEach((n,index)=>{
 const card=document.createElement("div");
 card.className="character";
 card.setAttribute("data-speaker-tone",String(speakerTone(n.name)));
@@ -2599,11 +2624,42 @@ detail.textContent=[
 
 card.appendChild(detail);
 appendNpcAppraisal(card,w,n);
+const remove=makeButton("図鑑から削除","danger",()=>archiveNpc(w.id,index,n));remove.disabled=busy||storageBlocked;card.appendChild(remove);
 list.appendChild(card);
 });
 refreshImageControls();
 }
 
+function renderNpcArchive(w){
+ const entries=w.npcArchive||[],panel=$("npcArchivePanel"),list=$("npcArchiveList");
+ panel.classList.toggle("hidden",!entries.length);$("npcArchiveCount").textContent=entries.length;list.replaceChildren();
+ for(const e of entries){
+  const row=document.createElement("div");row.className="slot";
+  const name=document.createElement("strong");name.textContent=e.npc.name;row.appendChild(name);
+  const detail=document.createElement("p");detail.className="small";detail.textContent=[e.npc.role,e.npc.appearance,e.block?"自動再登録を停止中":"同名の別記録は維持"].filter(Boolean).join("｜");row.appendChild(detail);
+  const restore=makeButton("図鑑に復元","secondary",()=>restoreArchivedNpc(e.id));restore.disabled=busy||storageBlocked;row.appendChild(restore);list.appendChild(row);
+ }
+}
+function archiveNpc(workId,index,npc){
+ const w=current();if(!w||w.id!==workId||busy||storageBlocked||w.info.npcs[index]!==npc)return;
+ const name=npc.name;
+ if(!confirm("「"+name+"」のこの登録を図鑑から削除しますか？\n物語・画像は残り、削除済み一覧から復元できます。"))return;
+ const next=clone(w),removed=next.info.npcs.splice(index,1)[0],key=npcKey(name);
+ next.npcArchive=next.npcArchive||[];
+ next.npcArchive.push({id:uid(),npc:removed,block:!next.info.npcs.some(n=>npcKey(n.name)===key),removedAt:Date.now()});
+ if(!replaceCurrent(w,next))return;
+ renderInfo();showStory();status(name+"の図鑑登録を削除しました。復元できます。");
+}
+function restoreArchivedNpc(id){
+ const w=current();if(!w||busy||storageBlocked)return;
+ const entry=(w.npcArchive||[]).find(e=>e.id===id);if(!entry)return;
+ if(w.info.npcs.some(n=>npcKey(n.name)===npcKey(entry.npc.name))){status("同名の人物が図鑑にいます。こちらを復元するには、先に図鑑にある同名の記録を削除してください。");return;}
+ const next=clone(w),index=next.npcArchive.findIndex(e=>e.id===id);
+ const restored=next.npcArchive.splice(index,1)[0];next.info.npcs.push(restored.npc);
+ for(const e of next.npcArchive)if(npcKey(e.npc.name)===npcKey(restored.npc.name))e.block=false;
+ if(!replaceCurrent(w,next))return;
+ renderInfo();showStory();status(restored.npc.name+"を図鑑に復元しました。");
+}
 function saveCurrent(silent=false){
 const w=current();
 
@@ -2968,7 +3024,7 @@ return `
 ・人物名、人数、所属、関係性を混同しない。
 ・過去の重要な出来事を維持する。
 ・NPCの死亡や離脱も図鑑に記録し、人物自体は消さない。
-・再会したNPCには以前の名前を使用する。
+・再会したNPCには以前の名前を使用する。同一人物を敬称・愛称・別表記・肩書だけの違いで新規登録しない。別人である根拠がある場合のみ新規登録する。
 ・不明な情報は不明とする。
 ・確定済みの人物設定を理由なく変更しない。
 ・仲間の加入、離脱、死亡を正確に管理する。
@@ -3015,6 +3071,9 @@ ${w.info.player}
 
 【登録済み人物】
 ${JSON.stringify(npcContext)}
+【図鑑から手動削除された人物名】
+${JSON.stringify([...blockedNpcKeys(w)])}
+上記の手動削除名は過去の記憶にあってもnpcsへ再登録しない。物語本文の過去の事実は変更しない。
 
 【仲間】
 ${w.info.party}
@@ -3164,7 +3223,7 @@ const reply=await requestAI(password,message),result=parseReply(reply);
 const next=clone(base);
 if(usableText(result.memory))next.memory=result.memory;
 for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
-next.info.npcs=mergeNpcs(base.info.npcs,result.npcs);
+next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,result.npcs));
 updateSocialContacts(next,result);
 next.info.npcs.forEach(assignNpcVoice);
 next.scene=mergeScene(base.scene,result.scene);
