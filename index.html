@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.5</title>
+<title>AI WORLD｜個人ワールド Ver.7.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -584,12 +584,20 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 #appraisalList .appraisal-card{margin:.8rem 0}
 @media(max-width:480px){.appraisal-card{padding:.85rem}.appraisal-field{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.5rem}}
 
+.manual-image-panel{margin:.7rem 0;padding:.7rem;border:1px solid #493e56;border-radius:.75rem;background:#242032}
+.manual-image-panel select{width:100%;padding:.7rem;background:#20202e;color:white;border:1px solid #555;border-radius:.6rem;font-size:1rem}
+.manual-image-panel button{min-height:44px}
+.manual-image-panel img,.event-art img{display:block;max-width:100%;max-height:22rem;object-fit:contain;margin:.5rem auto;border-radius:.65rem}
+.event-art{margin:.75rem 0;padding:.6rem;background:#241e33;border:1px solid #514269;border-radius:.8rem;text-align:center;overflow-wrap:anywhere}
+.event-art figcaption{color:#e6d9ff;font-size:.9rem;white-space:pre-wrap}
+.user-turn .player-avatar{width:2.5rem;height:2.5rem;object-fit:cover;border-radius:.55rem;float:right;margin:0 0 .3rem .6rem}
+.album-card button{margin:.25rem;width:calc(100% - .5rem);font-size:.85rem}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.5</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.6</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -694,6 +702,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <div id="npcList"></div>
 </details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
 <summary>主人公ステータス</summary>
+<div id="playerImagePanel"></div>
 <div id="playerInfo" class="info"></div>
 </details></div><div id="paneParty" class="device-app-page hidden" role="region" aria-label="仲間一覧"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>仲間一覧</h3></header><details open>
 <summary>仲間一覧</summary>
@@ -716,7 +725,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <summary>AI長期記憶ノート</summary>
 <textarea id="memory" rows="10"></textarea>
 <button onclick="saveCurrent()">記憶を保存</button>
-</details></div><div id="paneRecords" class="device-app-page hidden" role="region" aria-label="セーブ・ロード"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>セーブ・ロード</h3></header><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneAlbum" class="device-app-page hidden" role="region" aria-label="アルバム"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>アルバム</h3></header><div id="albumGrid" class="album-grid"></div></div><div id="paneSettings" class="device-app-page hidden" role="region" aria-label="ゲーム設定"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>ゲーム設定</h3></header><div class="ui-size-panel">
+</details></div><div id="paneRecords" class="device-app-page hidden" role="region" aria-label="セーブ・ロード"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>セーブ・ロード</h3></header><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneAlbum" class="device-app-page hidden" role="region" aria-label="アルバム"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>アルバム</h3></header><div id="eventImagePanel" class="manual-image-panel"><h4>イベント画像を登録</h4><label for="eventImageTurn">表示する場面</label><select id="eventImageTurn"></select><label for="eventImageTitle">画像の名前（任意）</label><input id="eventImageTitle" maxlength="100" placeholder="例：初めての冒険"><button type="button" class="secondary" data-manual-image onclick="pickEventImage()">＋ 画像を選択</button><p class="small">作品ごとに保存。選んだ場面とアルバムに表示します。AI通信は使いません。</p></div><div id="albumGrid" class="album-grid"></div></div><div id="paneSettings" class="device-app-page hidden" role="region" aria-label="ゲーム設定"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>ゲーム設定</h3></header><div class="ui-size-panel">
 <label for="uiSize">表示サイズ</label>
 <select id="uiSize" aria-label="表示サイズ"><option value="standard">標準</option><option value="large" selected>大（おすすめ）</option><option value="extra">特大</option></select>
 <p class="small">文字、画面下のタブ、ボタンの大きさを変更できます。</p>
@@ -734,6 +743,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <p class="small">関係する重要人物が返事をするか自分で決めます。すぐの返信判定は送信枠を1回利用します。物語ターンは進みません。</p>
 </div><div id="socialFeed" class="social-feed" aria-live="polite"></div></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabTerminal" aria-controls="paneTerminal" aria-selected="false" onclick="selectGameTab('Terminal')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 7h1m6 0h1M8 12h1m6 0h1M10 17h4"/></svg><span>端末</span></button><button type="button" role="tab" id="tabSocial" aria-controls="paneSocial" aria-selected="false" onclick="selectGameTab('Social')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg><span>SNS</span><span id="socialNavCount" class="hidden"></span></button></nav></section>
 
+<input id="manualImageFile" type="file" accept="image/*" hidden>
 </main>
 
 <script>
@@ -761,6 +771,9 @@ const UNDO_LIMIT=5;
 const SLOT_LIMIT=3;
 const MOODS=["通常","笑顔","怒り","悲しみ","驚き"];
 const MAX_SCENE_IMAGE=150000;
+const MANUAL_EVENT_LIMIT=30;
+const MANUAL_NPC_LIMIT=100;
+let pendingManualImage=null;
 let draftTimer;
 let storyEditSession=null;
 
@@ -827,6 +840,31 @@ expressions:cleanExpressions(n.expressions)
 
 function imageData(v,max=MAX_SCENE_IMAGE){
 return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(str(v))&&v.length<=max?v:"";
+}
+function cleanManualImages(raw){
+ const data={player:imageData(raw?.player,90000),npcs:[],events:[]};
+ const seen=new Set();
+ for(const n of Array.isArray(raw?.npcs)?raw.npcs:[]){
+  const name=trimField(n?.name,100),key=npcKey(name);
+  if(!name||seen.has(key))continue;
+  const portrait=imageData(n.portrait,90000),expressions=cleanExpressions(n.expressions);
+  if(portrait||Object.keys(expressions).length){seen.add(key);data.npcs.push({name,portrait,expressions});}
+  if(data.npcs.length>=MANUAL_NPC_LIMIT)break;
+ }
+ const ids=new Set();
+ for(const e of Array.isArray(raw?.events)?raw.events:[]){
+  const id=trimField(e?.id,100),image=imageData(e?.image,MAX_SCENE_IMAGE),anchor=trimField(e?.anchor,100);
+  if(!id||!image||!anchor||ids.has(id)||!Number.isInteger(e.turn)||e.turn<0)continue;
+  ids.add(id);data.events.push({id,title:trimField(e.title,100)||"イベント画像",image,anchor,turn:e.turn});
+  if(data.events.length>=MANUAL_EVENT_LIMIT)break;
+ }
+ return data;
+}
+function manualNpc(w,name){return w?.manualImages?.npcs?.find(n=>npcKey(n.name)===npcKey(name));}
+function manualNpcImage(w,name,mood="通常"){const n=manualNpc(w,name);return (mood==="通常"?n?.portrait:n?.expressions?.[mood])||"";}
+function npcImageFor(n,mood="通常",w=current()){
+ if(!n)return "";
+ return manualNpcImage(w,n.name,mood)||manualNpcImage(w,n.name,"通常")||n.expressions?.[mood]||n.portrait||"";
 }
 function cleanExpressions(raw){
 const result={};
@@ -1332,6 +1370,7 @@ dialogueMoods:cleanDialogueMoods(w.dialogueMoods,countTurns(w.history)),
 undo:cleanUndo(w.undo,str(w.history)),
 slots:cleanSlots(w.slots),
 backgrounds:cleanBackgrounds(w.backgrounds),
+manualImages:cleanManualImages(w.manualImages),
 revisionNote:trimField(w.revisionNote,1600),
 lastActive:Number.isFinite(w.lastActive)?Math.max(0,w.lastActive):0,
 autonomous:w.autonomous===true
@@ -1408,6 +1447,7 @@ function refreshImageControls(){
  const remaining=Math.max(0,PORTRAIT_LIMIT-db.portraitUsage.count);
  const text="画像通信：残り "+remaining+" / "+PORTRAIT_LIMIT+" 回（失敗した通信も試行に含む）"+(reason?"｜"+reason:"");
  for(const id of ["portraitUsage","npcImageUsage"]){const el=$(id);if(el.textContent!==text)el.textContent=text;}
+ for(const el of document.querySelectorAll("[data-manual-image]"))el.disabled=busy||storageBlocked;
  for(const button of document.querySelectorAll("#npcList [data-image-generate]")){
   button.disabled=!!reason;button.title=reason;
  }
@@ -1816,7 +1856,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),manualImages:cleanManualImages(),revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -1876,7 +1916,7 @@ while((m=re.exec(history))){if(m.index>last)parts.push({story:history.slice(last
 if(last<history.length)parts.push({story:history.slice(last)});
 return parts;
 }
-function avatarFor(n){return n?.expressions?.[n.mood]||n?.portrait||"";}
+function avatarFor(n){return npcImageFor(n,n?.mood||"通常");}
 function speakerTone(name){
 let hash=2166136261;
 for(const c of npcKey(name)){hash=Math.imul(hash^c.codePointAt(0),16777619);}
@@ -2012,9 +2052,9 @@ function renderNarrative(block,body,npcs,record){
   const bubble=document.createElement("div");bubble.className="speaker";
   bubble.setAttribute("data-speaker-tone",String(speakerTone(name)));
   bubble.setAttribute("data-speaker-mood",emotion);
-  const pic=n?.expressions?.[emotion]||n?.portrait||"";
+  const pic=npcImageFor(n,emotion);
   const avatar=document.createElement(pic?"img":"div");
-  if(pic){avatar.src=pic;avatar.alt=name+"・"+(n?.expressions?.[emotion]?emotion:"通常");}
+  if(pic){avatar.src=pic;avatar.alt=name+"・"+((manualNpcImage(current(),name,emotion)||n?.expressions?.[emotion])?emotion:"通常");}
   else{avatar.className="speaker-icon";avatar.textContent=Array.from(name)[0]||"?";}
   const detail=document.createElement("div");
   const head=document.createElement("div");head.className="speaker-heading";
@@ -2024,19 +2064,40 @@ function renderNarrative(block,body,npcs,record){
   detail.append(head,p);bubble.append(avatar,detail);block.appendChild(bubble);
  }
 }
+function eventAnchor(p){
+ const text=JSON.stringify([p?.action??null,p?.story||""]);let a=2166136261,b=5381;
+ for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=(Math.imul(b,33)^text.charCodeAt(i))>>>0;}
+ return (a>>>0).toString(36)+"-"+b.toString(36)+"-"+text.length;
+}
+function eventScenes(w){
+ const scenes=[];let turn=0;
+ const parts=storyParts(w?.history||"");
+ scenes.push({turn:0,anchor:eventAnchor(null),label:"物語の開始前"});
+ if(!parts.length)return scenes;
+ for(const p of parts){if(p.action!==undefined)turn++;scenes.push({turn,anchor:eventAnchor(p),label:(turn?"ターン "+turn:"導入")+"："+str(p.action??p.story).replace(/\s+/g," ").slice(0,50)});}
+ return scenes;
+}
+function appendEventImages(parent,w,turn,anchor){
+ for(const e of w?.manualImages?.events||[]){if(e.turn!==turn||e.anchor!==anchor)continue;
+ const f=document.createElement("figure");f.className="event-art";
+ const img=document.createElement("img");img.src=e.image;img.alt=e.title;img.loading="lazy";
+ const caption=document.createElement("figcaption");caption.textContent=e.title;f.append(img,caption);parent.appendChild(f);}
+}
 function showStory(){
 cancelStoryEdit();
 const w=current(), box=$("story");box.replaceChildren();
 const parts=storyParts(w?.history||"");
 const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x]));
 const appraisalTurns=new Map();for(const a of (w?.appraisals||[])){if(!appraisalTurns.has(a.turn))appraisalTurns.set(a.turn,[]);appraisalTurns.get(a.turn).push(a);}
-if(!parts.length){box.textContent="ここから物語が始まります。";}
+if(!parts.length)box.textContent="ここから物語が始まります。";
+ appendEventImages(box,w,0,eventAnchor(null));
 let turn=0;
 for(const p of parts){
 const block=document.createElement("div");block.className="turn";
-if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
+if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;if(w.manualImages?.player){const img=document.createElement("img");img.className="player-avatar";img.src=w.manualImages.player;img.alt="主人公";user.prepend(img);}block.appendChild(user);}
 renderNarrative(block,p.story,w.info.npcs,p.action!==undefined?moodTurns.get(turn):undefined);
 if(p.action!==undefined)for(const a of appraisalTurns.get(turn)||[])block.appendChild(appraisalCard(a));
+ appendEventImages(block,w,turn,eventAnchor(p));
 box.appendChild(block);
 }
 box.scrollTop=box.scrollHeight;resizeComposer();
@@ -2091,7 +2152,7 @@ next.socialPosts=cleanSocialPosts([...cleanSocialPosts(base.socialPosts),...post
 return posts.length;
 }
 function createPostAvatar(w,author){
-const n=w.info.npcs.find(x=>npcKey(x.name)===npcKey(author)),pic=n?.portrait||avatarFor(n);
+const n=w.info.npcs.find(x=>npcKey(x.name)===npcKey(author)),pic=npcImageFor(n,"通常",w)||avatarFor(n);
 const el=document.createElement(pic?"img":"div");el.className="social-avatar";
 if(pic){el.src=pic;el.alt=author;}else{el.textContent=author.slice(0,1);}
 return el;
@@ -2253,7 +2314,7 @@ if(replies.length){
  for(const r of replies){
   const item=document.createElement("div");item.className="social-reply "+r.kind;
   const avatar=r.kind==="player"?document.createElement("div"):createPostAvatar(w,r.author);
-  if(r.kind==="player"){avatar.className="social-avatar";avatar.textContent="自";}
+  if(r.kind==="player"){avatar.className="social-avatar";avatar.textContent="自";if(w.manualImages?.player){avatar.textContent="";const i=document.createElement("img");i.src=w.manualImages.player;i.alt="主人公";i.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";avatar.appendChild(i);}}
   const content=document.createElement("div"),label=document.createElement("strong"),line=document.createElement("p");
   label.textContent=r.author;line.textContent=r.text;content.append(label,line);item.append(avatar,content);thread.appendChild(item);
  }
@@ -2265,7 +2326,7 @@ replyButton.disabled=busy||storageBlocked||replies.length>=SOCIAL_REPLY_LIMIT-1;
 const count=document.createElement("span");count.className="social-reply-count";count.textContent=replies.length?replies.length+"件の返信":"";
 actions.append(replyButton,count);body.appendChild(actions);
 const postAvatar=post.kind==="player"?document.createElement("div"):createPostAvatar(w,post.author);
-if(post.kind==="player"){postAvatar.className="social-avatar own-avatar";postAvatar.textContent="自";}
+if(post.kind==="player"){postAvatar.className="social-avatar own-avatar";postAvatar.textContent="自";if(w.manualImages?.player){postAvatar.textContent="";const i=document.createElement("img");i.src=w.manualImages.player;i.alt="主人公";i.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:inherit";postAvatar.appendChild(i);}}
 card.append(postAvatar,body);feed.appendChild(card);
 }
 }
@@ -2273,9 +2334,18 @@ const latest=posts.at(-1);
 $("deviceLatestName").textContent=latest?latest.author+" ・ 最新の投稿":"SNSを開く";
 $("deviceLatestText").textContent=latest?latest.text:"キャラクターの投稿がここに届きます。";
 }
+function renderEventOptions(w){
+ const select=$("eventImageTurn"),previous=select.dataset.work===w.id?select.value:"";
+ select.dataset.work=w.id;select.replaceChildren();
+ for(const p of eventScenes(w)){const opt=document.createElement("option");opt.value=p.turn+"|"+p.anchor;opt.textContent=p.label;select.appendChild(opt);}
+ select.value=[...select.options].some(o=>o.value===previous)?previous:select.options[select.options.length-1]?.value||"";
+}
 function renderAlbum(w){
-const album=$("albumGrid");album.replaceChildren();
+const album=$("albumGrid");album.replaceChildren();renderEventOptions(w);
 const images=[];
+if(w.manualImages?.player)images.push({src:w.manualImages.player,label:"主人公 ・ 手動画像"});
+for(const n of w.manualImages?.npcs||[]){if(n.portrait)images.push({src:n.portrait,label:n.name+" ・ 手動画像"});for(const [mood,pic] of Object.entries(n.expressions||{}))images.push({src:pic,label:n.name+" ・ "+mood+"（手動）"});}
+const scenes=eventScenes(w);for(const e of w.manualImages?.events||[])images.push({src:e.image,label:e.title+" ・ "+(scenes.some(p=>p.turn===e.turn&&p.anchor===e.anchor)?(e.turn?"ターン "+e.turn:"導入"):"過去の場面・アルバムのみ"),eventId:e.id});
 if(w.cover)images.push({src:w.cover,label:"作品サムネイル"});
 for(const n of w.info.npcs){if(n.portrait)images.push({src:n.portrait,label:n.name});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood});}
 for(const [place,src] of Object.entries(w.backgrounds||{}))if(src)images.push({src,label:place+" ・ 背景"});
@@ -2283,7 +2353,7 @@ if(!images.length){const empty=document.createElement("div");empty.className="em
 for(const item of images){
 const card=document.createElement("div");card.className="album-card";
 const img=document.createElement("img");img.src=item.src;img.alt=item.label;img.loading="lazy";
-const label=document.createElement("span");label.textContent=item.label;card.append(img,label);album.appendChild(card);
+const label=document.createElement("span");label.textContent=item.label;card.append(img,label);if(item.eventId){const del=makeButton("イベント画像を外す","secondary",()=>removeEventImage(item.eventId));del.setAttribute("data-manual-image","");del.disabled=busy||storageBlocked;card.appendChild(del);}album.appendChild(card);
 }
 }
 function renderDevice(w){
@@ -2434,7 +2504,7 @@ if(!w)return;
 
 const info=w.info;
 
-$("playerInfo").textContent=info.player||"まだ情報がありません。";
+$("playerInfo").textContent=info.player||"まだ情報がありません。";renderPlayerImage(w);
 $("partyInfo").textContent=info.party||"まだ仲間情報がありません。";
 $("questInfo").textContent=info.quests||"まだ依頼情報がありません。";
 $("worldInfo").textContent=info.world||"まだ世界情勢の情報がありません。";
@@ -2465,7 +2535,7 @@ if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);im
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
 const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.setAttribute("data-image-generate","");card.appendChild(b);
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
-else if(!n.portrait){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
+else if(!n.portrait&&!manualNpcImage(w,n.name)){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
 const gallery=document.createElement("div");gallery.className="expression-gallery";
 const galleryTitle=document.createElement("h4");galleryTitle.textContent="表情差分";gallery.appendChild(galleryTitle);
@@ -2473,16 +2543,17 @@ const note=document.createElement("p");note.className="expression-note";note.tex
 const grid=document.createElement("div");grid.className="expression-grid";
 const icons=["🙂","😠","😢","😲"];
 for(const [i,mood] of MOODS.slice(1).entries()){
- const has=!!n.expressions?.[mood];
+ const manual=manualNpcImage(w,n.name,mood),has=!!n.expressions?.[mood],shown=manual||n.expressions?.[mood];
  const opt=makeButton("","expression-option",()=>manualExpression(n.name,mood));
  opt.setAttribute("data-image-generate","");
- const visual=document.createElement(has?"img":"span");
- if(has){visual.src=n.expressions[mood];visual.alt=n.name+"・"+mood;}else{visual.className="expression-placeholder";visual.textContent=icons[i];visual.setAttribute("aria-hidden","true");}
+ const visual=document.createElement(shown?"img":"span");
+ if(shown){visual.src=shown;visual.alt=n.name+"・"+mood;}else{visual.className="expression-placeholder";visual.textContent=icons[i];visual.setAttribute("aria-hidden","true");}
  const label=document.createElement("strong");label.textContent=mood;
- const state=document.createElement("small");state.textContent=has?"再生成":"生成（1回）";
+ const state=document.createElement("small");state.textContent=manual?"手動画像／AI"+(has?"再生成":"生成"):has?"再生成":"生成（1回）";
  opt.setAttribute("aria-label",n.name+"の"+mood+"を"+(has?"再生成":"生成"));opt.append(visual,label,state);grid.appendChild(opt);
 }
 gallery.appendChild(grid);card.appendChild(gallery);
+card.appendChild(npcManualPanel(w,n));
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -2553,7 +2624,7 @@ status("ロードに失敗しました。");
 function resetStory(){
 if(busy||storageBlocked)return;
 
-if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？ セーブスロットと背景画像は残ります。"))return;
+if(!confirm("この作品の物語・記憶・図鑑を初期化しますか？ セーブスロット・背景・手動画像は残ります。"))return;
 
 const w=current();
 if(!w)return;
@@ -3103,7 +3174,7 @@ const now=Date.now();
 return next.info.npcs.filter(n=>{
 const k=npcKey(n.name),before=old.get(k);
 const newlyMet=!before||before.socialOnly;
-return !n.socialOnly&&!n.portrait&&(usableText(n.appearance)||usableText(n.portraitPrompt))&&(newlyMet||active.has(k)||str(story).normalize("NFKC").includes(n.name.normalize("NFKC")))&&(!n.portraitAttemptAt||now-n.portraitAttemptAt>=PORTRAIT_RETRY_MS);
+return !n.socialOnly&&!n.portrait&&!manualNpcImage(next,n.name)&&(usableText(n.appearance)||usableText(n.portraitPrompt))&&(newlyMet||active.has(k)||str(story).normalize("NFKC").includes(n.name.normalize("NFKC")))&&(!n.portraitAttemptAt||now-n.portraitAttemptAt>=PORTRAIT_RETRY_MS);
 }).sort((a,b)=>Number(!!old.get(npcKey(a.name))&&!old.get(npcKey(a.name)).socialOnly)-Number(!!old.get(npcKey(b.name))&&!old.get(npcKey(b.name)).socialOnly));
 }
 function imageStatus(text){
@@ -3256,6 +3327,84 @@ const image=await compressedImage(url,640,0.6,MAX_SCENE_IMAGE);
 const old=w.backgrounds[place];w.backgrounds[place]=image;if(!persist()){if(old)w.backgrounds[place]=old;else delete w.backgrounds[place];throw Error("保存容量不足");}
 status("背景を保存しました。");
 }catch(e){status(e.message);}finally{URL.revokeObjectURL(url);$("backgroundFile").value="";busy=false;refreshUsage();renderInfo();}
+});
+function manualControl(text,action){
+ const btn=makeButton(text,"secondary",action);btn.type="button";btn.setAttribute("data-manual-image","");btn.disabled=busy||storageBlocked;return btn;
+}
+function npcManualPanel(w,n){
+ const panel=document.createElement("details");panel.className="manual-image-panel";
+ const summary=document.createElement("summary");summary.textContent="自分の画像を登録（通常・表情差分）";panel.appendChild(summary);
+ const select=document.createElement("select");select.setAttribute("aria-label",n.name+"の登録する表情");
+ for(const mood of MOODS){const opt=document.createElement("option");opt.value=mood;opt.textContent=mood+(manualNpcImage(w,n.name,mood)?"（登録済み）":"");select.appendChild(opt);}
+ select.setAttribute("data-manual-image","");select.disabled=busy||storageBlocked;
+ const hint=document.createElement("p");hint.className="small";hint.textContent="手動画像を優先表示。元のAI画像は残ります。";
+ const row=document.createElement("div");row.className="row";
+ row.append(manualControl("画像を選択",()=>pickManualImage({kind:"npc",name:n.name,mood:select.value})),manualControl("手動画像を外す",()=>removeManualImage({kind:"npc",name:n.name,mood:select.value})));
+ panel.append(select,row,hint);return panel;
+}
+function renderPlayerImage(w){
+ const panel=$("playerImagePanel");panel.replaceChildren();panel.className="manual-image-panel";
+ if(w.manualImages?.player){const img=document.createElement("img");img.src=w.manualImages.player;img.alt="主人公の画像";panel.appendChild(img);}
+ const row=document.createElement("div");row.className="row";row.append(manualControl(w.manualImages?.player?"画像を変更":"主人公の画像を登録",()=>pickManualImage({kind:"player"})));
+ if(w.manualImages?.player)row.append(manualControl("画像を外す",()=>removeManualImage({kind:"player"})));
+ panel.append(row);
+}
+function pickEventImage(){
+ const w=current();if(!w||busy||storageBlocked)return;
+ if(w.manualImages.events.length>=MANUAL_EVENT_LIMIT){status("イベント画像は1作品30枚までです。不要な画像を外してください。");return;}
+ const key=$("eventImageTurn").value,scene=eventScenes(w).find(p=>p.turn+"|"+p.anchor===key);
+ if(!scene){status("表示する場面を選択してください。");return;}
+ pickManualImage({kind:"event",turn:scene.turn,anchor:scene.anchor,title:trimField($("eventImageTitle").value,100)||"イベント画像"});
+}
+function pickManualImage(target){
+ const w=current();if(!w||busy||storageBlocked)return;
+ if(target.kind==="npc"&&!w.info.npcs.some(n=>n.name===target.name))return;
+ if(target.kind==="npc"&&!manualNpc(w,target.name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
+ const previous=target.kind==="player"?w.manualImages.player:target.kind==="npc"?manualNpcImage(w,target.name,target.mood):"";
+ if(previous&&!confirm("登録済みの手動画像を変更しますか？ AI画像はそのまま残ります。"))return;
+ pendingManualImage={...target,workId:w.id};const field=$("manualImageFile");field.value="";field.click();
+}
+function updateManualImage(w,target,image){
+ const old=w.manualImages,next=cleanManualImages(old);
+ if(target.kind==="player")next.player=image;
+ else if(target.kind==="npc"){
+  if(!MOODS.includes(target.mood)||!w.info.npcs.some(n=>n.name===target.name))throw Error("対象の人物が見つかりません。");
+  let n=next.npcs.find(n=>npcKey(n.name)===npcKey(target.name));
+  if(!n){if(!image)return;if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name:target.name,portrait:"",expressions:{}};next.npcs.push(n);}
+  if(target.mood==="通常")n.portrait=image;else if(image)n.expressions[target.mood]=image;else delete n.expressions[target.mood];
+  next.npcs=next.npcs.filter(n=>n.portrait||Object.keys(n.expressions).length);
+ }else if(target.kind==="event"){
+  if(next.events.length>=MANUAL_EVENT_LIMIT)throw Error("イベント画像の登録上限です。");
+  if(!eventScenes(w).some(p=>p.turn===target.turn&&p.anchor===target.anchor))throw Error("選んだ場面が変更されています。");
+  next.events.push({id:uid(),title:target.title,turn:target.turn,anchor:target.anchor,image});
+ }else throw Error("画像の登録先が不明です。");
+ w.manualImages=next;if(!persist()){w.manualImages=old;throw Error("保存容量が不足しています。以前の画像とセーブは保持されています。");}
+}
+function removeManualImage(target){
+ const w=current();if(!w||busy||storageBlocked)return;
+ const old=target.kind==="player"?w.manualImages.player:manualNpcImage(w,target.name,target.mood);
+ if(!old){status("この項目には手動画像がありません。");return;}
+ if(!confirm("手動画像を外しますか？ AI画像は残ります。"))return;
+ try{updateManualImage(w,target,"");renderInfo();showStory();status("手動画像を外しました。");}catch(e){status(e.message);}
+}
+function removeEventImage(id){
+ const w=current();if(!w||busy||storageBlocked||!w.manualImages.events.some(e=>e.id===id)||!confirm("このイベント画像を物語とアルバムから外しますか？"))return;
+ const old=w.manualImages;w.manualImages={...old,events:old.events.filter(e=>e.id!==id)};
+ if(!persist()){w.manualImages=old;return;}renderInfo();showStory();status("イベント画像を外しました。");
+}
+$("manualImageFile").addEventListener("change",async()=>{
+ const field=$("manualImageFile"),file=field.files[0],target=pendingManualImage,w=current();pendingManualImage=null;field.value="";
+ if(!file||!target||!w||w.id!==target.workId||busy||storageBlocked)return;
+ if(file.size>30*1024*1024){status("画像は30MB以下にしてください。");return;}
+ if(file.type&&!file.type.startsWith("image/")){status("画像ファイルを選択してください。");return;}
+ const url=URL.createObjectURL(file);busy=true;refreshUsage();status("画像を圧縮中…");
+ try{
+ const event=target.kind==="event",image=await compressedImage(url,event?640:320,event ? .65 : .6,event?MAX_SCENE_IMAGE:90000);
+ if(current()!==w)throw Error("作品が切り替わったため登録を中止しました。");
+ updateManualImage(w,target,image);if(event)$("eventImageTitle").value="";
+ status("手動画像を保存しました。AI通信枠は消費していません。");
+ }catch(e){status(e.message||"画像を登録できませんでした。JPEG・PNGなどでお試しください。");}
+ finally{URL.revokeObjectURL(url);busy=false;refreshUsage();renderInfo();showStory();}
 });
 function editAppearance(name){
 if(busy||storageBlocked)return;
