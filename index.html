@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.8.2</title>
+<title>AI WORLD｜個人ワールド Ver.8.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -587,6 +587,9 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 .manual-image-panel{margin:.7rem 0;padding:.7rem;border:1px solid #493e56;border-radius:.75rem;background:#242032}
 .manual-image-panel select{width:100%;padding:.7rem;background:#20202e;color:white;border:1px solid #555;border-radius:.6rem;font-size:1rem}
 .manual-image-panel button{min-height:44px}
+.npc-image-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.5rem 0}
+.npc-image-actions button{min-height:48px;padding:.55rem .35rem;font-size:.9rem;line-height:1.35;white-space:normal;background:#67449a;border:1px solid #ac8be0;color:#fff}
+.npc-image-actions button:disabled{opacity:.5}
 .manual-slot-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
 .manual-slot{min-width:0;display:flex;flex-direction:column;gap:.25rem}
 .manual-slot button.manual-slot-pick{padding:.4rem .2rem;min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25rem;overflow:hidden;background:#342b43;border:1px solid #6a597e;border-radius:.65rem;font-size:.9rem}
@@ -610,7 +613,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.2</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.3</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -2602,13 +2605,16 @@ card.appendChild(title);
 const registered=phoneHasContact(w,n.name);
 const phoneButton=makeButton(registered?"電話帳に登録済み・開く":"＋ 電話帳に登録","phone-register",()=>registered?selectGameTab("Phone"):addPhoneContact(n.name));
 phoneButton.disabled=busy||storageBlocked||(!registered&&!phoneNpcAvailable(w,n.name));card.appendChild(phoneButton);
+const imageActions=document.createElement("div");imageActions.className="npc-image-actions";
+imageActions.append(manualControl("＋ 自分の画像を貼る",()=>pickManualImage({kind:"npc",name:n.name,mood:"通常"})),manualControl("＋ 表情画像をまとめて登録",()=>pickManualBatch(n.name)));
+card.appendChild(imageActions);
 if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:15rem;border-radius:.625rem;display:block;margin:.5rem auto";card.appendChild(img);}
+card.appendChild(npcManualPanel(w,n,true));
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
 const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary",()=>manualPortrait(n.name));b.setAttribute("data-image-generate","");card.appendChild(b);
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
 else if(!n.portrait&&!manualNpcImage(w,n.name)){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
-card.appendChild(npcManualPanel(w,n));
 const gallery=document.createElement("div");gallery.className="expression-gallery";
 const galleryTitle=document.createElement("h4");galleryTitle.textContent="表情差分";gallery.appendChild(galleryTitle);
 const note=document.createElement("p");note.className="expression-note";note.textContent="会話の感情に合わせて保存済み画像を自動表示。未生成時は通常画像を使用します。";gallery.appendChild(note);
@@ -3674,11 +3680,11 @@ status("背景を保存しました。");
 function manualControl(text,action){
  const btn=makeButton(text,"secondary",action);btn.type="button";btn.setAttribute("data-manual-image","");btn.disabled=busy||storageBlocked;return btn;
 }
-function npcManualPanel(w,n){
+function npcManualPanel(w,n,quickActions=false){
  const panel=document.createElement("details");panel.className="manual-image-panel";panel.open=true;
  const count=MOODS.filter(m=>manualNpcImage(w,n.name,m)).length;
  const summary=document.createElement("summary");summary.textContent="自分の画像を登録（"+count+"/5）";panel.appendChild(summary);
- const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickManualBatch(n.name));panel.appendChild(batch);
+ if(!quickActions){const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickManualBatch(n.name));panel.appendChild(batch);}
  const grid=document.createElement("div");grid.className="manual-slot-grid";
  for(const mood of MOODS){
   const card=document.createElement("div");card.className="manual-slot";
@@ -3722,7 +3728,7 @@ function pickManualBatch(name){
  pendingManualBatch={name,workId:w.id};const field=$("manualImageBatchFile");field.value="";field.click();
 }
 function renderManualBatch(w,draft){
- const wrap=document.createElement("div");wrap.className="manual-batch-list";
+ const wrap=document.createElement("div");wrap.className="manual-batch-list";wrap.setAttribute("data-batch-preview","");
  const title=document.createElement("strong");title.textContent="画像と表情を確認して保存";wrap.appendChild(title);
  const selectors=[];
  for(const [i,item] of draft.items.entries()){
@@ -3776,7 +3782,7 @@ $("manualImageBatchFile").addEventListener("change",async()=>{
   if(current()!==w||!npcImageTargetExists(w,target.name))throw Error("対象の人物が変わったため選択を中止しました。");
   manualBatchDraft={...target,items};status("画像の表情を確認して保存してください。");
  }catch(e){status(e.message||"画像を読み込めませんでした。JPEG・PNGなどでお試しください。");}
- finally{busy=false;refreshUsage();renderInfo();}
+ finally{busy=false;refreshUsage();renderInfo();if(manualBatchDraft?.workId===w.id&&npcKey(manualBatchDraft.name)===npcKey(target.name)){const root=$(activeGameTab==="Plans"?"panePlans":"panePeople");root?.querySelector("[data-batch-preview]")?.scrollIntoView({block:"nearest"});}}
 });
 function renderPlayerImage(w){
  const panel=$("playerImagePanel");panel.replaceChildren();panel.className="manual-image-panel";
