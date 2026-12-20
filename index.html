@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.8.1</title>
+<title>AI WORLD｜個人ワールド Ver.8.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -610,7 +610,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.1</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.2</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -2797,12 +2797,100 @@ function filterNamedNpcUpdates(w,result,action=""){
 // Per-work author-side casting list; it is independent of story checkpoints.
 const PLAN_LIMIT=20;
 let editorPlanDraft=[];
+const PLAN_FIELDS=[
+ ["name","名前（必須）",100,"例：ルミナ"],
+ ["role","職業・立場・所属",200,"例：旅の商人"],
+ ["profile","プロフィール",400,"年齢、種族、性別など"],
+ ["personality","性格",350,"例：明るいが秘密主義"],
+ ["speech","口調・話し方",300,"例：丁寧な口調"],
+ ["appearance","外見",500,"髪型、服装、年齢など"],
+ ["background","経歴・秘密",600,"人物の過去や秘密"],
+ ["abilities","能力・スキル・得意武器",500,"技能や武器"],
+ ["goal","目的・行動原理",350,"目標や価値観"],
+ ["meetingPlace","出会う場所（任意）",200,"例：王都の酒場"],
+ ["meetingCondition","出会う条件・きっかけ（任意）",350,"例：主人公が依頼を受けた後"]
+];
+const PLAN_FIELD_ALIASES={
+ name:["name","名前","キャラクター名","氏名"],role:["role","職業","職業・立場","職業・立場・所属","立場","所属"],
+ profile:["profile","プロフィール","基本情報"],personality:["personality","性格","性格・口調"],
+ speech:["speech","口調","話し方","口調・話し方"],appearance:["appearance","外見","容姿"],
+ background:["background","経歴","背景","経歴・秘密","過去","秘密","背景・能力・目的"],
+ abilities:["abilities","能力","スキル","得意武器","能力・スキル・得意武器","武器"],
+ goal:["goal","目的","行動原理","目的・行動原理"],meetingPlace:["meetingPlace","出会う場所","登場場所","初遭遇場所"],
+ meetingCondition:["meetingCondition","出会う条件","登場条件","初遭遇条件","きっかけ","出会う条件・きっかけ"]
+};
+const PLAN_MOOD_ALIASES={"通常":["通常","基本","normal","neutral","base"],"笑顔":["笑顔","smile","happy"],"怒り":["怒り","anger","angry"],"悲しみ":["悲しみ","sadness","sad"],"驚き":["驚き","surprise","surprised"]};
+function planText(v){if(typeof v==="string")return v.trim();if(typeof v==="number"&&Number.isFinite(v))return String(v);if(Array.isArray(v))return v.map(planText).filter(Boolean).join("、");if(v&&typeof v==="object")return Object.entries(v).map(([k,x])=>k+"："+planText(x)).join("／");return "";}
+function planFilename(v){return trimField(str(v).split(/[\\/]/).pop(),180);}
+function cleanPlanExpressions(raw,images){
+ const out={};
+ for(const mood of MOODS){
+  const aliases=PLAN_MOOD_ALIASES[mood],entry=aliases.map(k=>raw?.[k]).find(v=>v!==undefined),image=aliases.map(k=>images?.[k]).find(v=>v!==undefined);
+  const val=entry&&typeof entry==="object"?entry:{description:typeof entry==="string"?entry:""};
+  const file=planFilename(val.file||val.filename||val["画像"]||val["ファイル名"]||(typeof image==="string"?image:image?.file)||"");
+  const description=trimField(planText(val.description||val["描写"]||val["表情"]||val["表情描写"]),180),when=trimField(planText(val.when||val.condition||val["条件"]||val["切替条件"]||val["使用条件"]),180);
+  if(file||description||when)out[mood]={file,description,when};
+ }
+ return out;
+}
+function planImportObject(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("キャラクターの設定はオブジェクト形式で入力してください。");
+ const p={};
+ for(const [key,,max] of PLAN_FIELDS){
+  const vals=PLAN_FIELD_ALIASES[key].filter(k=>Object.prototype.hasOwnProperty.call(raw,k)).map(k=>planText(raw[k])).filter(Boolean);
+  const value=[...new Set(vals)].join("／");
+  if(value.length>max)throw Error((raw.name||raw["名前"]||"人物")+"の「"+PLAN_FIELDS.find(x=>x[0]===key)[1]+"」が長すぎます（"+max+"文字まで）。");
+  p[key]=value;
+ }
+ p.expressions=cleanPlanExpressions(raw.expressions||raw["表情差分"]||raw["表情"],raw.images||raw["画像"]);
+ if(!isPersonalNpcName(p.name))throw Error("固有の名前が必要です。名前・職業を確認してください。");
+ return p;
+}
+function parseCharacterCode(text){
+ const source=str(text).trim().replace(/^\uFEFF/,"");if(!source)throw Error("登録コードを貼り付けてください。");if(source.length>70000)throw Error("登録コードが長すぎます。");
+ const fenced=source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);let raw;
+ try{raw=JSON.parse(fenced?fenced[1]:source);}catch(e){throw Error("JSON形式の登録コードを貼り付けてください。ひな形を使うと簡単です。");}
+ const rows=Array.isArray(raw)?raw:Array.isArray(raw?.characters)?raw.characters:raw?.character?[raw.character]:[raw];
+ if(!rows.length||rows.length>PLAN_LIMIT)throw Error("1〜"+PLAN_LIMIT+"人の登録コードを入力してください。");
+ const plans=rows.map(planImportObject),seen=new Set();
+ for(const p of plans){const k=npcKey(p.name);if(seen.has(k))throw Error(p.name+" がコード内で重複しています。");seen.add(k);}
+ return plans;
+}
+function characterImportTemplate(){
+ return JSON.stringify({format:"AI-WORLD-CHARACTER-1",name:"ルミナ",role:"旅の商人",profile:"",personality:"",speech:"",appearance:"",background:"",abilities:"",goal:"",meetingPlace:"",meetingCondition:"",expressions:{"通常":{file:"lumina_normal.png",description:"",when:"通常時"},"笑顔":{file:"lumina_smile.png",description:"",when:"嬉しい時"},"怒り":{file:"lumina_anger.png",description:"",when:"怒った時"},"悲しみ":{file:"lumina_sadness.png",description:"",when:"悲しんだ時"},"驚き":{file:"lumina_surprise.png",description:"",when:"驚いた時"}}},null,2);
+}
+function importablePlanList(w,list,plans){
+ const occupied=new Set([...list,...(w?.info?.npcs||[]),...(w?.npcArchive||[]).map(e=>e.npc)].filter(n=>n?.name).map(n=>npcKey(n.name)));
+ const conflicts=plans.filter(p=>occupied.has(npcKey(p.name)));
+ if(conflicts.length)throw Error("既存の人物・登場予定と名前が重複しています："+conflicts.map(p=>p.name).join("、")+"。既存設定を上書きしません。");
+ if(list.length+plans.length>PLAN_LIMIT)throw Error("登場予定は"+PLAN_LIMIT+"人までです。");
+ return [...list,...plans];
+}
+function showCharacterImport(mode,w){
+ if(busy||storageBlocked)return;
+ const host=$(mode==="editor"?"editorPlans":"gamePlans"),prior=host.querySelector(".plan-edit-form");if(prior){if(!confirm("編集中の入力を破棄しますか？"))return;prior.remove();}
+ const panel=document.createElement("div");panel.className="character plan-edit-form";
+ const label=document.createElement("label");label.htmlFor="characterImport-"+mode;label.textContent="キャラクター登録コード（JSON）";
+ const input=document.createElement("textarea");input.id=label.htmlFor;input.rows=7;input.maxLength=70000;input.placeholder="キャラクター作成部屋で作成した登録コードを貼り付ける";
+ const row=document.createElement("div");row.className="row";
+ const template=makeButton("ひな形を入れる","secondary",()=>{if(input.value.trim()&&!confirm("現在の入力をひな形に置き換えますか？"))return;input.value=characterImportTemplate();reset();});
+ const check=makeButton("内容を確認","secondary",()=>{reset();try{const plans=parseCharacterCode(input.value);const latest=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);importablePlanList(w,latest,plans);parsed=plans;for(const p of plans){const box=document.createElement("div");box.className="info";box.textContent=[p.name,p.role,p.profile,p.personality,p.speech,p.appearance,p.background,p.abilities,p.goal,p.meetingPlace&&"初遭遇場所："+p.meetingPlace,p.meetingCondition&&"条件："+p.meetingCondition,...MOODS.map(m=>p.expressions[m]&&m+"："+[p.expressions[m].file,p.expressions[m].description,p.expressions[m].when].filter(Boolean).join(" ／ "))].filter(Boolean).join("\n");preview.appendChild(box);}feedback.textContent=plans.length+"人の設定を確認しました。画像そのものは登録後に5枚まとめて選べます。";save.disabled=false;}catch(e){feedback.textContent=e.message;}});
+ row.append(template,check);
+ const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");
+ const preview=document.createElement("div");let parsed=null;
+ const save=makeButton("確認したキャラクターを登録","",()=>{if(!parsed||busy||storageBlocked)return;try{const live=mode==="editor"?w:current();if(mode==="game"&&live?.id!==w.id)throw Error("作品が切り替わりました。");const currentList=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(live?.plannedNpcs);const next=importablePlanList(live,currentList,parsed);if(!savePlanList(mode,live,next))feedback.textContent="保存できませんでした。";}catch(e){feedback.textContent=e.message;}});save.disabled=true;
+ const cancel=makeButton("キャンセル","secondary",()=>panel.remove());
+ function reset(){parsed=null;preview.replaceChildren();feedback.textContent="";save.disabled=true;}
+ input.addEventListener("input",reset);
+ panel.append(label,input,row,feedback,preview,save,cancel);host.insertBefore(panel,host.children[3]||null);panel.scrollIntoView({block:"nearest"});
+}
+
 function cleanPlannedNpcs(raw){
  const out=[],seen=new Set();
  for(const p of Array.isArray(raw)?raw:[]){
   const name=trimField(p?.name,100),key=npcKey(name);
   if(!isPersonalNpcName(name)||seen.has(key))continue;
-  seen.add(key);out.push({name,role:trimField(p.role,200),personality:trimField(p.personality,350),appearance:trimField(p.appearance,500),background:trimField(p.background,600),meetingPlace:trimField(p.meetingPlace,200),meetingCondition:trimField(p.meetingCondition,350)});
+  seen.add(key);const plan={name};for(const [field,,max] of PLAN_FIELDS)if(field!=="name")plan[field]=trimField(p[field],max);plan.expressions=cleanPlanExpressions(p.expressions);out.push(plan);
   if(out.length>=PLAN_LIMIT)break;
  }
  return out;
@@ -2829,6 +2917,7 @@ function renderPlanPanel(mode,w){
  host.replaceChildren();
  const note=document.createElement("p");note.className="small";note.textContent="制作者用の設定です。名前を明かして出会うまでは図鑑に入りません。出会う場所・条件が空なら、自然な機会をAIが判断します。";host.appendChild(note);
  const add=makeButton("＋ 登場予定を追加（"+list.length+"/"+PLAN_LIMIT+"）","secondary",()=>showPlanForm(mode,w,null));add.disabled=blocked||list.length>=PLAN_LIMIT;host.appendChild(add);
+ const importButton=makeButton("登録コードを一括貼り付け","secondary",()=>showCharacterImport(mode,w));importButton.disabled=blocked||list.length>=PLAN_LIMIT;host.appendChild(importButton);
  if(!list.length){const empty=document.createElement("p");empty.className="small";empty.textContent="まだ登場予定の人物はいません。";host.appendChild(empty);}
  for(const p of list){
   const card=document.createElement("div");card.className="character";
@@ -2847,16 +2936,18 @@ function showPlanForm(mode,w,existing){
  const host=$(mode==="editor"?"editorPlans":"gamePlans"),list=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);
  const prior=host.querySelector(".plan-edit-form");if(prior){if(!confirm("編集中の入力を破棄しますか？"))return;prior.remove();}
  const form=document.createElement("div");form.className="character plan-edit-form";
- const fields=[["name","名前（必須）",100,"例：ルミナ"],["role","職業・立場",200,"例：旅の商人"],["personality","性格・口調",350,"例：明るいが秘密主義"],["appearance","外見",500,"髪型、服装、年齢など"],["background","背景・能力・目的",600,"人物の設定や秘密"],["meetingPlace","出会う場所（任意）",200,"例：王都の酒場"],["meetingCondition","出会う条件・きっかけ（任意）",350,"例：主人公が依頼を受けた後"]];
+ const fields=PLAN_FIELDS;
  const inputs={};
  for(const [key,label,max,placeholder] of fields){
   const id="plan-"+mode+"-"+key,lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;const input=document.createElement(key==="name"||key==="role"||key==="meetingPlace"?"input":"textarea");input.id=id;input.maxLength=max;input.placeholder=placeholder;input.value=existing?.[key]||"";if(input.tagName==="TEXTAREA")input.rows=2;if(key==="name"&&existing)input.readOnly=true;inputs[key]=input;form.append(lab,input);
  }
+ const expr=document.createElement("details");const summary=document.createElement("summary");summary.textContent="表情の描写・切替条件・画像ファイル名";expr.appendChild(summary);const expressionInputs={};
+ for(const mood of MOODS){const heading=document.createElement("h4");heading.textContent=mood;expr.appendChild(heading);expressionInputs[mood]={};for(const [key,label,max] of [["file","画像ファイル名",180],["description","表情描写",180],["when","切替条件",180]]){const id="plan-"+mode+"-"+mood+"-"+key,lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;const input=document.createElement("input");input.id=id;input.maxLength=max;input.value=existing?.expressions?.[mood]?.[key]||"";expressionInputs[mood][key]=input;expr.append(lab,input);}}form.appendChild(expr);
  const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");form.appendChild(feedback);
  const row=document.createElement("div");row.className="row";
  const save=makeButton(existing?"変更を保存":"登場予定に追加","",()=>{
   if(busy||storageBlocked)return;
-  const raw=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]));
+  const raw={...existing,...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value])),expressions:Object.fromEntries(Object.entries(expressionInputs).map(([m,fields])=>[m,Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))]))};
   const plan=cleanPlannedNpcs([raw])[0];if(!plan){feedback.textContent="肩書や仮名ではなく、固有の名前を入力してください。";return;}
   if(!existing&&(list.length>=PLAN_LIMIT||list.some(p=>npcKey(p.name)===npcKey(plan.name)))){feedback.textContent="同じ名前が登録済み、または上限に達しています。";return;}
   const next=existing?list.map(p=>npcKey(p.name)===npcKey(existing.name)?plan:p):[...list,plan];
@@ -2874,7 +2965,9 @@ function filterPlannedEncounters(w,result,updates,action=""){
   // Plans are not visible in the player's book before a genuine, named encounter.
   if(raw.socialOnly===true||raw.encountered!==true||!evidence||evidence.length>600||!story.includes(evidence)||!evidence.includes(npcKey(p.name)))return [];
   const next={...raw,name:p.name};
-  for(const k of ["role","personality","appearance"])if(p[k])next[k]=p[k];
+  for(const k of ["role","personality","appearance","goal"])if(p[k])next[k]=p[k];
+  if(p.speech)next.personality=[p.personality||next.personality,p.speech].filter(Boolean).join("／").slice(0,500);
+  if(p.profile)next.appearance=[p.appearance||next.appearance,p.profile].filter(Boolean).join("／").slice(0,1000);
   if(p.appearance){next.portraitPrompt="";next.appearanceLocked=true;} // use the authoritative custom description for generation
   return [next];
  });
@@ -3222,8 +3315,11 @@ ${w.info.player}
 【登録済み人物】
 ${JSON.stringify(npcContext)}
 【制作者専用・まだ出会っていない登場予定人物】
-${JSON.stringify(pendingPlans(w))}
-これはゲームマスターだけが知る設定であり、主人公の知識ではない。名前、秘密、外見、予定地や条件を先に本文・記憶・図鑑・SNSへ漏らさない。meetingPlace（場所）とmeetingCondition（条件）が指定されていれば、両方が自然に満たされるまで登場を待つ。未指定なら物語に合う機会に出会わせる。主人公を強制移動させない。毎ターン登場させる必要はなく、新規予定人物は原則一回の行動につき一人まで。本人の性格・背景・外見と名前は設定を尊重する。名前を明かす前に出会った場合はその匿名人物を同一人物として継続し、別の人物として再登場させない。噂・名前だけ・遠方の活動・SNS投稿は出会いと扱わない。実際に対面または直接本人と会話し、名前が判明した時だけnpcsへ登録する。予定人物が登場したらencountered:trueと名前および直接の交流を含むstoryの連続した原文encounterEvidenceを必ず出力する。未遭遇ならnpcsに入れない。
+${JSON.stringify(pendingPlans(w).map(({expressions,...p})=>({...p,expressions:Object.fromEntries(Object.entries(expressions||{}).map(([m,e])=>[m,{description:e.description,when:e.when}]))})))}
+これはゲームマスターだけが知る設定であり、主人公の知識ではない。名前、秘密、外見、予定地や条件を先に本文・記憶・図鑑・SNSへ漏らさない。meetingPlace（場所）とmeetingCondition（条件）が指定されていれば、両方が自然に満たされるまで登場を待つ。未指定なら物語に合う機会に出会わせる。主人公を強制移動させない。毎ターン登場させる必要はなく、新規予定人物は原則一回の行動につき一人まで。本人の性格・背景・外見と名前は設定を尊重する。プロフィール・話し方・能力・目的・expressionsの表情描写と切替条件も尊重する。名前を明かす前に出会った場合はその匿名人物を同一人物として継続し、別の人物として再登場させない。噂・名前だけ・遠方の活動・SNS投稿は出会いと扱わない。実際に対面または直接本人と会話し、名前が判明した時だけnpcsへ登録する。予定人物が登場したらencountered:trueと名前および直接の交流を含むstoryの連続した原文encounterEvidenceを必ず出力する。未遭遇ならnpcsに入れない。
+【遭遇済みの事前登録人物の追加設定】
+${JSON.stringify(cleanPlannedNpcs(w.plannedNpcs).filter(p=>planState(w,p)==="図鑑登録済み").map(p=>({name:p.name,profile:p.profile,speech:p.speech,background:p.background,abilities:p.abilities,goal:p.goal,expressions:Object.fromEntries(Object.entries(p.expressions||{}).map(([m,e])=>[m,{description:e.description,when:e.when}]))})))}
+事前設定にある表情描写と切替条件を尊重し、該当セリフのdialogueMoodsを適切な通常・笑顔・怒り・悲しみ・驚きにする。秘密や未判明の情報は勝手に開示しない。実際のプレイ中の変化や確定した成長は優先する。
 【図鑑から手動削除された人物名】
 ${JSON.stringify([...blockedNpcKeys(w)])}
 上記の手動削除名は過去の記憶にあってもnpcsへ再登録しない。物語本文の過去の事実は変更しない。
@@ -3609,9 +3705,9 @@ function guessImageMood(filename){
  for(const [mood,re] of patterns)if(re.test(name))matches.push(mood);
  return matches.length===1?matches[0]:"";
 }
-function assignBatchMoods(files){
+function assignBatchMoods(files,manifest={}){
  const seen=new Set();
- const guessed=files.map(file=>guessImageMood(file.name));
+ const guessed=files.map(file=>{const key=npcKey(planFilename(file.name)),matches=MOODS.filter(m=>manifest[m]?.file&&npcKey(planFilename(manifest[m].file))===key);return matches.length===1?matches[0]:matches.length>1?"":guessImageMood(file.name);});
  const assigned=guessed.map(m=>{if(!m||seen.has(m))return "";seen.add(m);return m;});
  if(files.length===5&&seen.size===4&&!seen.has("通常")&&guessed.filter(m=>!m).length===1)assigned[guessed.indexOf("")]="通常";
  return assigned;
@@ -3671,7 +3767,7 @@ $("manualImageBatchFile").addEventListener("change",async()=>{
  if(!files.length||!target||!w||w.id!==target.workId||busy||storageBlocked)return;
  if(files.length>5){status("画像は一度に5枚まで選択してください。");return;}
  if(files.some(f=>f.size>30*1024*1024||f.type&&!f.type.startsWith("image/"))){status("30MB以下の画像を選択してください。");return;}
- const moods=assignBatchMoods(files),items=[];busy=true;refreshUsage();
+ const moods=assignBatchMoods(files,plannedNpc(w,target.name)?.expressions||{}),items=[];busy=true;refreshUsage();
  try{
   for(const [i,file] of files.entries()){
    status("画像を圧縮中… "+(i+1)+"/"+files.length);const url=URL.createObjectURL(file);
