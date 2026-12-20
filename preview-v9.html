@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI WORLD｜個人ワールド Ver.9.0</title>
+<link rel="stylesheet" href="assets/v9/style.css">
+</head>
+<body>
+<main>
+
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.9.0</p></header>
+<div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
+
+<div id="homeSettingsAnchor">
+<details id="appUsage">
+<summary><span>残り</span><span><span id="remaining">0</span><span id="limitText"></span></span></summary>
+<div class="small">本日のメッセージ残量（独自上限）</div>
+<div class="bar"><div id="meter"></div></div>
+<div id="usageText" class="small"></div>
+<div class="small">日本時間16時または17時にリセット</div>
+<div class="small">無料枠節約・通信安定化モード</div>
+<div class="small" id="portraitUsage"></div>
+<p class="small" id="imageStatus" aria-live="polite">画像生成の結果はここに表示されます。</p>
+<label><input id="autoPortrait" type="checkbox" checked style="width:auto"> NPC画像を自動生成（最大8回／日・手動用に2回確保）</label>
+</details>
+
+<details id="appConnection">
+<summary>通信設定</summary>
+<label>パスワード</label>
+<input id="password" type="password" placeholder="初回のみパスワードを入力" autocomplete="current-password">
+<button type="button" class="secondary" id="rememberPassword">パスワードを保存・変更</button>
+<button type="button" class="secondary" id="forgetPassword">保存したパスワードを解除</button>
+<p id="passwordStatus" class="small">自分専用の端末でのみ保存してください。</p>
+<label>1日の送信上限</label>
+<input id="dailyLimit" type="number" min="1" max="1000" value="500">
+<button onclick="saveLimit()">上限を保存</button>
+<p class="small">独自の送信上限です。Gemini公式の残量ではありません。再通信も送信回数に含まれます。</p>
+</details>
+</div>
+
+<section id="home">
+<button class="new-work" onclick="openEditor()">＋ 新しい作品を作る</button>
+<h2>マイ作品一覧</h2>
+<div id="works" class="grid"></div>
+
+<details>
+<summary>バックアップ管理</summary>
+<button onclick="exportData()">全作品をバックアップ</button>
+<label>バックアップから復元</label>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="secondary" onclick="importData()">復元する</button>
+<p class="small">作品・画像・記憶を保存できます。復元すると現在のデータが置き換わります。</p>
+</details>
+</section>
+
+<section id="editor" class="hidden">
+<h2 id="editorTitle">作品を作る</h2>
+<label>作品タイトル</label>
+<input id="titleInput" placeholder="作品名">
+<label>作品紹介</label>
+<textarea id="description" rows="2"></textarea>
+<label>世界観・ゲーム設定</label>
+<textarea id="settingInput" rows="10"></textarea>
+<details><summary>登場予定キャラクター</summary><div id="editorPlans"></div></details>
+<label>サムネイル画像</label>
+<input id="imageInput" type="file" accept="image/*">
+<img id="preview" class="cover hidden">
+<button class="secondary" onclick="clearCover()">画像を外す</button>
+<div class="editor-footer"><button class="secondary" onclick="goHome()">戻る</button><button id="editorSave" onclick="saveWork()">作品を保存</button></div>
+</section>
+
+<section id="game" class="hidden"><header class="game-header"><button type="button" class="secondary" onclick="goHome()" aria-label="作品一覧へ">‹ 一覧</button><h2 id="gameTitle"></h2><button type="button" id="gameRemaining" onclick="selectGameTab('Settings')" aria-label="残り回数と通信設定">残り 0</button></header><div class="game-panels"><div id="paneStory" class="game-pane" role="tabpanel" aria-labelledby="tabStory"><div id="sceneBanner" class="scene-banner"><div class="scene-label"><strong id="scenePlace">場所未設定</strong><div class="game-meta" id="sceneMeta"></div></div></div>
+<div id="story" aria-live="polite"></div>
+<div class="story-tools">
+<button id="reroll" class="secondary" onclick="regenerateStory()">再生成</button>
+<button id="undo" class="secondary" onclick="undoStory()">巻き戻し</button>
+<button id="editStoryBtn" class="secondary" onclick="editLatestStory()">文章編集</button>
+<button id="advance" class="secondary" onclick="advanceWorld()">時間経過</button>
+</div>
+<div id="storyEditor" class="panel hidden">
+<label for="storyEditText">最新の物語を編集</label>
+<textarea id="storyEditText" rows="7"></textarea>
+<p class="small">修正内容は物語に保存し、次のAI応答で記憶や状態を再照合します。編集したターンのSNS投稿は取り消されます。</p>
+<div class="row"><button id="applyStoryEdit" onclick="commitStoryEdit()">変更を保存</button><button class="secondary" onclick="cancelStoryEdit()">キャンセル</button></div>
+</div>
+<div id="choices" class="choices"></div>
+<div id="composeHeader"><button id="composeDone" class="secondary" type="button" onclick="endCompose()">入力を閉じる</button></div>
+<div class="game-actions">
+<button id="composeTrigger" type="button" aria-label="行動やセリフを入力" data-empty="true" onclick="beginCompose()">行動やセリフを自由に入力</button>
+<textarea id="action" rows="2" aria-label="行動やセリフを入力" placeholder="行動やセリフを自由に入力"></textarea>
+<button id="send" onclick="play()">行動する</button>
+</div>
+</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('Phone')"><span class="device-icon phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1 4-2 2c1.2 2.8 3.1 4.7 6 6l2-2 4 1v3c0 1.7-1.4 3-3 3C10.3 20 4 13.7 4 6c0-1.7 1.3-3 3-3Z"/></svg></span><span class="app-name">電話</span></button><button class="device-app" type="button" onclick="selectGameTab('Appraisal')"><span class="device-icon appraisal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="4"/><path d="M12 10v4m-2-2h4"/></svg></span><span class="app-name">鑑定記録</span></button><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Plans')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8"/></svg></span><span class="app-name">登場予定</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePhone" class="device-app-page hidden" role="region" aria-label="電話">
+<header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>電話</h3></header>
+<div id="phoneHome">
+<p class="phone-intro">登録した人物にゲーム内で電話できます。通話は通常の送信枠を使います。</p>
+<div class="phone-section-title"><h4>連絡先</h4><span id="phoneContactCount">0人</span></div>
+<div class="phone-add-panel"><select id="phoneContactSelect" aria-label="登録する人物"><option value="">人物を選ぶ</option></select><button type="button" id="phoneContactAdd" onclick="addPhoneContact(document.getElementById('phoneContactSelect').value)">登録</button></div>
+<div id="phoneContactList" style="margin-top:.65rem"></div>
+<div class="phone-section-title"><h4>通話履歴</h4><span id="phoneHistoryCount">0件</span></div>
+<div id="phoneHistory"></div>
+</div>
+<div id="phoneCallPanel" class="phone-call-panel hidden">
+<div class="phone-call-head"><div id="phoneCallAvatar"></div><div><h4 id="phoneCallName"></h4><p id="phoneCallStatus" aria-live="polite"></p></div></div>
+<p id="phoneCallReason" class="phone-call-reason hidden"></p>
+<div class="phone-call-actions"><button type="button" id="phoneHangup" class="phone-hangup" onclick="closePhoneSession()">通話を終了</button></div>
+<div id="phoneCompose" class="phone-compose hidden"><textarea id="phoneInput" rows="2" maxlength="240" aria-label="電話相手への発言" placeholder="相手に話しかける"></textarea><button type="button" id="phoneSend" onclick="sendPhoneMessage()">話す</button></div>
+<div id="phoneCallLog" class="phone-call-log" aria-live="polite"></div>
+</div>
+</div>
+<div id="paneAppraisal" class="device-app-page hidden" role="region" aria-label="鑑定記録"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>鑑定記録</h3></header><p class="appraisal-intro">物語で「〇〇を鑑定」「スキルを確認」「得意武器を調べる」などと入力すると、世界観に合う情報が記録されます。</p><div class="appraisal-archive-head"><h4>鑑定履歴</h4><span id="appraisalCount">0件</span></div><div id="appraisalList"></div></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
+<summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
+<p class="small">新しい人物は名前が判明すると自動登録されます。</p>
+<p id="npcImageUsage" class="small" aria-live="polite"></p>
+<div id="npcList"></div>
+<details id="npcArchivePanel" class="hidden"><summary>削除済みNPC（<span id="npcArchiveCount">0</span>人）・復元</summary><p class="small">図鑑から外した人物です。元の記録・画像は復元できます。</p><div id="npcArchiveList"></div></details>
+</details></div><div id="panePlans" class="device-app-page hidden" role="region" aria-label="登場予定キャラクター"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')">‹ 端末</button><h3>登場予定キャラクター</h3></header><div id="gamePlans"></div></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
+<summary>主人公ステータス</summary>
+<div id="playerImagePanel"></div>
+<div id="playerInfo" class="info"></div>
+</details></div><div id="paneParty" class="device-app-page hidden" role="region" aria-label="仲間一覧"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>仲間一覧</h3></header><details open>
+<summary>仲間一覧</summary>
+<div id="partyInfo" class="info"></div>
+</details></div><div id="paneWorld" class="device-app-page hidden" role="region" aria-label="世界・地図"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>世界・地図</h3></header><details open><summary>世界の時間・地図・背景</summary>
+<img id="scenePreview" class="cover hidden" alt="現在地の背景画像" style="max-height:15rem;object-fit:cover;border-radius:.625rem;margin:.5rem 0"><div id="sceneInfo" class="info"></div>
+<label><input type="checkbox" id="autonomous" style="width:auto"> 離席中の経過を次の行動に反映（追加通信なし）</label>
+<p class="small">離席中は通信せず、次の行動で最大24時間分の変化をAIに提案します。プレイヤーの行動は勝手に決めません。</p>
+<h3>訪問・判明した場所</h3><ul id="mapList" class="map-list"></ul>
+<label for="backgroundFile">現在地の背景を画像で設定</label>
+<input id="backgroundFile" type="file" accept="image/*">
+<div class="row"><button id="genBackground" class="secondary" onclick="generateBackground()">背景を生成</button><button id="removeBackground" class="secondary" onclick="removeBackground()">背景を外す</button></div>
+</details><details open><summary>人間関係・世界イベント</summary><div id="relationshipInfo" class="info"></div><div id="eventInfo" class="info"></div></details><details open>
+<summary>世界情勢</summary>
+<div id="worldInfo" class="info"></div>
+</details></div><div id="paneQuest" class="device-app-page hidden" role="region" aria-label="クエスト"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>クエスト</h3></header><details open>
+<summary>クエスト一覧</summary>
+<div id="questInfo" class="info"></div>
+</details></div><div id="paneMemory" class="device-app-page hidden" role="region" aria-label="長期記憶ノート"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>長期記憶ノート</h3></header><details open>
+<summary>AI長期記憶ノート</summary>
+<textarea id="memory" rows="10"></textarea>
+<button onclick="saveCurrent()">記憶を保存</button>
+</details></div><div id="paneRecords" class="device-app-page hidden" role="region" aria-label="セーブ・ロード"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>セーブ・ロード</h3></header><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneAlbum" class="device-app-page hidden" role="region" aria-label="アルバム"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>アルバム</h3></header><div id="eventImagePanel" class="manual-image-panel"><h4>イベント画像を登録</h4><label for="eventImageTurn">表示する場面</label><select id="eventImageTurn"></select><label for="eventImageTitle">画像の名前（任意）</label><input id="eventImageTitle" maxlength="100" placeholder="例：初めての冒険"><button type="button" class="secondary" data-manual-image onclick="pickEventImage()">＋ 画像を選択</button><p class="small">作品ごとに保存。選んだ場面とアルバムに表示します。AI通信は使いません。</p></div><div id="albumGrid" class="album-grid"></div></div><div id="paneSettings" class="device-app-page hidden" role="region" aria-label="ゲーム設定"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>ゲーム設定</h3></header><div class="ui-size-panel">
+<label for="uiSize">表示サイズ</label>
+<select id="uiSize" aria-label="表示サイズ"><option value="standard">標準</option><option value="large" selected>大（おすすめ）</option><option value="extra">特大</option></select>
+<p class="small">文字、画面下のタブ、ボタンの大きさを変更できます。</p>
+</div><div id="gameSettingsAnchor"></div><details open>
+<summary>世界観・ゲーム設定</summary>
+<textarea id="gameSetting" rows="6"></textarea>
+<button onclick="saveCurrent()">設定を保存</button>
+</details><details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details><details class="danger-zone"><summary>初期化・リセット</summary><p class="small">現在の物語と図鑑を初期化します。セーブスロットは残ります。</p><button class="danger" onclick="resetStory()">物語を初期化</button></details></div></div><div id="paneSocial" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSocial"><div class="social-head"><div><h3>ワールドSNS</h3><p>現在の物語に関わる重要人物の近況と会話</p></div><span class="social-count" id="socialCount">0件</span></div>
+<button type="button" id="socialNewPost" class="social-new-post" onclick="openNewSocialPost()">＋ 新しい投稿を書く</button>
+<div id="socialReplyComposer" class="social-reply-composer hidden">
+<div class="social-compose-head"><strong id="socialReplyTitle">投稿に返信</strong><button type="button" class="secondary" onclick="closeSocialReply()">閉じる</button></div>
+<p id="socialReplyQuote" class="social-reply-quote"></p>
+<textarea id="socialReplyInput" maxlength="240" rows="3" placeholder="返信を書く" aria-label="SNSに返信を書く"></textarea>
+<div class="social-compose-foot"><span class="small" id="socialReplyLength">0 / 240</span><button type="button" id="socialReplySend" onclick="sendSocialReply()">返信を投稿</button></div>
+<p class="small">関係する重要人物が返事をするか自分で決めます。すぐの返信判定は送信枠を1回利用します。物語ターンは進みません。</p>
+</div><div id="socialFeed" class="social-feed" aria-live="polite"></div></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabTerminal" aria-controls="paneTerminal" aria-selected="false" onclick="selectGameTab('Terminal')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 7h1m6 0h1M8 12h1m6 0h1M10 17h4"/></svg><span>端末</span></button><button type="button" role="tab" id="tabSocial" aria-controls="paneSocial" aria-selected="false" onclick="selectGameTab('Social')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg><span>SNS</span><span id="socialNavCount" class="hidden"></span></button></nav></section>
+
+<input id="manualImageFile" type="file" accept="image/*" hidden>
+<input id="manualImageBatchFile" type="file" accept="image/*" multiple hidden>
+<input id="manualImageZipFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+</main>
+
+<script src="assets/v9/core.js"></script>
+<script src="assets/v9/social-data.js"></script>
+<script src="assets/v9/phone.js"></script>
+<script src="assets/v9/appraisal.js"></script>
+<script src="assets/v9/storage.js"></script>
+<script src="assets/v9/navigation.js"></script>
+<script src="assets/v9/story-view.js"></script>
+<script src="assets/v9/social-view.js"></script>
+<script src="assets/v9/device.js"></script>
+<script src="assets/v9/characters.js"></script>
+<script src="assets/v9/story-engine.js"></script>
+<script src="assets/v9/images.js"></script>
+<script src="assets/v9/startup.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
