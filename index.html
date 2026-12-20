@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.1</title>
+<title>AI WORLD｜個人ワールド Ver.6.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
 @media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
 
-/* Ver.6.1: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.2: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 button,input,textarea{font-size:16px}
@@ -192,12 +192,109 @@ body.keyboard-open #choices{display:none}
  .story-tools button{min-height:44px}
 }
 @media(max-width:340px){.game-header{gap:4px}.game-header button{padding:6px}.game-nav button{font-size:10px}.game-actions #send{min-width:65px;padding:7px}.story-tools button{font-size:11px}.work{grid-template-columns:30% minmax(0,1fr)}}
+
+/* Ver.6.2 — larger touch targets and readable labels, adjustable per device. */
+:root{
+ --nav-label:18px;--nav-icon:30px;--nav-height:82px;
+ --tool-font:17px;--tool-height:54px;
+ --choice-font:17px;--choice-height:52px;
+ --composer-font:18px;--composer-h:68px;--composer-max:142px;
+ --send-width:98px;--story-font:18px;--small-font:14px;
+ --header-h:52px;--title-font:18px;--control-font:17px;
+}
+:root[data-ui-size="standard"]{
+ --nav-label:15px;--nav-icon:24px;--nav-height:66px;
+ --tool-font:15px;--tool-height:48px;--choice-font:15px;--choice-height:46px;
+ --composer-font:16px;--composer-h:56px;--composer-max:122px;
+ --send-width:84px;--story-font:16px;--small-font:13px;--header-h:46px;--title-font:16px;--control-font:16px;
+}
+:root[data-ui-size="extra"]{
+ --nav-label:21px;--nav-icon:36px;--nav-height:96px;
+ --tool-font:19px;--tool-height:62px;--choice-font:19px;--choice-height:58px;
+ --composer-font:20px;--composer-h:76px;--composer-max:155px;
+ --send-width:106px;--story-font:20px;--small-font:15px;--header-h:56px;--title-font:20px;--control-font:18px;
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,textarea,select{font-size:var(--control-font)}
+button{min-height:48px}
+label{font-size:var(--control-font)}
+#appHeader .subtitle{font-size:var(--small-font)}
+#homeSettingsAnchor details{padding:10px}
+#homeSettingsAnchor details>summary{font-size:var(--control-font);min-height:42px}
+#appUsage>summary{font-size:var(--control-font)}
+#remaining{font-size:var(--control-font)}
+#limitText,.small{font-size:var(--small-font)}
+.workbody h3{font-size:var(--control-font)}
+.workbody .small{font-size:var(--small-font)}
+.work-menu button{font-size:var(--small-font);min-height:48px}
+#home h2{font-size:21px}
+#editor label{font-size:var(--control-font)}
+.game-header{gap:8px}
+.game-header button{min-height:var(--header-h);font-size:var(--small-font);padding:8px 10px}
+#gameTitle{font-size:var(--title-font)}
+#gameRemaining{font-size:var(--small-font)}
+#sceneBanner{min-height:46px;max-height:76px}
+#sceneBanner.has-art{min-height:64px}
+.scene-label{min-height:46px}
+.scene-label strong{font-size:var(--control-font)}
+#sceneMeta span{font-size:var(--small-font);padding:3px 6px}
+#story{font-size:var(--story-font);line-height:1.8;padding:12px}
+.user-turn{padding:11px 13px}
+.speaker strong{font-size:var(--small-font)}
+.speaker img,.speaker-icon{width:48px;height:57px;flex-basis:48px}
+.story-tools{gap:5px}
+.story-tools button{
+ min-height:var(--tool-height);font-size:var(--tool-font);
+ padding:6px 2px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+}
+#choices button{
+ min-height:var(--choice-height);font-size:var(--choice-font);
+ padding:9px 12px;max-width:min(88%,340px);line-height:1.4;
+}
+.game-actions textarea{
+ min-height:var(--composer-h);max-height:var(--composer-max);font-size:var(--composer-font);
+ padding:12px;line-height:1.4;
+}
+.game-actions #send{
+ min-width:var(--send-width);min-height:var(--composer-h);
+ padding:10px 8px;font-size:var(--control-font);font-weight:800;
+}
+#gameStatusAnchor #status{font-size:var(--small-font);max-height:70px}
+.game-nav{gap:5px;padding:5px 2px max(6px,env(safe-area-inset-bottom))}
+.game-nav button{
+ min-height:var(--nav-height);font-size:var(--nav-label);line-height:1.15;
+ padding:7px 1px;gap:5px;font-weight:700;color:#d4cbe4;
+}
+.game-nav button svg{width:var(--nav-icon);height:var(--nav-icon);stroke-width:1.9}
+.game-nav button[aria-selected="true"]{background:#543d70;color:#fff1ff}
+.game-pane:not(#paneStory) details>summary{min-height:48px;font-size:var(--control-font)}
+.game-pane .info{font-size:var(--control-font)}
+.game-pane textarea{font-size:var(--composer-font)}
+.game-pane-head h3{font-size:22px}
+.ui-size-panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:#241e30;border:1px solid #514068;border-radius:12px;padding:13px;margin:8px 0}
+.ui-size-panel label{font-weight:700;margin:0}
+.ui-size-panel select{background:#352945;color:#fff;border:1px solid #76608c;padding:12px 10px;border-radius:9px;min-height:48px;max-width:170px}
+.ui-size-panel .small{grid-column:1/-1;margin:0}
+@media(max-width:360px){
+ .story-tools button{font-size:calc(var(--tool-font) - 2px)}
+ .game-header{gap:5px}
+ .game-header button{padding:6px 7px}
+ .game-actions #send{min-width:calc(var(--send-width) - 10px)}
+ .game-nav{gap:3px}
+ .game-nav button{font-size:calc(var(--nav-label) - 1px)}
+}
+@media(max-height:440px) and (orientation:landscape){
+ .game-nav button{min-height:56px;gap:2px;font-size:14px}
+ .game-nav button svg{width:22px;height:22px}
+ .story-tools button{min-height:40px;font-size:14px}
+ #sceneBanner{display:none}
+}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.1</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.2</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -302,7 +399,11 @@ body.keyboard-open #choices{display:none}
 <summary>AI長期記憶ノート</summary>
 <textarea id="memory" rows="10"></textarea>
 <button onclick="saveCurrent()">記憶を保存</button>
-</details><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneSettings" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSettings"><div class="game-pane-head"><h3>ゲーム設定</h3></div><div id="gameSettingsAnchor"></div><details open>
+</details><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneSettings" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSettings"><div class="game-pane-head"><h3>ゲーム設定</h3></div><div class="ui-size-panel">
+<label for="uiSize">表示サイズ</label>
+<select id="uiSize" aria-label="表示サイズ"><option value="standard">標準</option><option value="large" selected>大（おすすめ）</option><option value="extra">特大</option></select>
+<p class="small">文字、画面下のタブ、ボタンの大きさを変更できます。</p>
+</div><div id="gameSettingsAnchor"></div><details open>
 <summary>世界観・ゲーム設定</summary>
 <textarea id="gameSetting" rows="6"></textarea>
 <button onclick="saveCurrent()">設定を保存</button>
@@ -574,7 +675,19 @@ if(v&&document.documentElement?.style)document.documentElement.style.setProperty
 const keyboard=!!(v&&window.innerHeight-v.height>130&&/INPUT|TEXTAREA/.test(document.activeElement?.tagName||""));
 document.body.classList.toggle("keyboard-open",keyboard);
 }
-function resizeComposer(){const a=$("action");if(!a||a.classList.contains("hidden"))return;a.style.height="auto";if(a.scrollHeight>0)a.style.height=Math.max(54,Math.min(112,a.scrollHeight+2))+"px";}
+let uiSize="large";
+function applyUiSize(value,save=true){
+uiSize=["standard","large","extra"].includes(value)?value:"large";
+document.documentElement?.setAttribute("data-ui-size",uiSize);
+$("uiSize").value=uiSize;
+if(save){try{localStorage.setItem("aiworld_ui_size_v1",uiSize);}catch(e){status("表示サイズは変更されましたが保存できませんでした。");}}
+resizeComposer();
+}
+function resizeComposer(){
+const a=$("action");if(!a||a.classList.contains("hidden"))return;
+const heights=uiSize==="extra"?[76,155]:uiSize==="standard"?[56,122]:[68,142];
+a.style.height="auto";if(a.scrollHeight>0)a.style.height=Math.max(heights[0],Math.min(heights[1],a.scrollHeight+2))+"px";
+}
 function selectGameTab(name){
 if(!GAME_TABS.includes(name))return;
 activeGameTab=name;
@@ -1912,6 +2025,9 @@ if(!storageBlocked)persist();
 }
 
 init();
+let storedUiSize="large";try{storedUiSize=localStorage.getItem("aiworld_ui_size_v1")||"large";}catch(e){}
+applyUiSize(storedUiSize,false);
+$("uiSize").addEventListener("change",()=>applyUiSize($("uiSize").value));
 if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);window.visualViewport.addEventListener("scroll",syncViewport);}
 window.addEventListener("resize",syncViewport);
 for(const t of GAME_TABS){$("tab"+t).addEventListener("keydown",e=>{const i=GAME_TABS.indexOf(t);let target=null;if(e.key==="ArrowRight")target=GAME_TABS[(i+1)%GAME_TABS.length];if(e.key==="ArrowLeft")target=GAME_TABS[(i-1+GAME_TABS.length)%GAME_TABS.length];if(e.key==="Home")target=GAME_TABS[0];if(e.key==="End")target=GAME_TABS.at(-1);if(target){e.preventDefault();selectGameTab(target);$("tab"+target).focus();}});}
@@ -1940,5 +2056,6 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
 
