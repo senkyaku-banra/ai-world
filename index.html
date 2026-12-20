@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.8.0</title>
+<title>AI WORLD｜個人ワールド Ver.8.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -587,6 +587,19 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 .manual-image-panel{margin:.7rem 0;padding:.7rem;border:1px solid #493e56;border-radius:.75rem;background:#242032}
 .manual-image-panel select{width:100%;padding:.7rem;background:#20202e;color:white;border:1px solid #555;border-radius:.6rem;font-size:1rem}
 .manual-image-panel button{min-height:44px}
+.manual-slot-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+.manual-slot{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.manual-slot button.manual-slot-pick{padding:.4rem .2rem;min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25rem;overflow:hidden;background:#342b43;border:1px solid #6a597e;border-radius:.65rem;font-size:.9rem}
+.manual-image-panel .manual-slot-pick img,.manual-slot-pick .manual-slot-empty{width:100%;aspect-ratio:1/1;max-height:76px;object-fit:contain;margin:0;border-radius:.35rem;display:grid;place-items:center;background:#201d2b}
+.manual-slot-pick .manual-slot-empty{font-size:1.35rem;color:#d9c4ed}
+.manual-slot-pick small{font-size:.74rem;color:#ddd0ec}
+.manual-slot button.manual-slot-remove{padding:.2rem;min-height:38px;font-size:.78rem;background:#282333}
+.manual-batch-list{margin:.6rem 0;display:grid;gap:.55rem}
+.manual-batch-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:.55rem;align-items:center;border:1px solid #50445f;border-radius:.65rem;padding:.5rem}
+.manual-image-panel .manual-batch-row img{width:70px;height:70px;object-fit:contain;margin:0}
+.manual-batch-row small{display:block;overflow-wrap:anywhere;font-size:.78rem;margin-bottom:.25rem}
+.manual-batch-row select{padding:.45rem;font-size:.9rem}
+@media(max-width:600px){.manual-slot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .manual-image-panel img,.event-art img{display:block;max-width:100%;max-height:22rem;object-fit:contain;margin:.5rem auto;border-radius:.65rem}
 .event-art{margin:.75rem 0;padding:.6rem;background:#241e33;border:1px solid #514269;border-radius:.8rem;text-align:center;overflow-wrap:anywhere}
 .event-art figcaption{color:#e6d9ff;font-size:.9rem;white-space:pre-wrap}
@@ -597,7 +610,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.0</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.8.1</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -747,6 +760,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 </div><div id="socialFeed" class="social-feed" aria-live="polite"></div></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabTerminal" aria-controls="paneTerminal" aria-selected="false" onclick="selectGameTab('Terminal')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 7h1m6 0h1M8 12h1m6 0h1M10 17h4"/></svg><span>端末</span></button><button type="button" role="tab" id="tabSocial" aria-controls="paneSocial" aria-selected="false" onclick="selectGameTab('Social')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg><span>SNS</span><span id="socialNavCount" class="hidden"></span></button></nav></section>
 
 <input id="manualImageFile" type="file" accept="image/*" hidden>
+<input id="manualImageBatchFile" type="file" accept="image/*" multiple hidden>
 </main>
 
 <script>
@@ -776,7 +790,7 @@ const MOODS=["通常","笑顔","怒り","悲しみ","驚き"];
 const MAX_SCENE_IMAGE=150000;
 const MANUAL_EVENT_LIMIT=30;
 const MANUAL_NPC_LIMIT=100;
-let pendingManualImage=null;
+let pendingManualImage=null, pendingManualBatch=null, manualBatchDraft=null;
 let draftTimer;
 let storyEditSession=null;
 
@@ -1638,6 +1652,7 @@ const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
 if(name==="Phone"&&current())renderPhone(current());
 if(name==="Appraisal"&&current())renderAppraisals(current());
 if(name==="Plans"&&current())renderPlanPanel("game",current());
+if(name==="People"&&current()&&manualBatchDraft)renderInfo();
 if(name==="Album"){if(current())renderAlbum(current());}else $("albumGrid").replaceChildren();
 if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
@@ -2593,6 +2608,7 @@ const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary"
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
 else if(!n.portrait&&!manualNpcImage(w,n.name)){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
+card.appendChild(npcManualPanel(w,n));
 const gallery=document.createElement("div");gallery.className="expression-gallery";
 const galleryTitle=document.createElement("h4");galleryTitle.textContent="表情差分";gallery.appendChild(galleryTitle);
 const note=document.createElement("p");note.className="expression-note";note.textContent="会話の感情に合わせて保存済み画像を自動表示。未生成時は通常画像を使用します。";gallery.appendChild(note);
@@ -2609,7 +2625,7 @@ for(const [i,mood] of MOODS.slice(1).entries()){
  opt.setAttribute("aria-label",n.name+"の"+mood+"を"+(has?"再生成":"生成"));opt.append(visual,label,state);grid.appendChild(opt);
 }
 gallery.appendChild(grid);card.appendChild(gallery);
-card.appendChild(npcManualPanel(w,n));
+
 
 const detail=document.createElement("div");
 detail.className="info";
@@ -3563,16 +3579,109 @@ function manualControl(text,action){
  const btn=makeButton(text,"secondary",action);btn.type="button";btn.setAttribute("data-manual-image","");btn.disabled=busy||storageBlocked;return btn;
 }
 function npcManualPanel(w,n){
- const panel=document.createElement("details");panel.className="manual-image-panel";
- const summary=document.createElement("summary");summary.textContent="自分の画像を登録（通常・表情差分）";panel.appendChild(summary);
- const select=document.createElement("select");select.setAttribute("aria-label",n.name+"の登録する表情");
- for(const mood of MOODS){const opt=document.createElement("option");opt.value=mood;opt.textContent=mood+(manualNpcImage(w,n.name,mood)?"（登録済み）":"");select.appendChild(opt);}
- select.setAttribute("data-manual-image","");select.disabled=busy||storageBlocked;
- const hint=document.createElement("p");hint.className="small";hint.textContent="手動画像を優先表示。元のAI画像は残ります。";
- const row=document.createElement("div");row.className="row";
- row.append(manualControl("画像を選択",()=>pickManualImage({kind:"npc",name:n.name,mood:select.value})),manualControl("手動画像を外す",()=>removeManualImage({kind:"npc",name:n.name,mood:select.value})));
- panel.append(select,row,hint);return panel;
+ const panel=document.createElement("details");panel.className="manual-image-panel";panel.open=true;
+ const count=MOODS.filter(m=>manualNpcImage(w,n.name,m)).length;
+ const summary=document.createElement("summary");summary.textContent="自分の画像を登録（"+count+"/5）";panel.appendChild(summary);
+ const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickManualBatch(n.name));panel.appendChild(batch);
+ const grid=document.createElement("div");grid.className="manual-slot-grid";
+ for(const mood of MOODS){
+  const card=document.createElement("div");card.className="manual-slot";
+  const image=manualNpcImage(w,n.name,mood);
+  const pick=manualControl("",()=>pickManualImage({kind:"npc",name:n.name,mood}));pick.className="manual-slot-pick";
+  pick.setAttribute("aria-label",n.name+"の"+mood+"画像を"+(image?"変更":"登録"));
+  const preview=document.createElement(image?"img":"span");
+  if(image){preview.src=image;preview.alt=mood;preview.loading="lazy";}else{preview.className="manual-slot-empty";preview.textContent="＋";preview.setAttribute("aria-hidden","true");}
+  const label=document.createElement("strong");label.textContent=mood;
+  const state=document.createElement("small");state.textContent=image?"変更":"画像を選ぶ";
+  pick.append(preview,label,state);card.appendChild(pick);
+  if(image){const del=manualControl("外す",()=>removeManualImage({kind:"npc",name:n.name,mood}));del.classList.add("manual-slot-remove");del.setAttribute("aria-label",n.name+"の"+mood+"手動画像を外す");card.appendChild(del);}
+  grid.appendChild(card);
+ }
+ panel.appendChild(grid);
+ if(manualBatchDraft?.workId===w.id&&npcKey(manualBatchDraft.name)===npcKey(n.name))panel.appendChild(renderManualBatch(w,manualBatchDraft));
+ const hint=document.createElement("p");hint.className="small";hint.textContent="画像枠をタップして登録。まとめて選ぶとファイル名から表情を推定し、保存前に確認できます。AI画像は残ります。";panel.appendChild(hint);
+ return panel;
 }
+function guessImageMood(filename){
+ const name=str(filename).normalize("NFKC").toLowerCase().replace(/\.[^.]+$/,"");
+ const matches=[];
+ const patterns=[["通常",/(?:通常|基本|標準|通常立ち絵)|(?:^|[ _.-])(?:normal|neutral|base|default|portrait)(?:$|[ _.-])/],["笑顔",/(?:笑顔|微笑|笑い)|(?:^|[ _.-])(?:smile|smiling|happy|happiness|joy)(?:$|[ _.-])/],["怒り",/(?:怒り|怒顔|怒る)|(?:^|[ _.-])(?:anger|angry|mad)(?:$|[ _.-])/],["悲しみ",/(?:悲しみ|悲しい|泣き|涙)|(?:^|[ _.-])(?:sad|sadness|cry|crying)(?:$|[ _.-])/],["驚き",/(?:驚き|驚く|びっくり)|(?:^|[ _.-])(?:surprise|surprised|shock|shocked)(?:$|[ _.-])/]];
+ for(const [mood,re] of patterns)if(re.test(name))matches.push(mood);
+ return matches.length===1?matches[0]:"";
+}
+function assignBatchMoods(files){
+ const seen=new Set();
+ const guessed=files.map(file=>guessImageMood(file.name));
+ const assigned=guessed.map(m=>{if(!m||seen.has(m))return "";seen.add(m);return m;});
+ if(files.length===5&&seen.size===4&&!seen.has("通常")&&guessed.filter(m=>!m).length===1)assigned[guessed.indexOf("")]="通常";
+ return assigned;
+}
+function npcImageTargetExists(w,name){
+ return !!w&&(w.info.npcs.some(n=>npcKey(n.name)===npcKey(name))||!!plannedNpc(w,name));
+}
+function pickManualBatch(name){
+ const w=current();if(!w||busy||storageBlocked||!npcImageTargetExists(w,name))return;
+ if(!manualNpc(w,name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
+ if(manualBatchDraft&&!confirm("未保存の一括選択を破棄して新しく画像を選びますか？"))return;
+ pendingManualBatch={name,workId:w.id};const field=$("manualImageBatchFile");field.value="";field.click();
+}
+function renderManualBatch(w,draft){
+ const wrap=document.createElement("div");wrap.className="manual-batch-list";
+ const title=document.createElement("strong");title.textContent="画像と表情を確認して保存";wrap.appendChild(title);
+ const selectors=[];
+ for(const [i,item] of draft.items.entries()){
+  const row=document.createElement("div");row.className="manual-batch-row";
+  const img=document.createElement("img");img.src=item.image;img.alt=item.filename;
+  const content=document.createElement("div"),file=document.createElement("small");file.textContent=item.filename;
+  const select=document.createElement("select");select.setAttribute("aria-label",item.filename+"の表情");select.setAttribute("data-manual-image","");
+  for(const m of ["",...MOODS]){const opt=document.createElement("option");opt.value=m;opt.textContent=m?m+(manualNpcImage(w,draft.name,m)?"（登録済み・変更）":""):"選択しない";select.appendChild(opt);}
+  select.value=item.mood;select.disabled=busy||storageBlocked;
+  select.onchange=()=>{item.mood=select.value;validate();};selectors.push(select);content.append(file,select);row.append(img,content);wrap.appendChild(row);
+ }
+ const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");wrap.appendChild(feedback);
+ const row=document.createElement("div");row.className="row";
+ const save=manualControl("選んだ画像を保存",()=>saveManualBatch(draft));save.removeAttribute("data-manual-image");
+ const cancel=manualControl("キャンセル",()=>{if(manualBatchDraft===draft){manualBatchDraft=null;renderInfo();} });row.append(save,cancel);wrap.appendChild(row);
+ function validate(){
+  const moods=draft.items.map(x=>x.mood).filter(Boolean),duplicate=new Set(moods).size!==moods.length;
+  feedback.textContent=duplicate?"同じ表情を複数選んでいます。1枚ずつ割り当ててください。":moods.length?moods.length+"枚を保存します。未選択の画像・既存の他の表情は変更しません。":"保存する画像の表情を選択してください。";
+  save.disabled=busy||storageBlocked||duplicate||!moods.length;
+ }
+ validate();return wrap;
+}
+function applyNpcImageBatch(w,name,items){
+ if(!npcImageTargetExists(w,name))throw Error("対象の人物が見つかりません。");
+ const assignments=items.filter(x=>x.mood);
+ if(!assignments.length||assignments.some(x=>!MOODS.includes(x.mood)||!imageData(x.image,90000))||new Set(assignments.map(x=>x.mood)).size!==assignments.length)throw Error("画像の表情またはデータを確認してください。");
+ const old=w.manualImages,next=cleanManualImages(old);
+ let n=next.npcs.find(x=>npcKey(x.name)===npcKey(name));
+ if(!n){if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name,portrait:"",expressions:{}};next.npcs.push(n);}
+ for(const item of assignments){if(item.mood==="通常")n.portrait=item.image;else n.expressions[item.mood]=item.image;}
+ w.manualImages=next;if(!persist()){w.manualImages=old;throw Error("保存容量が不足しています。以前の画像とセーブは保持されています。");}
+ return assignments.length;
+}
+function saveManualBatch(draft){
+ const w=current();if(busy||storageBlocked||manualBatchDraft!==draft||!w||w.id!==draft.workId)return;
+ const replacements=draft.items.filter(x=>x.mood&&manualNpcImage(w,draft.name,x.mood));
+ if(replacements.length&&!confirm("登録済みの "+replacements.map(x=>x.mood).join("・")+" の手動画像を変更しますか？ AI画像や他の表情は残ります。"))return;
+ try{const count=applyNpcImageBatch(w,draft.name,draft.items);manualBatchDraft=null;renderInfo();showStory();status(count+"枚の手動画像を保存しました。AI通信は使用していません。");}catch(e){status(e.message);}
+}
+$("manualImageBatchFile").addEventListener("change",async()=>{
+ const field=$("manualImageBatchFile"),files=Array.from(field.files||[]),target=pendingManualBatch,w=current();pendingManualBatch=null;field.value="";
+ if(!files.length||!target||!w||w.id!==target.workId||busy||storageBlocked)return;
+ if(files.length>5){status("画像は一度に5枚まで選択してください。");return;}
+ if(files.some(f=>f.size>30*1024*1024||f.type&&!f.type.startsWith("image/"))){status("30MB以下の画像を選択してください。");return;}
+ const moods=assignBatchMoods(files),items=[];busy=true;refreshUsage();
+ try{
+  for(const [i,file] of files.entries()){
+   status("画像を圧縮中… "+(i+1)+"/"+files.length);const url=URL.createObjectURL(file);
+   try{items.push({filename:file.name||"画像 "+(i+1),mood:moods[i],image:await compressedImage(url,320,.6,90000)});}finally{URL.revokeObjectURL(url);}
+  }
+  if(current()!==w||!npcImageTargetExists(w,target.name))throw Error("対象の人物が変わったため選択を中止しました。");
+  manualBatchDraft={...target,items};status("画像の表情を確認して保存してください。");
+ }catch(e){status(e.message||"画像を読み込めませんでした。JPEG・PNGなどでお試しください。");}
+ finally{busy=false;refreshUsage();renderInfo();}
+});
 function renderPlayerImage(w){
  const panel=$("playerImagePanel");panel.replaceChildren();panel.className="manual-image-panel";
  if(w.manualImages?.player){const img=document.createElement("img");img.src=w.manualImages.player;img.alt="主人公の画像";panel.appendChild(img);}
