@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.7.3</title>
+<title>AI WORLD｜個人ワールド Ver.7.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0.75rem;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:0.0625rem solid #41334e;border-radius:0.625rem;padding:0.625rem;margin:0.5rem 0}
 @media(max-width:500px){body{padding:0.5625rem}h1{font-size:1.5625rem}.grid{gap:0.5rem}.workbody{padding:0.5rem}.game-actions{position:relative}.story-tools button{font-size:0.75rem}#story{max-height:55dvh}.speaker img,.speaker-icon{width:2.5rem;height:3rem;flex-basis:2.5rem}}
 
-/* Ver.7.3: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.7.4: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(0.75rem,env(safe-area-inset-top)) max(0.75rem,env(safe-area-inset-right)) max(1.125rem,env(safe-area-inset-bottom)) max(0.75rem,env(safe-area-inset-left))}
 button,input,textarea{font-size:1rem}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:0.25rem}.game-header button{padding:0.375rem}.game-nav button{font-size:0.625rem}.game-actions #send{min-width:4.0625rem;padding:0.4375rem}.story-tools button{font-size:0.6875rem}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.7.3 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.7.4 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:1.0625rem;--nav-icon:1.6875rem;--nav-height:4.5rem;
  --tool-font:1.0625rem;--tool-height:3.25rem;
@@ -290,7 +290,7 @@ label{font-size:var(--control-font)}
  #sceneBanner{display:none}
 }
 
-/* Ver.7.3 — world device and in-world social timeline. */
+/* Ver.7.4 — world device and in-world social timeline. */
 #paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
 .device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:1rem 0.8125rem 1.25rem;border-radius:1.4375rem;background:#1a233c;border:0.0625rem solid #655980;isolation:isolate}
 .device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
@@ -387,7 +387,7 @@ body.touch-composer.composing .story-tools,
 body.touch-composer.composing #choices,
 body.touch-composer.composing .game-nav{display:none}
 
-/* Ver.7.3 — calm, high-contrast typography and truly phone-sized controls. */
+/* Ver.7.4 — calm, high-contrast typography and truly phone-sized controls. */
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:var(--control-font);background:#101119;color:#f5f3fa}
 #story{background:#181923;border:0.0625rem solid #3e394d;line-height:1.85;padding:0.875rem 0.8125rem;scroll-padding-bottom:0.875rem;border-radius:0.875rem}
 .story-turn{color:#f1eef7;line-height:1.85;font-weight:400}
@@ -562,12 +562,34 @@ body.touch-composer.sns-composing #paneSocial .social-head,body.touch-composer.s
 .phone-call-wait,.phone-call-reason{color:#d0ddd9;font-size:var(--control-font);text-align:center;line-height:1.55}
 body.touch-composer.phone-composing .game-nav{display:none}
 body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
+/* World-neutral inspection cards; independent from dialogue rendering. */
+.appraisal-icon{background:linear-gradient(145deg,#665dc9,#29285f);color:#efe8ff}
+.appraisal-card{width:100%;min-width:0;margin:.85rem 0;padding:1rem;background:linear-gradient(155deg,#262239,#191924);border:1px solid #7566a0;border-left:4px solid #a99bee;border-radius:1rem;color:#f5efff;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.6}
+.appraisal-head,.appraisal-subject{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.appraisal-head strong{font-size:1.12em;color:#d8caff;letter-spacing:.03em}
+.appraisal-status{border-radius:999px;padding:.3em .65em;font-size:.82em;font-weight:700;background:#23534b;color:#c5fff0}
+.appraisal-card[data-appraisal-status="partial"] .appraisal-status{background:#604a29;color:#ffeab8}
+.appraisal-card[data-appraisal-status="failed"] .appraisal-status,.appraisal-card[data-appraisal-status="unavailable"] .appraisal-status{background:#5a3742;color:#ffe0e8}
+.appraisal-subject{margin:.8rem 0 .45rem;align-items:baseline}
+.appraisal-subject h4{font-size:1.2em;margin:0;color:#fff}
+.appraisal-subject span{font-size:.87em;color:#c4bed6}
+.appraisal-fields{margin:.35rem 0 0}
+.appraisal-field{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.6rem;padding:.65em 0;border-top:1px solid #63597580;align-items:start}
+.appraisal-field dt{color:#d0c8e4;font-weight:600;margin:0;min-width:0}
+.appraisal-field dd{color:#fff;font-weight:700;margin:0;min-width:0;white-space:pre-wrap}
+.appraisal-note{border-top:1px solid #63597580;margin:.55rem 0 0;padding-top:.65rem;color:#e4d8fa;font-size:.95em;white-space:pre-wrap}
+.appraisal-intro{color:#d4cde9;line-height:1.65;margin:0 0 1rem}
+.appraisal-archive-head{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.appraisal-archive-head h4{margin:.25em 0}
+#appraisalList .appraisal-card{margin:.8rem 0}
+@media(max-width:480px){.appraisal-card{padding:.85rem}.appraisal-field{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.5rem}}
+
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.3</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.7.4</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -648,7 +670,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <textarea id="action" rows="2" aria-label="行動やセリフを入力" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
 </div>
-</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('Phone')"><span class="device-icon phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1 4-2 2c1.2 2.8 3.1 4.7 6 6l2-2 4 1v3c0 1.7-1.4 3-3 3C10.3 20 4 13.7 4 6c0-1.7 1.3-3 3-3Z"/></svg></span><span class="app-name">電話</span></button><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePhone" class="device-app-page hidden" role="region" aria-label="電話">
+</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('Phone')"><span class="device-icon phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1 4-2 2c1.2 2.8 3.1 4.7 6 6l2-2 4 1v3c0 1.7-1.4 3-3 3C10.3 20 4 13.7 4 6c0-1.7 1.3-3 3-3Z"/></svg></span><span class="app-name">電話</span></button><button class="device-app" type="button" onclick="selectGameTab('Appraisal')"><span class="device-icon appraisal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="4"/><path d="M12 10v4m-2-2h4"/></svg></span><span class="app-name">鑑定記録</span></button><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePhone" class="device-app-page hidden" role="region" aria-label="電話">
 <header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>電話</h3></header>
 <div id="phoneHome">
 <p class="phone-intro">登録した人物にゲーム内で電話できます。通話は通常の送信枠を使います。</p>
@@ -666,7 +688,7 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 <div id="phoneCallLog" class="phone-call-log" aria-live="polite"></div>
 </div>
 </div>
-<div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
+<div id="paneAppraisal" class="device-app-page hidden" role="region" aria-label="鑑定記録"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>鑑定記録</h3></header><p class="appraisal-intro">物語で「〇〇を鑑定」「スキルを確認」「得意武器を調べる」などと入力すると、世界観に合う情報が記録されます。</p><div class="appraisal-archive-head"><h4>鑑定履歴</h4><span id="appraisalCount">0件</span></div><div id="appraisalList"></div></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
 <summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
 <div id="npcList"></div>
 </details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
@@ -1152,11 +1174,123 @@ for(const row of Array.isArray(raw)?raw.slice(-1000):[]){
 return [...turns.values()].sort((a,b)=>a.turn-b.turn);
 }
 function countTurns(history){return storyParts(str(history)).filter(p=>p.action!==undefined).length;}
+const APPRAISAL_LIMIT=100,APPRAISAL_PER_TURN=3;
+const APPRAISAL_KINDS=["人物","主人公","武器・装備","道具","魔物・生物","スキル・能力","場所・その他"];
+const APPRAISAL_STATUS={success:"鑑定成功",partial:"一部判明",failed:"鑑定不可",unavailable:"情報未取得"};
+function appraisalIntent(action){
+ const a=str(action).normalize("NFKC").trim();
+ if(!a||/^(?:鑑定|解析|スキャン)(?:は|を)?(?:しない|やめる|中止|不要|しません)[。！!\s]*$/.test(a))return false;
+ return /鑑定|ステータス\s*(?:オープン|表示|確認|を?見|を?調べ|を?開)|ステータス[?？]|能力値\s*(?:を?表示|を?確認|を?見る|を?調べ)|(?:スキル|技能|能力|特技|得意な?武器|武器適性|装備|所持品)(?:の?一覧|を?確認|を?調べ|を?表示|を?見(?:る|たい|せ)|を?教え|は[?？]|は何|って何|を?知り)|(?:解析|スキャン)(?:する|して|を発動|を行|結果|開始|[!！])|(?:能力|武器|道具)の詳細/.test(a);
+}
+function appraisalLabelKey(s){return str(s).normalize("NFKC").replace(/\s+/g,"").toLowerCase();}
+function cleanAppraisals(raw,maxTurn=Infinity){
+ if(!Array.isArray(raw))return [];
+ const out=[],seen=new Set(),perTurn=new Map();
+ for(const a of raw.slice(-APPRAISAL_LIMIT*2)){
+  if(!a||typeof a!=="object"||!Number.isInteger(a.turn)||a.turn<1||a.turn>maxTurn)continue;
+  const target=trimField(a.target,100),kind=APPRAISAL_KINDS.includes(a.kind)?a.kind:"場所・その他";
+  if(!target||!Object.prototype.hasOwnProperty.call(APPRAISAL_STATUS,a.status))continue;
+  const status=a.status,note=trimField(a.note,240);
+  const fields=[],labels=new Set();
+  if(status==="success"||status==="partial"){
+   for(const f of (Array.isArray(a.fields)?a.fields:[]).slice(0,24)){
+    const label=trimField(f?.label,45),key=appraisalLabelKey(label);
+    const value=typeof f?.value==="number"&&Number.isFinite(f.value)?String(f.value):trimField(f?.value,200);
+    if(!label||!value||labels.has(key))continue;
+    labels.add(key);fields.push({label,value});if(fields.length>=12)break;
+   }
+  }
+  const resultStatus=status==="success"&&(!fields.length||fields.some(f=>/^(?:不明|未確認|未判明|非公開|\?+|？+)$/.test(f.value)))?"partial":status;
+  const k=a.turn+"|"+kind+"|"+npcKey(target);
+  if(seen.has(k)||(perTurn.get(a.turn)||0)>=APPRAISAL_PER_TURN)continue;
+  seen.add(k);perTurn.set(a.turn,(perTurn.get(a.turn)||0)+1);
+  out.push({turn:a.turn,target,kind,status:resultStatus,fields,note});
+ }
+ return out.sort((a,b)=>a.turn-b.turn).slice(-APPRAISAL_LIMIT);
+}
+function appendAppraisals(base,next,result,action){
+ const turn=countTurns(next.history),intent=appraisalIntent(action);
+ // Only show model-generated inspection data for an actual inspection request,
+ // or an explicitly described inspection in the narrative itself.
+ const described=/鑑定(?:が|を|結果|スキル)|解析結果|スキャン結果|ステータス(?:画面|が表示)|能力(?:を測定|の測定結果)/.test(str(result?.story));
+ if(!intent&&!described){next.appraisals=cleanAppraisals(base.appraisals,turn);return 0;}
+ let rows=cleanAppraisals((Array.isArray(result?.appraisals)?result.appraisals:[]).slice(0,APPRAISAL_PER_TURN*2).map(a=>({...a,turn})),turn);
+ if(!rows.length&&intent){
+  // Preserve the narrative even when a legacy/malformed AI response omits data.
+  // The missing result is visible, not silently replaced with invented stats.
+  rows=[{turn,target:"指定した対象",kind:"場所・その他",status:"unavailable",fields:[],note:"AIから鑑定データを取得できませんでした。対象を指定して再度鑑定してください。"}];
+ }
+ next.appraisals=cleanAppraisals([...(base.appraisals||[]),...rows],turn);return rows.length;
+}
+function recentAppraisalContext(w,action=""){
+ const map=new Map();
+ for(const a of cleanAppraisals(w.appraisals,countTurns(w.history))){
+  if(!["success","partial"].includes(a.status)||!a.fields.length)continue;
+  const k=a.kind+"|"+npcKey(a.target),prev=map.get(k);
+  const byLabel=new Map((prev?.fields||[]).map(x=>[appraisalLabelKey(x.label),x]));
+  for(const f of a.fields){
+   const key=appraisalLabelKey(f.label);
+   if(/^(?:不明|未確認|未判明|非公開|\?+|？+)$/.test(f.value)&&byLabel.has(key))continue;
+   byLabel.set(key,f);
+  }
+  map.delete(k);map.set(k,{target:a.target,kind:a.kind,turn:a.turn,fields:[...byLabel.values()].slice(-12)});
+ }
+ const entries=[...map.values()],query=npcKey(action);
+ const chosen=entries.slice(-8);
+ for(const a of entries)if(query.includes(npcKey(a.target))&&!chosen.includes(a))chosen.push(a);
+ const out=[];let size=0;
+ for(const a of chosen.reverse()){
+  const row={...a,fields:a.fields.map(f=>({label:f.label,value:f.value.slice(0,130)}))};
+  const len=JSON.stringify(row).length;
+  if(size+len>4800)continue;
+  size+=len;out.unshift(row);
+ }
+ return out;
+}
+function appraisalCard(a,{archive=false,profile=false}={}){
+ const card=document.createElement("section");card.className="appraisal-card";card.setAttribute("data-appraisal-status",a.status);
+ const top=document.createElement("div");top.className="appraisal-head";
+ const title=document.createElement("strong");title.textContent=profile?"鑑定で判明した情報":"鑑定結果";
+ const badge=document.createElement("span");badge.className="appraisal-status";badge.textContent=profile?"記録時点":APPRAISAL_STATUS[a.status]||"不明";
+ top.append(title,badge);card.appendChild(top);
+ const subject=document.createElement("div");subject.className="appraisal-subject";
+ const name=document.createElement("h4");name.textContent=a.target;
+ const kind=document.createElement("span");kind.textContent=a.kind+(archive||profile?" ・ ターン "+a.turn:"");subject.append(name,kind);card.appendChild(subject);
+ if(a.fields.length){
+  const grid=document.createElement("dl");grid.className="appraisal-fields";
+  for(const f of a.fields){
+   const row=document.createElement("div");row.className="appraisal-field";
+   const key=document.createElement("dt"),value=document.createElement("dd");
+   key.textContent=f.label;value.textContent=f.value;row.append(key,value);grid.appendChild(row);
+  }
+  card.appendChild(grid);
+ }
+ if(a.note){const note=document.createElement("p");note.className="appraisal-note";note.textContent=a.note;card.appendChild(note);}
+ return card;
+}
+function renderAppraisals(w){
+ const list=$("appraisalList");list.replaceChildren();
+ const records=cleanAppraisals(w.appraisals,countTurns(w.history));
+ $("appraisalCount").textContent=records.length+"件";
+ if(!records.length){const empty=document.createElement("p");empty.className="empty-feed";empty.textContent="まだ鑑定記録がありません。物語で対象を鑑定するとここに保存されます。";list.appendChild(empty);return;}
+ for(const a of records.slice().reverse())list.appendChild(appraisalCard(a,{archive:true}));
+}
+function appendNpcAppraisal(card,w,n){
+ const matches=cleanAppraisals(w.appraisals,countTurns(w.history)).filter(a=>a.kind==="人物"&&npcKey(a.target)===npcKey(n.name)&&["success","partial"].includes(a.status)&&a.fields.length);
+ if(!matches.length)return;
+ const byLabel=new Map();for(const a of matches)for(const f of a.fields){
+  const key=appraisalLabelKey(f.label);if(/^(?:不明|未確認|未判明|非公開|\?+|？+)$/.test(f.value)&&byLabel.has(key))continue;
+  byLabel.set(key,f);
+ }
+ card.appendChild(appraisalCard({...matches.at(-1),fields:[...byLabel.values()].slice(-12),note:"鑑定時の記録。現在の状態は再鑑定で確認できます。"},{profile:true}));
+}
+
 function cleanState(raw={},includeHistory=false,legacyHistory=str(raw?.history)){
 const state={
 memory:str(raw?.memory),info:normalizeInfo(raw?.info,legacyHistory),scene:cleanScene(raw?.scene),choices:cleanChoices(raw?.choices),
 socialPosts:cleanSocialPosts(raw?.socialPosts,includeHistory?countTurns(raw?.history):Infinity),
 phone:cleanPhone(raw?.phone,includeHistory?countTurns(raw?.history):Infinity),
+appraisals:cleanAppraisals(raw?.appraisals,includeHistory?countTurns(raw?.history):Infinity),
 dialogueMoods:cleanDialogueMoods(raw?.dialogueMoods,includeHistory?countTurns(raw?.history):Infinity),
 revisionNote:trimField(raw?.revisionNote,1600),lastActive:Number.isFinite(raw?.lastActive)?Math.max(0,raw.lastActive):0
 };
@@ -1191,6 +1325,7 @@ scene:cleanScene(w.scene),
 choices:cleanChoices(w.choices),
 socialPosts:cleanSocialPosts(w.socialPosts,countTurns(w.history)),
 phone:cleanPhone(w.phone,countTurns(w.history)),
+appraisals:cleanAppraisals(w.appraisals,countTurns(w.history)),
 dialogueMoods:cleanDialogueMoods(w.dialogueMoods,countTurns(w.history)),
 undo:cleanUndo(w.undo,str(w.history)),
 slots:cleanSlots(w.slots),
@@ -1303,7 +1438,7 @@ refreshUsage();
 }
 
 const GAME_TABS=["Story","Terminal","Social"];
-const DEVICE_APPS=["Phone","People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
+const DEVICE_APPS=["Phone","Appraisal","People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
 let phoneScale=1;
 let viewportHoldUntil=0,restingHeight=0,restingWidth=0,restingLayoutWidth=0,restingScale=1;
@@ -1419,6 +1554,7 @@ if(name==="Story"){
 const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
 }else if(name==="Social"){const feed=$("paneSocial");feed.scrollTop=0;if(current())renderSocial(current(),true);}
 if(name==="Phone"&&current())renderPhone(current());
+if(name==="Appraisal"&&current())renderAppraisals(current());
 if(name==="Album"){if(current())renderAlbum(current());}else $("albumGrid").replaceChildren();
 if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
@@ -1663,7 +1799,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],phone:cleanPhone(),appraisals:[],dialogueMoods:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -1876,12 +2012,15 @@ cancelStoryEdit();
 const w=current(), box=$("story");box.replaceChildren();
 const parts=storyParts(w?.history||"");
 const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x]));
+const appraisalTurns=new Map();for(const a of (w?.appraisals||[])){if(!appraisalTurns.has(a.turn))appraisalTurns.set(a.turn,[]);appraisalTurns.get(a.turn).push(a);}
 if(!parts.length){box.textContent="ここから物語が始まります。";}
 let turn=0;
 for(const p of parts){
 const block=document.createElement("div");block.className="turn";
 if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;block.appendChild(user);}
-renderNarrative(block,p.story,w.info.npcs,p.action!==undefined?moodTurns.get(turn):undefined);box.appendChild(block);
+renderNarrative(block,p.story,w.info.npcs,p.action!==undefined?moodTurns.get(turn):undefined);
+if(p.action!==undefined)for(const a of appraisalTurns.get(turn)||[])block.appendChild(appraisalCard(a));
+box.appendChild(block);
 }
 box.scrollTop=box.scrollHeight;resizeComposer();
 renderChoices();refreshStoryControls();
@@ -2137,7 +2276,7 @@ $("devicePlace").textContent=w.scene.place||"場所未確定";
 $("deviceDate").textContent=[w.scene.date,w.scene.time,w.scene.season].filter(Boolean).join(" ・ ")||"日時未確定";
 const image=w.backgrounds?.[w.scene.place]||w.cover||"";
 const wall=$("deviceWallpaper");wall.classList.toggle("hidden",!image);$("terminalHome").classList.toggle("has-wallpaper",!!image);if(image)wall.src=image;else wall.removeAttribute("src");
-renderSocial(w);if(activeGameTab==="Album")renderAlbum(w);if(activeGameTab==="Phone")renderPhone(w);
+renderSocial(w);if(activeGameTab==="Album")renderAlbum(w);if(activeGameTab==="Phone")renderPhone(w);if(activeGameTab==="Appraisal")renderAppraisals(w);
 }
 function renderScene(w){
 const sc=w.scene;
@@ -2229,6 +2368,7 @@ next.revisionNote=("最新の物語をユーザーが修正。修正後の本文
 next.choices=[];next.draft=$("action").value;
 next.socialPosts=cleanSocialPosts(w.socialPosts).filter(p=>p.kind==="player"||p.turn<countTurns(w.history));
 next.dialogueMoods=cleanDialogueMoods(w.dialogueMoods,countTurns(w.history)-1);
+next.appraisals=cleanAppraisals(w.appraisals,countTurns(w.history)-1);
 if(replaceCurrent(w,next)){syncGame(next);status("文章を保存しました。次の行動で記録を再照合します。");}
 }
 function saveSlot(i){
@@ -2346,6 +2486,7 @@ detail.textContent=[
 ].join("\n");
 
 card.appendChild(detail);
+appendNpcAppraisal(card,w,n);
 list.appendChild(card);
 });
 }
@@ -2405,7 +2546,7 @@ w.history="";
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
-w.scene=cleanScene();w.choices=[];w.socialPosts=[];w.phone=cleanPhone();w.dialogueMoods=[];w.undo=[];w.revisionNote="";w.lastActive=0;
+w.scene=cleanScene();w.choices=[];w.socialPosts=[];w.phone=cleanPhone();w.appraisals=[];w.dialogueMoods=[];w.undo=[];w.revisionNote="";w.lastActive=0;
 
 if(!persist()){
 Object.assign(w,backup);
@@ -2725,6 +2866,10 @@ return `
 ・NPC同士にも目的、関係、恋愛、対立、成長、所属の変化がある。プレイヤーの見ていない場所でも自然な範囲で進展する。
 ・NPCの会話行は「人物名「セリフ」」の形式（名前＋かぎ括弧）で、地の文と改行して区別する。
 ・dialogueMoodsはstory内の人物名付きセリフを出現順に1、2、3…と数え、各セリフの表情（通常・笑顔・怒り・悲しみ・驚き）をname、line、moodで記録する。地の文は数えない。原則として地の文と会話は改行して分離し、同じ行に混ざった場合でも名前付き発言を1件ずつ数える。会話がなければ空配列。
+・鑑定・解析・ステータス表示・能力確認などは物語内の情報取得行動として処理し、会話や「要求した」という描写だけで終わらせない。明示的な情報取得の要求では必ずappraisalsに1〜3件の結果を出す。対象が直前の文脈から特定できるならその正確な名前を使う。
+・鑑定は作品ジャンルに合わせる。人物なら職業・役割、能力・技能・スキル、得意武器・武器適性、特徴・所属など、判明していてその世界に実在する項目を選ぶ。戦国なら武勇・兵法・適性、現代なら職業・資格・得意分野など。数値や魔法、レベルや希少度が存在しない世界に強制追加しない。武器・防具・道具は名称・種類・性能・用途・条件・効果、スキル単体なら名称・効果・発動条件・習熟度など適切な項目にする。
+・appraisalsの各 fields は見出しlabelと実際の結果valueの配列で、質問された項目（得意武器やスキルなど）を必ず優先して含める。鑑定能力や設定により判断できない情報は「不明」とする。鑑定の成否が設定に合うように判定し、成功時は判明した値、部分成功は判明分と不明、不可なら理由を記載する。未実施なら空配列。主人公の設定上の能力があれば、NPCの会話・拒否だけで鑑定結果を省略しない。能力のない世界では調査・観察・資料照会などに読み替える。NPCの秘密や未確認事項を勝手に確定させず、既存の鑑定記録や設定と矛盾させない。
+・鑑定結果はappraisals専用欄に記入し、storyには発動や周囲の反応、展開のみ（結果一覧を重複表示しない）。鑑定対象の名前は既存図鑑と一致させる。ユーザーが通常の情報取得ではなく単に会話や技能を使用しただけなら、鑑定を強制しない。
 ・好感度は実際の出来事に合わせて少しずつ変化させる。恋愛は相互の意思を尊重し、年齢にふさわしい描写にする。
 ・日付、時刻、季節、現在地、所持品を矛盾なく管理する。確定済みの場所・関係・出来事を削除しない。
 ・選択肢は提案のみ。プレイヤーは自由に別の行動を入力できる。
@@ -2773,6 +2918,10 @@ ${JSON.stringify((w.socialPosts||[]).slice(-6).map(socialThreadContext))}
 ${JSON.stringify(pendingSocialReplies(w))}
 【最近の世界内電話の会話】
 ${JSON.stringify(recentPhoneCalls(w))}
+【直近の鑑定・能力調査記録（当時の情報）】
+${JSON.stringify(recentAppraisalContext(w,action))}
+【今回の鑑定要求】
+${appraisalIntent(action)?"明示的な鑑定・情報確認の要求あり。appraisalsは必ず1〜3件。対象不明や判定できない場合も理由と未確認項目を表示する。":"通常行動。鑑定や調査が実際に行われたときだけappraisalsを記入。"}
 【修正・再照合指示】
 ${w.revisionNote||"なし"}
 【離席経過】
@@ -2791,6 +2940,7 @@ Markdown、コードブロック、前置きは禁止。
 
 {
 "story":"今回の物語と会話",
+"appraisals":[{"target":"対象の正確な名前","kind":"人物・主人公・武器・装備・道具・魔物・生物・スキル・能力・場所・その他の分類から1種類","status":"success / partial / failed のいずれか","fields":[{"label":"世界観に適した項目名","value":"判明した具体的な値、または不明"}],"note":"必要なら制約・不明の理由、なければ空文字"}],
 "dialogueMoods":[{"line":1,"name":"会話した人物名","mood":"通常"}],
 "memory":"更新後の長期記憶全文",
 "player":"主人公名、現在地、日時、体力、能力、所持金、所持品",
@@ -2837,6 +2987,7 @@ npcsは今回新しく登場した人物、または情報が変化した人物�
 choicesは3〜4個の短い自由行動案。sceneの場所・人間関係は変更・新規分だけ、eventsは今回の新しい出来事のみ。未確定の情報は空文字にしてよい。
 socialPostsは今回の投稿だけ。authorはnpcsのnameと完全一致させ、textは120字程度で人物らしい口調とする。投稿者はactiveSocialNpcsに含まれ、storyに登場して今回の出来事に実際に関与する直接交流済みの重要人物に限定。自然に投稿する理由がある場合だけ0〜2件。
 affinityは -100 〜 100（未知の場合はnull）、moodは定義された5種類のみ。socialOnlyはSNSでしか判明していない人物のみtrue。後に直接出会ったらfalseで更新する。socialContactは直接交流した重要人物だけtrue、そうでなければfalse。
+appraisalsのkindは以下の文字列のどれかと完全一致：人物、主人公、武器・装備、道具、魔物・生物、スキル・能力、場所・その他。statusはsuccess（成功）、partial（一部判明）、failed（鑑定不可）のどれか。鑑定時に最大3件、1件につき最大12項目。通常行動は[]。
 JSONを途中で終了しない。
 `;
 }
@@ -2904,6 +3055,7 @@ const socialReplyCount=applySocialReplies(base,next,result.socialReplies);
 const escapedAction=action.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
+const appraisalCount=appendAppraisals(base,next,result,action);
 next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),format:2,lines:matchDialogueMoods(escapedStory,result.dialogueMoods,next.info.npcs)}],countTurns(next.history));
 next.draft=regenerate?$("action").value:"";
 next.revisionNote=partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";
@@ -2911,7 +3063,7 @@ next.lastActive=Date.now();
 next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
 if(!replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
 syncGame(next);
-status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":""));
+status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const candidates=autoPortraitCandidates(w,next,result.npcs,result.story);
