@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.6.2</title>
+<title>AI WORLD｜個人ワールド Ver.6.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#101018;color:white;font-family:sans-serif}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .slot{border:1px solid #41334e;border-radius:10px;padding:10px;margin:8px 0}
 @media(max-width:500px){body{padding:9px}h1{font-size:25px}.grid{gap:8px}.workbody{padding:8px}.game-actions{position:relative}.story-tools button{font-size:12px}#story{max-height:55dvh}.speaker img,.speaker-icon{width:40px;height:48px;flex-basis:40px}}
 
-/* Ver.6.2: one viewport adventure, separate touch-friendly tabs. */
+/* Ver.6.3: one viewport adventure, separate touch-friendly tabs. */
 :root{--app-height:100dvh;--accent:#b995f8;--surface:#191822;--line:#383145}
 body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 button,input,textarea{font-size:16px}
@@ -193,7 +193,7 @@ body.keyboard-open #choices{display:none}
 }
 @media(max-width:340px){.game-header{gap:4px}.game-header button{padding:6px}.game-nav button{font-size:10px}.game-actions #send{min-width:65px;padding:7px}.story-tools button{font-size:11px}.work{grid-template-columns:30% minmax(0,1fr)}}
 
-/* Ver.6.2 — larger touch targets and readable labels, adjustable per device. */
+/* Ver.6.3 — larger touch targets and readable labels, adjustable per device. */
 :root{
  --nav-label:18px;--nav-icon:30px;--nav-height:82px;
  --tool-font:17px;--tool-height:54px;
@@ -289,12 +289,79 @@ label{font-size:var(--control-font)}
  .story-tools button{min-height:40px;font-size:14px}
  #sceneBanner{display:none}
 }
+
+/* Ver.6.3 — world device and in-world social timeline. */
+#paneTerminal{display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
+.device-home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;padding:16px 13px 20px;border-radius:23px;background:#1a233c;border:1px solid #655980;isolation:isolate}
+.device-home::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 18% 10%,#7964a6a0,transparent 48%),radial-gradient(ellipse at 82% 62%,#405e9d,transparent 46%),linear-gradient(140deg,#17223a,#2d203b 75%)}
+.device-home.has-wallpaper::before{background:none}
+.device-wallpaper{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.46;filter:blur(3px)}
+.device-home::after{content:"";position:absolute;inset:0;min-height:100%;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#10101e56,#101322b5)}
+.device-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 18px}
+.device-header h2{color:#fff;font-weight:750;font-size:23px;letter-spacing:.02em;margin:0}
+.device-header span{font-size:12px;color:#e3daf8}
+.device-scene{border:1px solid #b0a5e54d;background:linear-gradient(125deg,#20283caa,#352846b8);box-shadow:0 6px 24px #0002;backdrop-filter:blur(9px);border-radius:18px;padding:15px 14px;margin:0 0 17px}
+.device-scene .device-place{font-size:25px;line-height:1.25;word-break:break-word;color:#fff;margin:3px 0;font-weight:700}
+.device-scene .device-date{font-size:var(--small-font);color:#d5cde9;margin:4px 0}
+.device-scene .device-label{font-size:var(--small-font);color:#cbb8ff}
+.device-apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 6px;margin-bottom:15px}
+.device-app{background:transparent;border:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#fff;padding:3px 0;margin:0;min-width:0;min-height:96px;gap:7px;text-align:center}
+.device-app:active{transform:scale(.96);background:transparent}
+.device-icon{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:20px;box-shadow:0 5px 10px #070a195c,inset 0 1px 1px #ffffff50;background:var(--icon-bg,#584d86);border:1px solid #ffffff37}
+.device-icon svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.device-app span.app-name{font-size:clamp(14px,var(--control-font),19px);font-weight:650;line-height:1.25;overflow-wrap:anywhere;text-shadow:0 2px 8px #000}
+.device-icon.social-icon{--icon-bg:linear-gradient(140deg,#2b9d99,#24658b)}
+.device-icon.people-icon{--icon-bg:linear-gradient(140deg,#a05be5,#5e45af)}
+.device-icon.player-icon{--icon-bg:linear-gradient(140deg,#d88a43,#ac4d55)}
+.device-icon.party-icon{--icon-bg:linear-gradient(140deg,#5f93dc,#425bb6)}
+.device-icon.world-icon{--icon-bg:linear-gradient(140deg,#5fa64a,#3e7e8a)}
+.device-icon.quest-icon{--icon-bg:linear-gradient(140deg,#c97f52,#a45638)}
+.device-icon.memory-icon{--icon-bg:linear-gradient(140deg,#cead50,#9b7135)}
+.device-icon.records-icon{--icon-bg:linear-gradient(140deg,#5277a7,#393b75)}
+.device-icon.album-icon{--icon-bg:linear-gradient(140deg,#d05c94,#8550ae)}
+.device-icon.settings-icon{--icon-bg:linear-gradient(140deg,#758198,#46465e)}
+.device-latest{border:1px solid #a89cc956;border-radius:15px;background:#191d38a3;color:#f0e9ff;display:block;padding:12px 14px;text-align:left;line-height:1.6;width:100%;font-size:var(--small-font);margin:3px 0}
+.device-latest strong{display:block;font-size:var(--control-font);color:#f2edff}
+.device-latest span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e2d8f2}
+.device-app-page{flex:1;min-height:0;overflow:auto;overscroll-behavior-y:contain;padding:2px 1px 14px}
+.device-back{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;background:#101018f3;padding:2px 0 7px;backdrop-filter:blur(10px)}
+.device-back button{width:auto;background:#2d263b;border:1px solid #493b5e;font-size:var(--small-font);min-height:48px;margin:0;padding:7px 11px}
+.device-back h3{margin:0;font-size:21px;color:#eee6fa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.device-app-page>details{margin:8px 0}
+.social-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:5px 0 11px;padding:10px 12px;border:1px solid #3a5464;border-radius:15px;background:linear-gradient(125deg,#1c3b43,#25243a)}
+.social-head h3{margin:0;font-size:23px;color:#e8fcff}
+.social-head p{margin:3px 0 0;color:#b6d3e0;font-size:var(--small-font)}
+.social-count{color:#aed9dc;font-size:var(--small-font);flex:none}
+.social-feed{display:flex;flex-direction:column;gap:8px}
+.social-post{border:1px solid #3d3a4b;border-radius:14px;background:#1d1c28;padding:13px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:11px;align-items:start}
+.social-avatar{width:48px;height:48px;border-radius:15px;object-fit:cover;background:#38475c;color:#f0f3ff;font-size:20px;display:grid;place-items:center;font-weight:700;border:1px solid #64788d7d}
+.social-post h4{color:#e7e0fa;font-size:var(--control-font);margin:0;line-height:1.3;overflow-wrap:anywhere}
+.social-meta{color:#a9a1bc;font-size:var(--small-font);margin:3px 0 7px;line-height:1.3;overflow-wrap:anywhere}
+.social-text{font-size:var(--story-font);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#f3f0f8;margin:0}
+.social-turn{font-size:var(--small-font);color:#b7c8dd;padding:7px 1px 0;font-weight:600}
+.empty-feed{border:1px dashed #564d65;border-radius:14px;text-align:center;color:#bdb1d2;padding:25px 15px;font-size:var(--control-font);line-height:1.65}
+#socialNavCount{position:absolute;top:6px;right:9px;font-size:12px;line-height:1.2;border-radius:12px;padding:3px 7px;background:#407981;color:#fff}
+#tabSocial{position:relative}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.album-card{border:1px solid #493e56;background:#252033;border-radius:12px;overflow:hidden}
+.album-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#272337}
+.album-card span{display:block;font-size:var(--small-font);padding:9px;word-break:break-word}
+.game-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-nav #tabTerminal span,.game-nav #tabSocial span{white-space:nowrap}
+@media(min-width:700px){
+ .device-home{padding:20px 25px}
+ .device-apps{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .device-icon{width:76px;height:76px}
+}
+@media(max-width:360px){.device-icon{width:59px;height:59px;border-radius:17px}.device-icon svg{width:29px;height:29px}.device-apps{gap:12px 4px}.device-home{padding:13px 10px}.social-post{grid-template-columns:43px minmax(0,1fr);gap:8px}.social-avatar{width:43px;height:43px}}
+:root[data-ui-size="extra"] .device-icon{width:76px;height:76px}
+:root[data-ui-size="extra"] .device-icon svg{width:36px;height:36px}
 </style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.2</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.6.3</p></header>
 <div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -364,7 +431,7 @@ label{font-size:var(--control-font)}
 <div id="storyEditor" class="panel hidden">
 <label for="storyEditText">最新の物語を編集</label>
 <textarea id="storyEditText" rows="7"></textarea>
-<p class="small">修正内容は物語に保存し、次のAI応答で記憶や状態を再照合します。</p>
+<p class="small">修正内容は物語に保存し、次のAI応答で記憶や状態を再照合します。編集したターンのSNS投稿は取り消されます。</p>
 <div class="row"><button id="applyStoryEdit" onclick="commitStoryEdit()">変更を保存</button><button class="secondary" onclick="cancelStoryEdit()">キャンセル</button></div>
 </div>
 <div id="choices" class="choices"></div>
@@ -372,16 +439,16 @@ label{font-size:var(--control-font)}
 <textarea id="action" rows="2" placeholder="行動やセリフを自由に入力"></textarea>
 <button id="send" onclick="play()">行動する</button>
 </div>
-</div><div id="panePeople" class="game-pane hidden" role="tabpanel" aria-labelledby="tabPeople"><div class="game-pane-head"><h3>人物・仲間</h3></div><details open>
-<summary>主人公ステータス</summary>
-<div id="playerInfo" class="info"></div>
-</details><details open>
-<summary>仲間一覧</summary>
-<div id="partyInfo" class="info"></div>
-</details><details open>
+</div><div id="paneTerminal" class="game-pane hidden" role="tabpanel" aria-labelledby="tabTerminal"><div id="terminalHome" class="device-home"><img id="deviceWallpaper" class="device-wallpaper hidden" alt=""><header class="device-header"><h2>ワールド端末</h2><span id="deviceTurn">TURN 0</span></header><div class="device-scene"><div class="device-label">現在地</div><div class="device-place" id="devicePlace">未確定</div><div class="device-date" id="deviceDate">日時未確定</div></div><div class="device-apps"><button class="device-app" type="button" onclick="selectGameTab('People')"><span class="device-icon people-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg></span><span class="app-name">キャラ図鑑</span></button><button class="device-app" type="button" onclick="selectGameTab('Player')"><span class="device-icon player-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-4 8-8 10-4-2-8-5-8-10V7z"/><path d="M12 8v8M8 12h8"/></svg></span><span class="app-name">主人公</span></button><button class="device-app" type="button" onclick="selectGameTab('Party')"><span class="device-icon party-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6.5 21v-3a5.5 5.5 0 0 1 11 0v3M1 20v-2a4 4 0 0 1 4-4m18 6v-2a4 4 0 0 0-4-4"/></svg></span><span class="app-name">仲間</span></button><button class="device-app" type="button" onclick="selectGameTab('World')"><span class="device-icon world-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="app-name">世界・地図</span></button><button class="device-app" type="button" onclick="selectGameTab('Quest')"><span class="device-icon quest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6zM16 4v4h3"/><path d="m9 12 1 1 2-2m-3 6h6"/></svg></span><span class="app-name">クエスト</span></button><button class="device-app" type="button" onclick="selectGameTab('Memory')"><span class="device-icon memory-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18M11 8h5m-5 4h5m-5 4h3"/></svg></span><span class="app-name">記憶ノート</span></button><button class="device-app" type="button" onclick="selectGameTab('Social')"><span class="device-icon social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg></span><span class="app-name">SNS</span></button><button class="device-app" type="button" onclick="selectGameTab('Album')"><span class="device-icon album-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 17 5-4 4 3 4-5 5 6"/></svg></span><span class="app-name">アルバム</span></button><button class="device-app" type="button" onclick="selectGameTab('Records')"><span class="device-icon records-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM7 3h10v3M8 10h8M8 14h8"/></svg></span><span class="app-name">セーブ</span></button><button class="device-app" type="button" onclick="selectGameTab('Settings')"><span class="device-icon settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#6B7186"/><circle cx="16" cy="12" r="2" fill="#6B7186"/><circle cx="10" cy="17" r="2" fill="#6B7186"/></svg></span><span class="app-name">設定</span></button></div><button class="device-latest" type="button" onclick="selectGameTab('Social')"><strong id="deviceLatestName">SNSを開く</strong><span id="deviceLatestText">キャラクターの投稿がここに届きます。</span></button></div><div id="panePeople" class="device-app-page hidden" role="region" aria-label="キャラクター図鑑"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>キャラクター図鑑</h3></header><details open>
 <summary>キャラクター図鑑（<span id="npcCount">0</span>人）</summary>
 <div id="npcList"></div>
-</details></div><div id="paneWorld" class="game-pane hidden" role="tabpanel" aria-labelledby="tabWorld"><div class="game-pane-head"><h3>世界情報</h3></div><details open><summary>世界の時間・地図・背景</summary>
+</details></div><div id="panePlayer" class="device-app-page hidden" role="region" aria-label="主人公ステータス"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>主人公ステータス</h3></header><details open>
+<summary>主人公ステータス</summary>
+<div id="playerInfo" class="info"></div>
+</details></div><div id="paneParty" class="device-app-page hidden" role="region" aria-label="仲間一覧"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>仲間一覧</h3></header><details open>
+<summary>仲間一覧</summary>
+<div id="partyInfo" class="info"></div>
+</details></div><div id="paneWorld" class="device-app-page hidden" role="region" aria-label="世界・地図"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>世界・地図</h3></header><details open><summary>世界の時間・地図・背景</summary>
 <img id="scenePreview" class="cover hidden" alt="現在地の背景画像" style="max-height:240px;object-fit:cover;border-radius:10px;margin:8px 0"><div id="sceneInfo" class="info"></div>
 <label><input type="checkbox" id="autonomous" style="width:auto"> 離席中の経過を次の行動に反映（追加通信なし）</label>
 <p class="small">離席中は通信せず、次の行動で最大24時間分の変化をAIに提案します。プレイヤーの行動は勝手に決めません。</p>
@@ -392,14 +459,14 @@ label{font-size:var(--control-font)}
 </details><details open><summary>人間関係・世界イベント</summary><div id="relationshipInfo" class="info"></div><div id="eventInfo" class="info"></div></details><details open>
 <summary>世界情勢</summary>
 <div id="worldInfo" class="info"></div>
-</details></div><div id="paneRecords" class="game-pane hidden" role="tabpanel" aria-labelledby="tabRecords"><div class="game-pane-head"><h3>冒険の記録</h3></div><details open>
+</details></div><div id="paneQuest" class="device-app-page hidden" role="region" aria-label="クエスト"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>クエスト</h3></header><details open>
 <summary>クエスト一覧</summary>
 <div id="questInfo" class="info"></div>
-</details><details>
+</details></div><div id="paneMemory" class="device-app-page hidden" role="region" aria-label="長期記憶ノート"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>長期記憶ノート</h3></header><details open>
 <summary>AI長期記憶ノート</summary>
 <textarea id="memory" rows="10"></textarea>
 <button onclick="saveCurrent()">記憶を保存</button>
-</details><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneSettings" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSettings"><div class="game-pane-head"><h3>ゲーム設定</h3></div><div class="ui-size-panel">
+</details></div><div id="paneRecords" class="device-app-page hidden" role="region" aria-label="セーブ・ロード"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>セーブ・ロード</h3></header><details open><summary>セーブスロット（3枠）</summary><div id="slots"></div><p class="small">端末内に保存します。別端末へは全作品バックアップで移行できます。</p></details><div class="row"><button onclick="saveCurrent()">現在の進行を保存</button><button class="secondary" onclick="loadCurrent()">保存データをロード</button></div></div><div id="paneAlbum" class="device-app-page hidden" role="region" aria-label="アルバム"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>アルバム</h3></header><div id="albumGrid" class="album-grid"></div></div><div id="paneSettings" class="device-app-page hidden" role="region" aria-label="ゲーム設定"><header class="device-back"><button class="secondary" type="button" onclick="selectGameTab('Terminal')" aria-label="ワールド端末に戻る">‹ 端末</button><h3>ゲーム設定</h3></header><div class="ui-size-panel">
 <label for="uiSize">表示サイズ</label>
 <select id="uiSize" aria-label="表示サイズ"><option value="standard">標準</option><option value="large" selected>大（おすすめ）</option><option value="extra">特大</option></select>
 <p class="small">文字、画面下のタブ、ボタンの大きさを変更できます。</p>
@@ -407,7 +474,7 @@ label{font-size:var(--control-font)}
 <summary>世界観・ゲーム設定</summary>
 <textarea id="gameSetting" rows="6"></textarea>
 <button onclick="saveCurrent()">設定を保存</button>
-</details><details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details><details class="danger-zone"><summary>初期化・リセット</summary><p class="small">現在の物語と図鑑を初期化します。セーブスロットは残ります。</p><button class="danger" onclick="resetStory()">物語を初期化</button></details></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14"/><path d="M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabPeople" aria-controls="panePeople" aria-selected="false" onclick="selectGameTab('People')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/></svg><span>人物</span></button><button type="button" role="tab" id="tabWorld" aria-controls="paneWorld" aria-selected="false" onclick="selectGameTab('World')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>世界</span></button><button type="button" role="tab" id="tabRecords" aria-controls="paneRecords" aria-selected="false" onclick="selectGameTab('Records')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l3 3v15H6zM16 3v4h3M9 11h7M9 15h7"/></svg><span>記録</span></button><button type="button" role="tab" id="tabSettings" aria-controls="paneSettings" aria-selected="false" onclick="selectGameTab('Settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>設定</span></button></nav></section>
+</details><details><summary>音声設定</summary><label><input id="voiceEnabled" type="checkbox" style="width:auto"> セリフの読み上げをON</label><label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="0.8"></label><button type="button" class="secondary" onclick="speakCurrentStory()">最新の物語を読み上げる</button><p class="small">無料の端末内読み上げを使用します。利用できる声は端末・ブラウザによって異なります。</p></details><details class="danger-zone"><summary>初期化・リセット</summary><p class="small">現在の物語と図鑑を初期化します。セーブスロットは残ります。</p><button class="danger" onclick="resetStory()">物語を初期化</button></details></div></div><div id="paneSocial" class="game-pane hidden" role="tabpanel" aria-labelledby="tabSocial"><div class="social-head"><div><h3>ワールドSNS</h3><p>キャラクターたちの近況と世界の反応・通常の行動通信で更新</p></div><span class="social-count" id="socialCount">0件</span></div><div id="socialFeed" class="social-feed" aria-live="polite"></div></div></div><div id="gameStatusAnchor"></div><nav class="game-nav" role="tablist" aria-label="ゲームメニュー"><button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="true" onclick="selectGameTab('Story')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h14a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M4 16v4h14M8 7h8M8 11h6"/></svg><span>物語</span></button><button type="button" role="tab" id="tabTerminal" aria-controls="paneTerminal" aria-selected="false" onclick="selectGameTab('Terminal')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 7h1m6 0h1M8 12h1m6 0h1M10 17h4"/></svg><span>端末</span></button><button type="button" role="tab" id="tabSocial" aria-controls="paneSocial" aria-selected="false" onclick="selectGameTab('Social')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.7-5A7.5 7.5 0 0 1 3 11.5 7.5 7.5 0 0 1 10.5 4h2.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7.5 11h9M7.5 14h5"/></svg><span>SNS</span><span id="socialNavCount" class="hidden"></span></button></nav></section>
 
 </main>
 
@@ -490,6 +557,7 @@ goal:str(n.goal).slice(0,500),
 mood:MOODS.includes(n.mood)?n.mood:"通常",
 affinity:typeof n.affinity==="number"&&Number.isFinite(n.affinity)?Math.max(-100,Math.min(100,Math.round(n.affinity))):null,
 growth:str(n.growth).slice(0,500),
+socialOnly:n.socialOnly===true,
 expressions:cleanExpressions(n.expressions)
 };
 }
@@ -523,9 +591,26 @@ function normalizeInfo(info={}){return {
 player:str(info?.player),npcs:Array.isArray(info?.npcs)?info.npcs.map(cleanNpc).filter(Boolean):[],
 party:str(info?.party),quests:str(info?.quests),world:str(info?.world)
 };}
+const SOCIAL_LIMIT=80;
+function cleanSocialPosts(raw, maxTurn=Infinity){
+if(!Array.isArray(raw))return [];
+const result=[],seen=new Set();
+for(const p of raw.slice(-SOCIAL_LIMIT*2)){
+if(!p||typeof p!=="object")continue;
+const author=trimField(p.author,100),text=trimField(p.text,240),turn=Number(p.turn);
+if(!author||!text||!Number.isInteger(turn)||turn<1||turn>maxTurn)continue;
+const key=turn+"|"+npcKey(author);
+if(seen.has(key))continue;seen.add(key);
+if(result.filter(x=>x.turn===turn).length>=2)continue;
+result.push({author,text,turn,place:trimField(p.place,100),date:trimField(p.date,100),time:trimField(p.time,100)});
+}
+return result.sort((a,b)=>a.turn-b.turn).slice(-SOCIAL_LIMIT);
+}
+function countTurns(history){return storyParts(str(history)).filter(p=>p.action!==undefined).length;}
 function cleanState(raw={},includeHistory=false){
 const state={
 memory:str(raw?.memory),info:normalizeInfo(raw?.info),scene:cleanScene(raw?.scene),choices:cleanChoices(raw?.choices),
+socialPosts:cleanSocialPosts(raw?.socialPosts,includeHistory?countTurns(raw?.history):Infinity),
 revisionNote:trimField(raw?.revisionNote,1600),lastActive:Number.isFinite(raw?.lastActive)?Math.max(0,raw.lastActive):0
 };
 if(includeHistory){state.history=str(raw?.history);state.draft=str(raw?.draft);}
@@ -557,6 +642,7 @@ draft:str(w.draft),
 info:normalizeInfo(info),
 scene:cleanScene(w.scene),
 choices:cleanChoices(w.choices),
+socialPosts:cleanSocialPosts(w.socialPosts,countTurns(w.history)),
 undo:cleanUndo(w.undo,str(w.history)),
 slots:cleanSlots(w.slots),
 backgrounds:cleanBackgrounds(w.backgrounds),
@@ -667,7 +753,8 @@ db.limit=old;
 refreshUsage();
 }
 
-const GAME_TABS=["Story","People","World","Records","Settings"];
+const GAME_TABS=["Story","Terminal","Social"];
+const DEVICE_APPS=["People","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
 function syncViewport(){
 const v=window.visualViewport;
@@ -689,15 +776,23 @@ const heights=uiSize==="extra"?[76,155]:uiSize==="standard"?[56,122]:[68,142];
 a.style.height="auto";if(a.scrollHeight>0)a.style.height=Math.max(heights[0],Math.min(heights[1],a.scrollHeight+2))+"px";
 }
 function selectGameTab(name){
-if(!GAME_TABS.includes(name))return;
+if(!GAME_TABS.includes(name)&&!DEVICE_APPS.includes(name))return;
 activeGameTab=name;
+const root=DEVICE_APPS.includes(name)?"Terminal":name;
 for(const t of GAME_TABS){
-$("pane"+t).classList.toggle("hidden",t!==name);
-$("tab"+t).setAttribute("aria-selected",String(t===name));
+$("pane"+t).classList.toggle("hidden",t!==root);
+$("tab"+t).setAttribute("aria-selected",String(t===root));
+}
+$("terminalHome").classList.toggle("hidden",name!=="Terminal");
+for(const app of DEVICE_APPS){
+const pane=$("pane"+app);pane.classList.toggle("hidden",app!==name);
+if(app===name)pane.scrollTop=0;
 }
 if(name==="Story"){
 const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
-}
+}else if(name==="Social"){const feed=$("paneSocial");feed.scrollTop=0;if(current())renderSocial(current(),true);}
+if(name==="Album"){if(current())renderAlbum(current());}else $("albumGrid").replaceChildren();
+if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
 }
 function showPage(id){
@@ -937,7 +1032,7 @@ history:"",
 memory:"",
 draft:"",
 info:emptyInfo(),
-scene:cleanScene(),choices:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
+scene:cleanScene(),choices:[],socialPosts:[],undo:[],slots:cleanSlots(),backgrounds:cleanBackgrounds(),revisionNote:"",lastActive:0
 });
 
 if(persist()){
@@ -1054,6 +1149,76 @@ const btn=makeButton(choice,"secondary",()=>{if(busy)return;$("action").value=ch
 btn.disabled=busy;box.appendChild(btn);
 }
 }
+function appendSocialTurn(base,next,result){
+const turn=countTurns(base.history)+1;
+const candidates=Array.isArray(result.socialPosts)?result.socialPosts:[];
+const authors=new Map(next.info.npcs.map(n=>[npcKey(n.name),n]));
+const used=new Set(),posts=[];
+for(const p of candidates){
+if(posts.length===2)break;
+if(!p||typeof p!=="object")continue;
+const author=authors.get(npcKey(trimField(p.author,100))),text=trimField(p.text,240);
+if(!author||!text||used.has(npcKey(author.name))||!/[぀-ヿ㐀-鿿]/.test(text))continue;
+const state=author.state||"";
+if(/^(死亡|故人|死去|亡くなった)(済み)?[。.!！]?$/.test(state.trim()))continue;
+used.add(npcKey(author.name));
+posts.push({author:author.name,text,turn,place:trimField(p.place,100),date:next.scene.date,time:next.scene.time});
+}
+next.socialPosts=cleanSocialPosts([...cleanSocialPosts(base.socialPosts),...posts],turn);
+return posts.length;
+}
+function createPostAvatar(w,author){
+const n=w.info.npcs.find(x=>npcKey(x.name)===npcKey(author)),pic=n?.portrait||avatarFor(n);
+const el=document.createElement(pic?"img":"div");el.className="social-avatar";
+if(pic){el.src=pic;el.alt=author;}else{el.textContent=author.slice(0,1);}
+return el;
+}
+function renderSocial(w,showFeed=activeGameTab==="Social"){
+const feed=$("socialFeed");feed.replaceChildren();
+const posts=cleanSocialPosts(w.socialPosts,countTurns(w.history));
+$("socialCount").textContent=posts.length+"件";
+const turn=countTurns(w.history),latestCount=posts.filter(p=>p.turn===turn).length;
+const badge=$("socialNavCount");badge.textContent=latestCount?String(latestCount):"";badge.classList.toggle("hidden",!latestCount);
+if(showFeed&&!posts.length){
+const empty=document.createElement("div");empty.className="empty-feed";empty.textContent="まだ投稿はありません。物語を進めると、NPCが近況や世界の出来事を投稿します。";feed.appendChild(empty);
+}else if(showFeed){
+let lastTurn=null;
+for(const post of posts.slice().reverse()){
+if(lastTurn!==post.turn){const group=document.createElement("div");group.className="social-turn";group.textContent="ターン "+post.turn+(post.turn===turn?" ・ 最新":"");feed.appendChild(group);lastTurn=post.turn;}
+const card=document.createElement("article");card.className="social-post";
+const body=document.createElement("div");
+const name=document.createElement("h4");name.textContent=post.author;
+const meta=document.createElement("p");meta.className="social-meta";meta.textContent=[post.date,post.time,post.place].filter(Boolean).join(" ・ ")||"世界内の投稿";
+const message=document.createElement("p");message.className="social-text";message.textContent=post.text;
+body.append(name,meta,message);card.append(createPostAvatar(w,post.author),body);feed.appendChild(card);
+}
+}
+const latest=posts.at(-1);
+$("deviceLatestName").textContent=latest?latest.author+" ・ 最新の投稿":"SNSを開く";
+$("deviceLatestText").textContent=latest?latest.text:"キャラクターの投稿がここに届きます。";
+}
+function renderAlbum(w){
+const album=$("albumGrid");album.replaceChildren();
+const images=[];
+if(w.cover)images.push({src:w.cover,label:"作品サムネイル"});
+for(const n of w.info.npcs){if(n.portrait)images.push({src:n.portrait,label:n.name});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood});}
+for(const [place,src] of Object.entries(w.backgrounds||{}))if(src)images.push({src,label:place+" ・ 背景"});
+if(!images.length){const empty=document.createElement("div");empty.className="empty-feed";empty.textContent="まだ保存済み画像がありません。";album.appendChild(empty);return;}
+for(const item of images){
+const card=document.createElement("div");card.className="album-card";
+const img=document.createElement("img");img.src=item.src;img.alt=item.label;img.loading="lazy";
+const label=document.createElement("span");label.textContent=item.label;card.append(img,label);album.appendChild(card);
+}
+}
+function renderDevice(w){
+const past=countTurns(w.history);
+$("deviceTurn").textContent="ターン "+past;
+$("devicePlace").textContent=w.scene.place||"場所未確定";
+$("deviceDate").textContent=[w.scene.date,w.scene.time,w.scene.season].filter(Boolean).join(" ・ ")||"日時未確定";
+const image=w.backgrounds?.[w.scene.place]||w.cover||"";
+const wall=$("deviceWallpaper");wall.classList.toggle("hidden",!image);$("terminalHome").classList.toggle("has-wallpaper",!!image);if(image)wall.src=image;else wall.removeAttribute("src");
+renderSocial(w);if(activeGameTab==="Album")renderAlbum(w);
+}
 function renderScene(w){
 const sc=w.scene;
 $("scenePlace").textContent=sc.place||"場所未確定";
@@ -1073,7 +1238,7 @@ map.appendChild(node);
 if(!sc.locations.length){const li=document.createElement("li");li.className="small";li.textContent="物語で判明した場所が記録されます。";map.appendChild(li);}
 $("relationshipInfo").textContent=sc.relations.length?sc.relations.map(r=>r.from+" → "+r.to+"："+r.state).join("\n"):"NPC同士の関係はまだ記録されていません。";
 $("eventInfo").textContent=sc.events.length?"世界の出来事（最新）\n"+sc.events.slice(-8).reverse().map(e=>"・"+e).join("\n"):"世界イベントはまだ記録されていません。";
-renderSlots();refreshStoryControls();
+renderSlots();refreshStoryControls();renderDevice(w);
 }
 function renderSlots(){
 const w=current(),list=$("slots");list.replaceChildren();if(!w)return;
@@ -1142,6 +1307,7 @@ const next=clone(w);
 next.history=w.history.slice(0,last.start)+"\n\n【あなた】\n"+last.action+"\n\n【物語】\n"+updated;
 next.revisionNote=("最新の物語をユーザーが修正。修正後の本文を事実として、矛盾する記憶・状態を次の応答で修正する。修正後："+updated).slice(0,1600);
 next.choices=[];next.draft=$("action").value;
+next.socialPosts=cleanSocialPosts(w.socialPosts).filter(p=>p.turn<countTurns(w.history));
 if(replaceCurrent(w,next)){syncGame(next);status("文章を保存しました。次の行動で記録を再照合します。");}
 }
 function saveSlot(i){
@@ -1231,7 +1397,8 @@ detail.textContent=[
 "目標："+(n.goal||"不明"),
 "気分："+(n.mood||"通常"),
 "好感度："+(n.affinity===null||n.affinity===undefined?"未記録":n.affinity+" / 100"),
-"成長・変化："+(n.growth||"未記録")
+"成長・変化："+(n.growth||"未記録"),
+"登場："+(n.socialOnly?"SNSで判明（まだ直接出会っていない）":"通常登録")
 ].join("\n");
 
 card.appendChild(detail);
@@ -1294,7 +1461,7 @@ w.history="";
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
-w.scene=cleanScene();w.choices=[];w.undo=[];w.revisionNote="";w.lastActive=0;
+w.scene=cleanScene();w.choices=[];w.socialPosts=[];w.undo=[];w.revisionNote="";w.lastActive=0;
 
 if(!persist()){
 Object.assign(w,backup);
@@ -1335,6 +1502,7 @@ if(k==="portraitPrompt"&&old.appearanceLocked)return;
 if(k==="voiceGender"&&!["female","male","neutral"].includes(raw.voiceGender))return;
 if(k==="affinity"){if(n.affinity!==null)merged.affinity=n.affinity;return;}
 if(k==="mood"&&!MOODS.includes(raw.mood))return;
+if(k==="socialOnly"){merged.socialOnly=old.name?old.socialOnly===true&&raw.socialOnly!==false:raw.socialOnly===true;return;}
 if(["role","personality","appearance","portraitPrompt"].includes(k)&&usableText(merged[k]))return;
 if(n[k]&&n[k]!=="不明"&&n[k]!=="変更なし"){
 merged[k]=n[k];
@@ -1616,6 +1784,11 @@ return `
 ・日付、時刻、季節、現在地、所持品を矛盾なく管理する。確定済みの場所・関係・出来事を削除しない。
 ・選択肢は提案のみ。プレイヤーは自由に別の行動を入力できる。
 ・ユーザーが修正した物語は確定事実として優先し、関連する記憶・状態を再照合する。
+・同じ応答内で、世界内の架空SNSに投稿するNPCを毎ターン1〜2人選ぶ。プレイヤー自身は投稿者にしない。
+・投稿者は登録済みNPC、今回実際に登場するNPC、または世界設定に明示された既知の人物に限る。世界設定に名前がある未登録人物が遠方から投稿した時はnpcsに登録しsocialOnlyをtrueにする。直接出会うまで仲間にはしない。既知の人物が複数いるなら偏らないよう交代で選ぶ。死亡済みなど投稿できない人物は除く。
+・投稿は人物本人の一人称・性格・口調で、現在していること、気になった変化、噂への反応、他人との交流などを日本語の短文で書く。自分が知り得ない秘密やプレイヤーの内心を書かない。事実や時系列と矛盾させない。
+・現代のSNSが存在しない世界では、魔法の通信端末、掲示板、手紙など世界観に合う形式で自然に扱う。投稿のためだけにストーリーを強制しない。
+・投稿できるNPCが1人なら1件、2人以上なら1〜2件、いない場合は空配列。無関係な新規人物を投稿のために創作しない。投稿は同じ人物から1ターン1件まで。
 
 【作品名】
 ${w.title}
@@ -1646,6 +1819,8 @@ ${w.history.slice(-6000)}
 
 【世界の詳細状態】
 ${JSON.stringify(w.scene)}
+【最近の世界内SNS投稿（繰り返さず、新しい近況や反応を書く）】
+${JSON.stringify((w.socialPosts||[]).slice(-6))}
 【修正・再照合指示】
 ${w.revisionNote||"なし"}
 【離席経過】
@@ -1679,13 +1854,15 @@ Markdown、コードブロック、前置きは禁止。
 "goal":"自分の目的",
 "mood":"通常・笑顔・怒り・悲しみ・驚き のいずれか",
 "affinity":0,
-"growth":"能力や立場、内面の変化"
+"growth":"能力や立場、内面の変化",
+"socialOnly":false
 }
 ],
 "party":"現在の仲間一覧と人数",
 "quests":"進行中、達成済み、失敗した依頼",
 "world":"世界や勢力の現在の情勢",
 "choices":["行動の提案1","行動の提案2","行動の提案3"],
+"socialPosts":[{"author":"登録済みNPC名","text":"現在の近況・世界の出来事に対する本人の反応（120字程度）","place":"投稿者の現在地（不明なら空文字）"}],
 "scene":{
 "place":"現在地","date":"世界内の日付","time":"時刻","season":"季節","inventory":"所持金・所持品",
 "locations":[{"name":"場所名","detail":"特徴","connection":"他の場所とのつながり"}],
@@ -1702,7 +1879,8 @@ npcsは今回新しく登場した人物、または情報が変化した人物�
 新規人物や変化がなければnpcsは空配列にする。
 新規NPCの外見は世界観と既知の設定を優先し、未指定の特徴は自然に補完する。既存NPCの外見と英語描写は維持する。portraitPrompt以外は日本語で記述する。
 choicesは3〜4個の短い自由行動案。sceneの場所・人間関係は変更・新規分だけ、eventsは今回の新しい出来事のみ。未確定の情報は空文字にしてよい。
-affinityは -100 〜 100（未知の場合はnull）、moodは定義された5種類のみ。
+socialPostsは今回の投稿だけ。authorはnpcsのnameと完全一致させ、textは120字程度で人物らしい口調とする。投稿者が1人なら1件、2人以上なら1〜2件。投稿可能なNPCがいなければ[]。
+affinityは -100 〜 100（未知の場合はnull）、moodは定義された5種類のみ。socialOnlyはSNSでしか判明していない新規人物のみtrueにする。後に直接出会ったらfalseで更新する。
 JSONを途中で終了しない。
 `;
 }
@@ -1763,6 +1941,7 @@ next.info.npcs=mergeNpcs(base.info.npcs,result.npcs);
 next.info.npcs.forEach(assignNpcVoice);
 next.scene=mergeScene(base.scene,result.scene);
 next.choices=cleanChoices(result.choices);
+const postCount=appendSocialTurn(base,next,result);
 const escapedAction=action.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
@@ -1772,10 +1951,10 @@ next.lastActive=Date.now();
 next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
 if(!replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
 syncGame(next);
-status(partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！");
+status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
-const fresh=next.info.npcs.filter(n=>!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)));
+const fresh=next.info.npcs.filter(n=>!n.socialOnly&&!n.portrait&&!w.info.npcs.some(o=>npcKey(o.name)===npcKey(n.name)&&!o.socialOnly));
 for(const n of fresh.slice(0,2)){try{await generatePortrait(next,n,password);}catch(e){status("物語は保存済み。画像："+e.message);break;}}
 }
 }catch(e){status(e.message||"予期しないエラーが発生しました。");}
@@ -2056,6 +2235,7 @@ setInterval(refreshUsage,30000);
 </script>
 </body>
 </html>
+
 
 
 
