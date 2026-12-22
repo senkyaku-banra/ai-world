@@ -112,7 +112,7 @@ function storyQuoteSpans(body){
 }
 function compileDialogueTokens(body,raw,npcs=[],replay=false){
  const source=str(body),declared=cleanDeclaredDialogue(raw),base=tokenizeNarrative(source,npcs,declared);
- const baseDialogue=base.filter(t=>t.type==="dialogue"),spans=storyQuoteSpans(source),used=new Set();
+ const baseDialogue=base.filter(t=>t.type==="dialogue"),spans=storyQuoteSpans(source),used=new Set(),knownNames=new Set(npcs.map(n=>npcKey(n.name)));
  // Recover the common Japanese prose form 名前は「…」 without stripping the
  // narrative subject or assuming the identity of pronouns/anonymous people.
  for(const span of spans){
@@ -129,6 +129,7 @@ function compileDialogueTokens(body,raw,npcs=[],replay=false){
   const matches=spans.filter(t=>t.quote===d.quote);
   const span=replay?matches.find(t=>t.quoteStart===d.quoteStart):d.occurrence?matches[d.occurrence-1]:matches.length===1?matches[0]:null;
   if(!span||used.has(span.quoteStart))continue;
+  if(selfIntroductionByPlayer(source,span)&&explicitSelfIntroductionName(span.text,knownNames))continue;
   const n=resolveDialogueNpc(npcs,d.name),id=n?speakerIdFor(n.name):"";
   if(d.speakerId&&d.speakerId!==id)continue;
   const existing=byQuote.get(span.quoteStart),name=n?.name||d.name;
@@ -145,6 +146,17 @@ function compileDialogueTokens(body,raw,npcs=[],replay=false){
   // Legacy models may omit quote text. Only use their ordinal if speaker agrees.
   const d=declared.find(x=>!x.quote&&x.line===index+1&&npcKey(resolveDialogueNpc(npcs,x.name)?.name||x.name)===npcKey(t.name)&&(!x.speakerId||x.speakerId===speakerIdFor(t.name)));
   t.mood=d?.mood||inferDialogueMood(t.text);
+ }
+ // An unambiguous first-person self-introduction is stronger than conflicting AI
+ // speaker metadata. Re-evaluate on replay so old saved bubbles are corrected too.
+ for(const span of spans){
+  if(selfIntroductionByPlayer(source,span))continue;
+  const selfName=explicitSelfIntroductionName(span.text,knownNames);
+  if(!selfName)continue;
+  const n=resolveDialogueNpc(npcs,selfName),existing=byQuote.get(span.quoteStart);
+  const name=n?.name||selfName;
+  const same=existing&&npcKey(existing.name)===npcKey(name);
+  byQuote.set(span.quoteStart,{type:"dialogue",start:existing?.start??span.quoteStart,...span,name,npc:n||null,mood:same?existing.mood||inferDialogueMood(span.text):inferDialogueMood(span.text)});
  }
  const tokens=[];let cursor=0;
  for(const t of [...byQuote.values()].sort((a,b)=>a.start-b.start)){
