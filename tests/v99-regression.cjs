@@ -62,3 +62,33 @@ console.log("PASS: explicit self-introduction identity, duplicate prevention, hi
 
 assert.equal(run("compileDialogueTokens('あなた'+bugQuote,bugResult.dialogueMoods,bugNpcs).filter(t=>t.type==='dialogue').length"),0);
 assert.equal(run("recoverNamedIntroductions(bugWorld,{story:bugStory,npcs:[{name:'私の名前はクリス',nameSource:'self',nameEvidence:bugQuote}]}).size"),1);
+
+ 
+// Ver.10.0: identical AI reply under a price question vs explicit purchase.
+for(const action of ["いくら？","「いくら？」","この剣はいくら？","剣の値段を教えて","報酬は？","料金を教えてください","価格は？"]){
+ assert.equal(run("worldActionPolicy("+JSON.stringify(action)+").priceInquiry"),true,action);
+}
+for(const action of ["いくら？買う","安ければ買う","この剣を買います","銀貨50枚を払う","いくらか聞いて購入する","いくらなら売る？","鑑定して","10枚渡す","装備する"]){
+ assert.equal(run("worldActionPolicy("+JSON.stringify(action)+").priceInquiry"),false,action);
+}
+run(`
+globalThis.falsePurchase={story:"銀貨50枚を支払って短剣を購入した。",rpg:{itemChanges:[{name:"短剣",delta:1,evidence:"銀貨50枚を支払って短剣を購入した。"}],moneyChanges:[{currency:"銀貨",delta:-50,evidence:"銀貨50枚を支払って短剣を購入した。"}],relationships:[]}};
+globalThis.guard=prepareWorldTurn("いくら？",falsePurchase);
+globalThis.safePrice=clone(testWork);applyRpg(testWork,safePrice,guard.result);
+globalThis.explicitBuy=clone(testWork);applyRpg(testWork,explicitBuy,prepareWorldTurn("短剣を購入する",falsePurchase).result);
+globalThis.unknownAssets=normalizeWork({id:"new",title:"新規"});
+globalThis.noSeed=clone(unknownAssets);applyRpg(unknownAssets,noSeed,prepareWorldTurn("値段は？",{story:"銀貨50枚です。",rpg:{initial:{wallet:[{currency:"銀貨",amount:100}],items:[],equipment:[]}}}).result);
+`);
+assert.equal(run("guard.protectedAssets"),true);
+assert.equal(run("safePrice.rpg.wallet[0].amount"),100);
+assert.equal(run("safePrice.rpg.items.some(i=>i.name==='短剣')"),false);
+assert.equal(run("safePrice.rpg.equipment[0].item"),"剣");
+assert.equal(run("falsePurchase.rpg.moneyChanges[0].delta"),-50);
+assert.equal(run("explicitBuy.rpg.wallet[0].amount"),50);
+assert.equal(run("explicitBuy.rpg.items.find(i=>i.name==='短剣').qty"),1);
+assert.equal(run("noSeed.rpg.wallet"),null);
+assert.equal(run("noSeed.rpg.items"),null);
+assert.equal(run("prepareWorldTurn('いくら？',{story:'銀貨50枚です。'}).protectedAssets"),false);
+assert(run("pricePrompt").includes("ゲーム側の判定：価格確認のみ"));
+assert(!run("buildMessage(testWork,'この剣を購入する')").includes("ゲーム側の判定：価格確認のみ"));
+console.log("PASS: dedicated action policy, baseline 100→50 vs guarded 100→100, explicit purchase, equipment and unknown assets");
