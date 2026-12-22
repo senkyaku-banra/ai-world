@@ -40,3 +40,25 @@ assert(run("pricePrompt").includes("今回のstoryの最初の実質的なセリ
 assert(run("pricePrompt").includes("価格を尋ねただけでは購入成立"));
 assert.equal(run("result.story"),"店員「銀貨50枚です。」");
 console.log("PASS: asset links, syntax, names/IDs, old save, checkpoint, player status, prompt, response JSON, inventory/money safety");
+
+run("globalThis.bugQuote=\"「あの、私の名前はクリスといいます。もしよろしければ、一緒にパーティーを組んで冒険をしませんか？」\";\nglobalThis.bugStory=\"親しみやすい微笑みを向け、\\n\"+bugQuote+\"\\nと明るく自ら名乗った。\";\nglobalThis.bugWorld=normalizeWork({id:\"bug\",title:\"再現\",history:\"\",info:{player:\"名前：主人公\",npcs:[{name:\"ルナ\",appearance:\"受付嬢\"}]},plannedNpcs:[{name:\"クリス\",role:\"冒険者\",appearance:\"銀髪\"}]});\nglobalThis.bugResult={story:bugStory,npcs:[{name:\"私の名前はクリス\",nameSource:\"self\",nameEvidence:bugQuote},{name:\"クリス\",nameSource:\"self\",nameEvidence:bugQuote,encountered:true,encounterEvidence:bugQuote}],dialogueMoods:[{line:1,name:\"ルナ\",speakerId:speakerIdFor(\"ルナ\"),quote:bugQuote,occurrence:1,mood:\"通常\"}]};\nglobalThis.bugRecovered=recoverNamedIntroductions(bugWorld,bugResult);\nglobalThis.bugUpdates=filterPlannedEncounters(bugWorld,bugResult,filterNamedNpcUpdates(bugWorld,bugResult,\"\",bugRecovered),\"\",bugRecovered);\nglobalThis.bugNpcs=mergeNpcs(bugWorld.info.npcs,bugUpdates);\nglobalThis.bugTokens=compileDialogueTokens(bugStory,bugResult.dialogueMoods,bugNpcs).filter(t=>t.type===\"dialogue\");\nglobalThis.bugReplay=storyDialogueTokens(bugStory,bugNpcs,{format:3,lines:[{line:1,name:\"ルナ\",speakerId:speakerIdFor(\"ルナ\"),quote:bugQuote,quoteStart:bugStory.indexOf(\"「\"),occurrence:1,mood:\"通常\"}]}).filter(t=>t.type===\"dialogue\");\nglobalThis.third=compileDialogueTokens(\"ルナ「彼女の名前はクリスといいます。」\",[],bugNpcs).filter(t=>t.type===\"dialogue\");\nglobalThis.wrongExplicit=compileDialogueTokens(\"ルナ\"+bugQuote,bugResult.dialogueMoods,bugNpcs).filter(t=>t.type===\"dialogue\");\nglobalThis.unknownPic=compileDialogueTokens(bugStory,bugResult.dialogueMoods,bugWorld.info.npcs).filter(t=>t.type===\"dialogue\");\n");
+
+assert.equal(run("isPersonalNpcName('私の名前はクリス')"),false);
+assert.equal(run("isPersonalNpcName('クリス')"),true);
+assert.equal(run("bugRecovered.size"),1);
+assert.equal(run("bugUpdates.filter(n=>n.name==='クリス').length"),1);
+assert.equal(run("bugUpdates.some(n=>n.name==='私の名前はクリス')"),false);
+assert.equal(run("bugTokens.length"),1);
+assert.equal(run("bugTokens[0].name"),"クリス");
+assert.equal(run("bugTokens[0].npc.name"),"クリス");
+assert.equal(run("bugReplay[0].name"),"クリス");
+assert.equal(run("wrongExplicit[0].name"),"クリス");
+assert.equal(run("third[0].name"),"ルナ");
+assert.equal(run("unknownPic[0].name"),"クリス");
+assert.equal(run("unknownPic[0].npc"),null);
+assert.equal(run("explicitSelfIntroductionName('私は冒険者です。')"),"");
+assert.equal(run("explicitSelfIntroductionName('彼女の名前はクリスといいます。')"),"");
+console.log("PASS: explicit self-introduction identity, duplicate prevention, historical replay and third-person isolation");
+
+assert.equal(run("compileDialogueTokens('あなた'+bugQuote,bugResult.dialogueMoods,bugNpcs).filter(t=>t.type==='dialogue').length"),0);
+assert.equal(run("recoverNamedIntroductions(bugWorld,{story:bugStory,npcs:[{name:'私の名前はクリス',nameSource:'self',nameEvidence:bugQuote}]}).size"),1);
