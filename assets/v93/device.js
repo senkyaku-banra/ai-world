@@ -169,13 +169,65 @@ function chooseJapaneseVoice(gender){if(!("speechSynthesis" in window))return nu
 function speakText(text,gender="neutral"){if(!db.audio?.enabled||!("speechSynthesis" in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.volume=db.audio.volume??0.8;const v=chooseJapaneseVoice(gender);if(v)u.voice=v;speechSynthesis.speak(u);}
 function speakCurrentStory(){const w=current();if(!w)return;const text=str(w.history).split("【物語】").pop().trim();const npc=w.info.npcs[w.info.npcs.length-1];speakText(text,npc?.voiceGender||"neutral");}
 
+function playerCardData(raw){
+ const source=str(raw).replace(/\r\n?/g,"\n").trim();
+ const labels="主人公(?:の)?名前|主人公名|主人公|名前|氏名|年齢|能力・スキル|スキル・能力|固有スキル|特殊能力|特殊技能|習得スキル|保有スキル|スキル一覧|能力一覧|スキル|能力|技能|特技|現在地|日時|日付|時刻|体力|HP|MP|所持金|所持品|装備|職業|種族|性別|レベル|状態|称号|その他";
+ const pattern=new RegExp("(?:^|[\\n、,，;；])\\s*(?:[-・*]\\s*)?(?:\\*\\*)?("+labels+")(?:\\*\\*)?\\s*[:：]\\s*(?:\\*\\*)?","gi");
+ const matches=[...source.matchAll(pattern)];
+ const result={name:"",age:"",skills:[]};
+ const seen=new Set();
+ const unknown=/^(?:不明|未設定|未確定|未判明|なし|無し|未習得|該当なし|ない|特になし|[―—ー-]+)$/;
+ for(let i=0;i<matches.length;i++){
+  const m=matches[i],label=m[1],value=source.slice(m.index+m[0].length,matches[i+1]?.index??source.length).trim().replace(/\*\*$/,"").trim();
+  if(!value)continue;
+  if(/名前|主人公|氏名/.test(label)){if(!result.name)result.name=value.split("\n")[0];continue;}
+  if(label==="年齢"){if(!result.age)result.age=value.split("\n")[0];continue;}
+  if(!/能力|スキル|技能|特技/.test(label))continue;
+  const entries=value.split(/\n+/).flatMap(line=>/[｜|：:]/.test(line)?[line]:line.split(/[／、,，]/)).map(v=>v.trim().replace(/^(?:[-・*]|\d+[.．、)])\s*/,"")).filter(Boolean);
+  for(const item of entries){
+   if(unknown.test(item))continue;
+   const [title,...detailParts]=item.split(/[｜|：:]/);
+   const name=title.trim(),detail=detailParts.join("：").trim();
+   if(!name||seen.has(name)||result.skills.length>=40)continue;
+   seen.add(name);
+   result.skills.push({name,detail,kind:/能力/.test(label)&&!/スキル/.test(label)?"能力":/技能|特技/.test(label)?label:"スキル"});
+  }
+ }
+ return result;
+}
+function renderPlayerCards(w){
+ const panel=$("playerInfo"),raw=str(w.info?.player),data=playerCardData(raw);
+ panel.replaceChildren();
+ const el=(tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=value;return node;};
+ const identity=el("div","player-card-identity");
+ for(const [label,value] of [["名前",data.name||"未確定"],["年齢",data.age||"未確定"]]){
+  const field=el("div","player-card-field");
+  field.append(el("span","player-card-label",label),el("strong","player-card-value",value));
+  identity.appendChild(field);
+ }
+ panel.appendChild(identity);
+ const heading=el("h4","player-card-heading","能力・スキル");
+ panel.appendChild(heading);
+ const grid=el("div","player-skill-grid");
+ for(const skill of data.skills){
+  const card=el("article","player-skill-card"),icon=el("span","player-skill-icon","✦"),body=el("div","player-skill-body");
+  icon.setAttribute("aria-hidden","true");
+  body.append(el("span","player-skill-kind",skill.kind),el("strong","player-skill-name",skill.name));
+  if(skill.detail)body.appendChild(el("p","player-skill-detail",skill.detail));
+  card.append(icon,body);grid.appendChild(card);
+ }
+ if(!data.skills.length)grid.appendChild(el("p","player-card-empty","まだ判明している能力・スキルはありません。物語で判明すると表示されます。"));
+ panel.appendChild(grid);
+ if(raw){const details=el("details","player-card-original"),summary=el("summary","","詳細ステータス・元の記録");details.append(summary,el("div","player-card-raw",raw));panel.appendChild(details);}
+}
+
 function renderInfo(){
 const w=current();
 if(!w)return;
 
 const info=w.info;
 
-$("playerInfo").textContent=info.player||"まだ情報がありません。";renderPlayerImage(w);
+renderPlayerCards(w);renderPlayerImage(w);
 $("partyInfo").textContent=info.party||"まだ仲間情報がありません。";
 $("questInfo").textContent=info.quests||"まだ依頼情報がありません。";
 $("worldInfo").textContent=info.world||"まだ世界情勢の情報がありません。";
