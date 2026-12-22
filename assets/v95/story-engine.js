@@ -361,7 +361,7 @@ Markdown、コードブロック、前置きは禁止。
 "appraisals":[{"target":"対象の正確な名前","kind":"人物・主人公・武器・装備・道具・魔物・生物・スキル・能力・場所・その他の分類から1種類","status":"success / partial / failed のいずれか","fields":[{"label":"世界観に適した項目名","value":"判明した具体的な値、または不明"}],"note":"必要なら制約・不明の理由、なければ空文字"}],
 "dialogueMoods":[{"line":1,"name":"会話した人物の正式名","speakerId":"登録済み人物の指定ID、未登録なら空文字","quote":"「storyのセリフ原文」","occurrence":1,"mood":"通常"}],
 "memory":"更新後の長期記憶全文",
-"player":"名前：確定した主人公名\\n年齢：確定した年齢\\nスキル：名称｜効果・説明\\n能力：名称｜効果・説明\\n現在地：現在地\\n日時：日時\\n体力：体力\\n所持金：所持金\\n所持品：所持品",
+"player":"名前：確定した主人公名\\n年齢：確定した年齢\\nランク：確定した現在のランク\\nレベル：確定した現在のレベル\\nスキル：名称｜効果・説明\\n能力：名称｜効果・説明\\n現在地：現在地\\n日時：日時\\n体力：体力\\n所持金：所持金\\n所持品：所持品",
 "npcs":[
 {
 "name":"判明済みの固有名",
@@ -403,6 +403,7 @@ Markdown、コードブロック、前置きは禁止。
 memoryは重要な過去の情報を維持し、原則3000文字以内。
 player、party、quests、worldは更新後の全情報を簡潔に記述する。
 ・playerは日本語の「名前：」「年齢：」を独立した行にし、確定済みの本人の名前・年齢を維持する。不明なら未確定。確定済みの能力・スキル・技能・特技は1つにつき1行「能力：名称｜効果・説明」または「スキル：名称｜効果・説明」で記録し、新規習得・喪失・変化が実際に起きた場合だけ更新する。世界観にない能力・スキル・年齢・数値・説明は捏造しない。能力が不明なら記載せず、確認済みで一つもない場合は「スキル：なし」とする。他の既存ステータスも削らず、それぞれラベル付きの別の行に維持する。各行はJSONの改行エスケープを用いる。
+・playerのランクとレベルは毎回独立した「ランク：」「レベル：」の行に記録する。職業・役割、称号、経験値、体力・HP、MPも設定や物語で判明した項目だけ独立したラベルで記録する。既存の確定値と設定を優先し、今回の物語や主人公本人の鑑定で確認された新しい情報、実際のランク昇格・降格、レベルアップ・ダウン、経験値増減や体力変動を同じ応答のplayerへ即時反映する。変化が起きていなければ確定済みの値を維持する。提案・予定・他人の能力・未確定の推測で主人公の状態を更新しない。値は変化前後の一覧でなく最新の確定値のみ。初回は世界設定に明記された値を採用し、不明なら未確定。その世界に制度が存在しないと確定している場合は制度なし。世界観にないレベル・ランク・経験値や数値を作らない。
 変化がない項目は以前の情報をそのまま記述する。
 npcsは今回名前が判明した新規人物、前のターンで名前が判明したが登録済み人物にいない今回の交流相手、または情報が変化した登録済み人物を出力する。過去の自己紹介で名前を知った人物はknownと過去の名前判明原文を記載する。匿名人物は記憶で役割を維持し、図鑑に登録しない。
 過去の未登録人物は今回実際に関わり、既知の固有名が確認できる場合のみknownとして登録する。AIが記憶内で勝手に付けた名前や、未開示の設定名だけでは登録しない。
@@ -469,7 +470,8 @@ const message=buildMessage(base,action,regenerate);
 const reply=await requestAI(password,message),result=parseReply(reply);
 const next=clone(base);
 if(usableText(result.memory))next.memory=result.memory;
-for(const k of ["player","party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
+if(usableText(result.player))next.info.player=mergePlayerStatus(base.info.player,result.player);
+for(const k of ["party","quests","world"])if(usableText(result[k]))next.info[k]=result[k];
 const recoveredIntroductions=recoverNamedIntroductions(base,result);
 const namedNpcUpdates=filterPlannedEncounters(base,result,filterNamedNpcUpdates(base,result,action,recoveredIntroductions),action,recoveredIntroductions);
 next.info.npcs=filterArchivedNpcs(base,mergeNpcs(base.info.npcs,namedNpcUpdates));
