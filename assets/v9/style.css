@@ -618,3 +618,8 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 #playerInfo .player-card-empty{margin:0;padding:.8rem;color:#c7bccf;background:#23202c;border:1px dashed #5d526d;border-radius:.7rem;font-size:.9em}
 #playerInfo .player-card-original{margin:0}
 #playerInfo .player-card-raw{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Ver.9.7: rank and level */
+#playerInfo .player-card-identity{grid-template-columns:repeat(2,minmax(0,1fr))}
+#playerInfo .player-card-field[data-status-key="rank"],#playerInfo .player-card-field[data-status-key="level"]{border-color:#a886d9;background:linear-gradient(145deg,#493365,#281f3b)}
+#playerInfo .player-card-field[data-status-key="rank"] .player-card-value,#playerInfo .player-card-field[data-status-key="level"] .player-card-value{color:#f1dbff;font-size:1.35em}
