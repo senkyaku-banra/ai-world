@@ -6,6 +6,8 @@ return name.normalize("NFKC").trim().toLowerCase();
 // Existing records are intentionally not migrated or removed.
 function isPersonalNpcName(value){
  const name=npcKey(str(value)).replace(/\s+/g,"");
+ // Reject whole self-introduction clauses, not just nameless roles.
+ if(/(?:名前|本名|氏名|姓名|名)(?:は|が|[:：])|^(?:私|わたし|あたし|俺|おれ|僕|ぼく|我|わし|拙者)(?:は|が|の)/.test(name))return false;
  if(!name||/[?？「」『』。！？\r\n]/.test(name)||/(?:名前|氏名|本名)(?:が|は)?(?:不明|未判明|未確認|未定|未公開|なし)|(?:仮名|匿名|名無し|未命名)[(（:：]/.test(name))return false;
  const simple=name.replace(/^(?:謎の|正体不明の|通りすがりの|近くの|見知らぬ|名無しの|無名の|名前のない|名前不明の|年老いた|若い|年配の|不明な|無口な|怪しい|美しい|背の高い|黒髪の|金髪の|白髪の|赤髪の|青髪の|一人の|二人目の|ギルドの|村の|街の|町の|酒場の|店の|受付の|宿の|城の|門の)+/,"").replace(/(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?:[a-z0-9]+|[一二三四五六七八九十]+号?|[甲乙丙])$/u,"").replace(/(?:さん|ちゃん|くん|君|様|殿|氏|その[一二三四五六七八九十0-9]+)$/,"");
  if(/^(?:名無し|無名|名前不明|名前未判明|未命名|不明|未確認|未判明|未公開|匿名|仮名|モブ|npc|unknown|unnamed|none|未設定|未登録|人物|誰か|相手|彼|彼女|主人公|プレイヤー|男|女|男性|女性|青年|少年|少女|老人|老女|子供|子ども|おじさん|おばさん|店員|客|客人|門番|村人|町人|街の人|住民|市民|冒険者|旅人|兵士|騎士|商人|受付嬢|受付係|受付|通行人|衛兵|店主|マスター|女将|従業員|職員|使用人|執事|メイド|侍女|給仕|男の人|女の人|魔法使い|魔術師|戦士|盗賊|山賊|傭兵|僧侶|神官|女神|神|王|王様|国王|王女|王子|領主|村長|町長|隊長|団長|ギルドマスター|医者|医師|看護師|教師|先生|学生|生徒|警官|警察官|刑事|運転手|案内人|配達員|記者|研究者|怪物|魔物|敵|仲間|友人|父|母|兄|姉|弟|妹|お父さん|お母さん)$/.test(simple))return false;
@@ -19,8 +21,13 @@ function filterNamedNpcUpdatesStrict(w,result,action=""){
  return (Array.isArray(result?.npcs)?result.npcs:[]).filter(raw=>{
   if(!raw||typeof raw.name!=="string")return false;
   const name=npcKey(raw.name);
-  if(existing.has(name))return true; // retain previously recorded people and their images
   if(!isPersonalNpcName(raw.name))return false;
+  if(raw.nameSource==="self"){
+   const known=new Set([name,...(w.plannedNpcs||[]).map(p=>npcKey(p.name)),...existing]);
+   const intros=storyQuoteSpans(str(raw.nameEvidence)).map(q=>explicitSelfIntroductionName(q.text,known)).filter(Boolean);
+   if(intros.length&&!intros.some(n=>sameIntroductionIdentity(w,n,raw.name)))return false;
+  }
+  if(existing.has(name))return true; // retain previously recorded people and their images
   const source=raw.nameSource,evidence=npcKey(str(raw.nameEvidence));
   if(source==="appraisal"){
    if(!appraisalIntent(action)&&!/鑑定(?:が|を|結果|スキル)|解析結果|スキャン結果|ステータス(?:画面|が表示)/.test(str(result.story)))return false;
@@ -48,6 +55,29 @@ function usableIntroductionName(value,known=new Set(),explicit=false){
  // Bare "I am X" is ambiguous without a known candidate or a name-like form.
  return explicit||known.has(key)||/^[ァ-ヺー・]{2,30}$/u.test(name)||/^[A-Za-z][A-Za-z'’\- ]{1,29}$/.test(name)?name:"";
 }
+
+// Strong first-person identification, shared by the registry and dialogue renderer.
+// Third-person identifications ("彼女の名前は…") and ordinary role statements do not qualify.
+function explicitSelfIntroductionName(text,known=new Set()){
+ const source=str(text).trim();
+ const nameChars="([\\p{L}\\p{N}ー・=＝'’\\- ]{1,30}?)";
+ const ending="(?:と(?:申します|いいます|言います|名乗ります|申し上げます)|です|だ|でございます|と呼んでください)(?=[。！？!?、，\\s]|$)";
+ const first="(?:私|わたし|あたし|俺|おれ|僕|ぼく|我|わし|拙者|自分)";
+ const formal=new RegExp("(?:^|[。！？!?、，\\s])"+first+"の(?:名前|本名|氏名|姓名|名)(?:は|が)\\s*"+nameChars+ending,"u");
+ const direct=new RegExp("(?:^|[。！？!?、，\\s])"+first+"(?:は|が)\\s*"+nameChars+ending,"u");
+ const a=source.match(formal);if(a){return usableIntroductionName(a[1],known,true);}
+ const b=source.match(direct);return b?usableIntroductionName(b[1],known,false):"";
+}
+function selfIntroductionByPlayer(body,span){
+ const prefix=str(body).slice(Math.max(0,span.quoteStart-115),span.quoteStart).trimEnd();
+ return /(?:^|[。！？\n])\s*(?:あなた|主人公|プレイヤー)(?:\s*[：:]?\s*$|(?:は|が)[^。！？\n]{0,65}$)/.test(prefix);
+}
+function sameIntroductionIdentity(w,a,b){
+ if(planNameKey(a)===planNameKey(b))return true;
+ const pa=matchPlanName(w,a),pb=matchPlanName(w,b);
+ return !!pa&&!!pb&&npcKey(pa.name)===npcKey(pb.name);
+}
+
 function namedExchangeInStory(body,name){
  const text=str(body),k=npcKey(name),lower=npcKey(text);if(!k||!lower.includes(k))return false;
  const remote=/(?:遠方|遠くから|天界から|別の場所|独り言|ひとりごと|回想|夢の中|sns|投稿|噂|新聞|看板|手紙に書)/i;
@@ -67,8 +97,13 @@ function extractNamedIntroductions(body,known=new Set()){
   [new RegExp("(?:^|[。！!？?、\\s])(?:私|わたし|あたし|俺|おれ|僕|ぼく|我|わし|拙者)(?:は|が)\\s*"+nameChars+"(?:です|だ|じゃ|よ)(?:[。！!、]|$)","u"),false]
  ];
  for(const span of storyQuoteSpans(text)){
-  const prefix=text.slice(Math.max(0,span.quoteStart-115),span.quoteStart),nearby=text.slice(Math.max(0,span.quoteStart-120),Math.min(text.length,span.end+90));
-  if(remote.test(nearby)||/(?:^|[。！？\n])\s*(?:あなた|主人公)(?:は|が)?[^。！？\n]{0,65}$/.test(prefix))continue;
+  const nearby=text.slice(Math.max(0,span.quoteStart-120),Math.min(text.length,span.end+90));
+  if(remote.test(nearby)||selfIntroductionByPlayer(text,span))continue;
+  const explicitName=explicitSelfIntroductionName(span.text,known);
+  if(explicitName){
+   if(namedExchangeInStory(nearby,explicitName)||/(?:名乗|自己紹介|あなたに|こちらに|声をかけ|目の前|対面)/.test(nearby))found.set(npcKey(explicitName),{name:explicitName,evidence:span.quote});
+   continue; // One explicit self-introduction must never generate an additional clause-shaped NPC.
+  }
   // A short "レイモンドだ。よろしく" is also a natural introduction.
   const bare=span.text.match(/^\s*([ァ-ヺー・]{2,30})(?:です|だ|と申します)[。！!、\s]+(?:よろしく|初めまして|はじめまして|覚えて|気軽に|呼んで)/u);
   if(bare&&usableIntroductionName(bare[1],known,false)&&(namedExchangeInStory(nearby,bare[1])||/(?:名乗|自己紹介|あなたに|こちらに|声をかけ|目の前|対面)/.test(nearby)))found.set(npcKey(bare[1]),{name:bare[1],evidence:span.quote});
@@ -326,6 +361,11 @@ function planEncounterEvidence(w,body,p,short=true){
    continue;
   }
   const label=/^(?:[はがも]\s*|[\s:：]*)[「『]/.test(after);
+  if(label){
+   const adjacent=spans.find(q=>q.quoteStart>=end&&/^(?:[はがも]\s*|[\s:：]*)$/.test(source.slice(end,q.quoteStart)));
+   const named=adjacent&&explicitSelfIntroductionName(adjacent.text,new Set([npcKey(p.name),...aliases.map(n=>npcKey(n))]));
+   if(named&&!sameIntroductionIdentity(w,named,p.name))continue;
+  }
   const direct=/(?:あなた|主人公|こちら|目の前|対面)/.test(nearby)&&PLAN_INTERACT.test(nearby);
   if(label&&(direct||/^[\s:：]*[「『](?:こんにちは|はじめまして|初めまして|よろしく|おはよう|こんばんは|ようこそ)/.test(after)))return source.slice(Math.max(0,pos-60),Math.min(source.length,end+110));
   if(direct&&/(?:あなた|主人公)[はがとにへ][^。！？\n]{0,45}$/.test(prev)||direct&&/^(?:さん|ちゃん|くん|君|様|殿)?[はがとにへ][^。！？\n]{0,65}(?:あなた|主人公|こちら|目の前|対面)/.test(after))return source.slice(Math.max(0,pos-60),Math.min(source.length,end+110));
