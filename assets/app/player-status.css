@@ -1,0 +1,21 @@
+/* Ver.9.6: protagonist status and skill cards */
+#playerInfo{white-space:normal;display:grid;gap:.85rem;min-width:0}
+#playerInfo .player-card-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.5rem}
+#playerInfo .player-card-field{display:flex;flex-direction:column;gap:.2rem;min-width:0;padding:.8rem;background:linear-gradient(145deg,#302447,#201b2e);border:1px solid #765998;border-radius:.7rem}
+#playerInfo .player-card-label,#playerInfo .player-skill-kind{font-size:.8em;color:#cbb3f5}
+#playerInfo .player-card-value{font-size:1.2em;color:#fff;overflow-wrap:anywhere}
+#playerInfo .player-card-heading{margin:0;color:#e3c8ff;font-size:1.05em}
+#playerInfo .player-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem}
+#playerInfo .player-skill-card{display:flex;gap:.7rem;align-items:flex-start;min-width:0;padding:.8rem;background:linear-gradient(145deg,#32264a,#201c30);border:1px solid #72589b;border-left:3px solid #b497ed;border-radius:.75rem;box-shadow:0 .15rem .5rem #100d1a60}
+#playerInfo .player-skill-icon{display:grid;place-items:center;flex:0 0 2.2rem;height:2.2rem;border:1px solid #9e7ed4;border-radius:.5rem;background:#503a75;color:#f1dcff;font-size:1.25em}
+#playerInfo .player-skill-body{display:grid;gap:.15rem;min-width:0}
+#playerInfo .player-skill-name{color:#fff;line-height:1.45;overflow-wrap:anywhere}
+#playerInfo .player-skill-detail{color:#ded3eb;margin:.1rem 0 0;font-size:.9em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#playerInfo .player-card-empty{margin:0;padding:.8rem;color:#c7bccf;background:#23202c;border:1px dashed #5d526d;border-radius:.7rem;font-size:.9em}
+#playerInfo .player-card-original{margin:0}
+#playerInfo .player-card-raw{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Ver.9.7: rank and level */
+#playerInfo .player-card-identity{grid-template-columns:repeat(2,minmax(0,1fr))}
+#playerInfo .player-card-field[data-status-key="rank"],#playerInfo .player-card-field[data-status-key="level"]{border-color:#a886d9;background:linear-gradient(145deg,#493365,#281f3b)}
+#playerInfo .player-card-field[data-status-key="rank"] .player-card-value,#playerInfo .player-card-field[data-status-key="level"] .player-card-value{color:#f1dbff;font-size:1.35em}
