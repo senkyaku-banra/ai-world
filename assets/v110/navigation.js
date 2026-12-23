@@ -121,7 +121,6 @@ if(name==="Relations"&&current())renderRpgRelations(current());
 if(name==="Assets"&&current())renderRpgAssets(current());
 if(name==="Shops"&&current())renderShops(current());
 if(name==="Exchange"&&current())renderExchange(current());
-if(name==="People"&&current()&&manualBatchDraft)renderInfo();
 if(name==="Album"){if(current())renderAlbum(current());}else $("albumGrid").replaceChildren();
 if(name!=="Social")$("socialFeed").replaceChildren();
 syncViewport();
@@ -146,7 +145,7 @@ syncViewport();
 
 async function goHome(){
 if(busy)return;
-if(!$("editor").classList.contains("hidden")&&(editorImageDirty||editorBatchDraft)&&!confirm("まだ保存していない画像の変更を破棄して戻りますか？"))return;
+if(!$("editor").classList.contains("hidden")&&(editorImageDirty||editorPortraitDraft)&&!confirm("まだ保存していない画像の変更を破棄して戻りますか？"))return;
 if(!$("editor").classList.contains("hidden"))resetEditorImages();
 
 if(!$("game").classList.contains("hidden")){
@@ -322,7 +321,7 @@ $("editorSave").disabled=false;
 
 async function saveWork(){
 if(busy||imageBusy||storageBlocked)return;
-if(editorBatchDraft){status("選択中の画像を編集に追加するかキャンセルしてください。");return;}
+if(editorPortraitDraft){status("選択中の画像を編集に追加するかキャンセルしてください。");return;}
 if($("editorPlans").querySelector(".plan-edit-form")){status("登場予定キャラクターの入力を保存するか、キャンセルしてください。");return;}
 
 const title=$("titleInput").value.trim();
@@ -354,7 +353,7 @@ db.works.push(work);
 }
 
 if(await persist()){
-editorImageDirty=false;editorBatchDraft=null;
+editorImageDirty=false;editorPortraitDraft=null;
 await goHome();
 }else{
 db.works=backup;

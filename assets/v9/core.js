@@ -24,7 +24,7 @@ const MOODS=["通常","笑顔","怒り","悲しみ","驚き"];
 const MAX_SCENE_IMAGE=150000;
 const MANUAL_EVENT_LIMIT=30;
 const MANUAL_NPC_LIMIT=100;
-let pendingManualImage=null, pendingManualBatch=null, manualBatchDraft=null;
+let pendingManualImage=null;
 let draftTimer;
 let storyEditSession=null;
 
@@ -131,10 +131,10 @@ function cleanManualImages(raw){
  return data;
 }
 function manualNpc(w,name){return w?.manualImages?.npcs?.find(n=>npcKey(n.name)===npcKey(name));}
-function manualNpcImage(w,name,mood="通常"){const n=manualNpc(w,name);return (mood==="通常"?n?.portrait:n?.expressions?.[mood])||"";}
+function manualNpcImage(w,name,mood="通常"){return manualNpc(w,name)?.portrait||"";}
 function npcImageFor(n,mood="通常",w=current()){
  if(!n)return "";
- return manualNpcImage(w,n.name,mood)||manualNpcImage(w,n.name,"通常")||n.expressions?.[mood]||n.portrait||"";
+ return manualNpcImage(w,n.name)||n.portrait||"";
 }
 function cleanExpressions(raw){
 const result={};

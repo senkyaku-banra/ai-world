@@ -198,7 +198,7 @@ function planImportObject(raw){
   if(value.length>max)throw Error((raw.name||raw["名前"]||"人物")+"の「"+PLAN_FIELDS.find(x=>x[0]===key)[1]+"」が長すぎます（"+max+"文字まで）。");
   p[key]=value;
  }
- p.expressions=cleanPlanExpressions(raw.expressions||raw["表情差分"]||raw["表情"],raw.images||raw["画像"]);
+ // Older registration codes remain readable; expression instructions are no longer imported.
  if(!isPersonalNpcName(p.name))throw Error("固有の名前が必要です。名前・職業を確認してください。");
  return p;
 }
@@ -213,7 +213,7 @@ function parseCharacterCode(text){
  return plans;
 }
 function characterImportTemplate(){
- return JSON.stringify({format:"AI-WORLD-CHARACTER-1",name:"ルミナ",role:"旅の商人",profile:"",personality:"",speech:"",appearance:"",background:"",abilities:"",goal:"",meetingPlace:"",meetingCondition:"",expressions:{"通常":{file:"lumina_normal.png",description:"",when:"通常時"},"笑顔":{file:"lumina_smile.png",description:"",when:"嬉しい時"},"怒り":{file:"lumina_anger.png",description:"",when:"怒った時"},"悲しみ":{file:"lumina_sadness.png",description:"",when:"悲しんだ時"},"驚き":{file:"lumina_surprise.png",description:"",when:"驚いた時"}}},null,2);
+ return JSON.stringify({format:"AI-WORLD-CHARACTER-1",name:"ルミナ",role:"旅の商人",profile:"",personality:"",speech:"",appearance:"",background:"",abilities:"",goal:"",meetingPlace:"",meetingCondition:""},null,2);
 }
 function importablePlanList(w,list,plans){
  const occupied=new Set([...list,...(w?.info?.npcs||[]),...(w?.npcArchive||[]).map(e=>e.npc)].filter(n=>n?.name).map(n=>npcKey(n.name)));
@@ -223,7 +223,7 @@ function importablePlanList(w,list,plans){
  return [...list,...plans];
 }
 function showCharacterImport(mode,w){
- if(mode==="editor"&&editorBatchDraft){status("先に画像を編集に追加するかキャンセルしてください。");return;}
+ if(mode==="editor"&&editorPortraitDraft){status("先に画像を編集に追加するかキャンセルしてください。");return;}
  if(busy||storageBlocked)return;
  const host=$(mode==="editor"?"editorPlans":"gamePlans"),prior=host.querySelector(".plan-edit-form");if(prior){if(!confirm("編集中の入力を破棄しますか？"))return;prior.remove();}
  const panel=document.createElement("div");panel.className="character plan-edit-form";
@@ -231,7 +231,7 @@ function showCharacterImport(mode,w){
  const input=document.createElement("textarea");input.id=label.htmlFor;input.rows=7;input.maxLength=70000;input.placeholder="キャラクター作成部屋で作成した登録コードを貼り付ける";
  const row=document.createElement("div");row.className="row";
  const template=makeButton("ひな形を入れる","secondary",()=>{if(input.value.trim()&&!confirm("現在の入力をひな形に置き換えますか？"))return;input.value=characterImportTemplate();reset();});
- const check=makeButton("内容を確認","secondary",()=>{reset();try{const plans=parseCharacterCode(input.value);const latest=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);importablePlanList(w,latest,plans);parsed=plans;for(const p of plans){const box=document.createElement("div");box.className="info";box.textContent=[p.name,p.role,p.profile,p.personality,p.speech,p.appearance,p.background,p.abilities,p.goal,p.meetingPlace&&"初遭遇場所："+p.meetingPlace,p.meetingCondition&&"条件："+p.meetingCondition,...MOODS.map(m=>p.expressions[m]&&m+"："+[p.expressions[m].file,p.expressions[m].description,p.expressions[m].when].filter(Boolean).join(" ／ "))].filter(Boolean).join("\n");preview.appendChild(box);}feedback.textContent=plans.length+"人の設定を確認しました。画像そのものは登録後に5枚まとめて選べます。";save.disabled=false;}catch(e){feedback.textContent=e.message;}});
+ const check=makeButton("内容を確認","secondary",()=>{reset();try{const plans=parseCharacterCode(input.value);const latest=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);importablePlanList(w,latest,plans);parsed=plans;for(const p of plans){const box=document.createElement("div");box.className="info";box.textContent=[p.name,p.role,p.profile,p.personality,p.speech,p.appearance,p.background,p.abilities,p.goal,p.meetingPlace&&"初遭遇場所："+p.meetingPlace,p.meetingCondition&&"条件："+p.meetingCondition].filter(Boolean).join("\n");preview.appendChild(box);}feedback.textContent=plans.length+"人の設定を確認しました。立ち絵は登録後に1枚選べます。";save.disabled=false;}catch(e){feedback.textContent=e.message;}});
  row.append(template,check);
  const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");
  const preview=document.createElement("div");let parsed=null;
@@ -261,7 +261,7 @@ function planState(w,p){
 function pendingPlans(w){return cleanPlannedNpcs(w.plannedNpcs).filter(p=>planState(w,p)==="未遭遇・登場待ち");}
 async function savePlanList(mode,w,list){
  const clean=cleanPlannedNpcs(list);
- if(mode==="editor"){editorPlanDraft=clean;if(editorBatchDraft&&!editorTargetExists(editorBatchDraft.name))editorBatchDraft=null;renderPlanPanel(mode,w);status("登場予定を編集しました。作品を保存すると確定します。");return true;}
+ if(mode==="editor"){editorPlanDraft=clean;if(editorPortraitDraft&&!editorTargetExists(editorPortraitDraft.name))editorPortraitDraft=null;renderPlanPanel(mode,w);status("登場予定を編集しました。作品を保存すると確定します。");return true;}
  const live=current();if(!live||live.id!==w.id||busy||storageBlocked)return false;
  const old=live.plannedNpcs;live.plannedNpcs=clean;
  if(!await persist()){live.plannedNpcs=old;status("保存容量不足。登場予定は更新されませんでした。");return false;}
@@ -282,7 +282,6 @@ function renderPlanPanel(mode,w){
   const title=document.createElement("h4");title.textContent=p.name;card.appendChild(title);
   const label=document.createElement("p");label.className="small";label.textContent=planState(w,p)+(p.role?" ・ "+p.role:"");card.appendChild(label);
   const where=document.createElement("p");where.textContent=[p.meetingPlace&&"場所："+p.meetingPlace,p.meetingCondition&&"条件："+p.meetingCondition].filter(Boolean).join(" ／ ")||"自然な出会い";card.appendChild(where);
-  const pic=mode==="editor"?manualNpcImage(editorImageView(w),p.name):w&&manualNpcImage(w,p.name);if(pic){const img=document.createElement("img");img.src=pic;img.alt=p.name;img.style.maxWidth="96px";img.style.borderRadius="8px";card.appendChild(img);}
   const row=document.createElement("div");row.className="row";
   const edit=makeButton("設定を編集","secondary",()=>showPlanForm(mode,w,p)),del=makeButton("予定から外す","danger",async()=>{if(busy||storageBlocked||!confirm(p.name+"の登場予定だけを外しますか？図鑑・物語・画像は保持します。"))return;await savePlanList(mode,w,list.filter(x=>npcKey(x.name)!==npcKey(p.name)));});edit.disabled=del.disabled=blocked;row.append(edit,del);card.appendChild(row);
   if(mode==="game"){
@@ -295,7 +294,7 @@ function renderPlanPanel(mode,w){
  if(mode==="editor")renderEditorRegisteredImages(w);
 }
 function showPlanForm(mode,w,existing){
- if(mode==="editor"&&editorBatchDraft){status("先に画像を編集に追加するかキャンセルしてください。");return;}
+ if(mode==="editor"&&editorPortraitDraft){status("先に画像を編集に追加するかキャンセルしてください。");return;}
  if(busy||storageBlocked)return;
  const host=$(mode==="editor"?"editorPlans":"gamePlans"),list=mode==="editor"?editorPlanDraft:cleanPlannedNpcs(current()?.plannedNpcs);
  const prior=host.querySelector(".plan-edit-form");if(prior){if(!confirm("編集中の入力を破棄しますか？"))return;prior.remove();}
@@ -305,13 +304,11 @@ function showPlanForm(mode,w,existing){
  for(const [key,label,max,placeholder] of fields){
   const id="plan-"+mode+"-"+key,lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;const input=document.createElement(key==="name"||key==="role"||key==="meetingPlace"?"input":"textarea");input.id=id;input.maxLength=max;input.placeholder=placeholder;input.value=existing?.[key]||"";if(input.tagName==="TEXTAREA")input.rows=2;if(key==="name"&&existing)input.readOnly=true;inputs[key]=input;form.append(lab,input);
  }
- const expr=document.createElement("details");const summary=document.createElement("summary");summary.textContent="表情の描写・切替条件・画像ファイル名";expr.appendChild(summary);const expressionInputs={};
- for(const mood of MOODS){const heading=document.createElement("h4");heading.textContent=mood;expr.appendChild(heading);expressionInputs[mood]={};for(const [key,label,max] of [["file","画像ファイル名",180],["description","表情描写",180],["when","切替条件",180]]){const id="plan-"+mode+"-"+mood+"-"+key,lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label;const input=document.createElement("input");input.id=id;input.maxLength=max;input.value=existing?.expressions?.[mood]?.[key]||"";expressionInputs[mood][key]=input;expr.append(lab,input);}}form.appendChild(expr);
  const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");form.appendChild(feedback);
  const row=document.createElement("div");row.className="row";
  const save=makeButton(existing?"変更を保存":"登場予定に追加","",async()=>{
   if(busy||storageBlocked)return;
-  const raw={...existing,...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value])),expressions:Object.fromEntries(Object.entries(expressionInputs).map(([m,fields])=>[m,Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))]))};
+  const raw={...existing,...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]))};
   const plan=cleanPlannedNpcs([raw])[0];if(!plan){feedback.textContent="肩書や仮名ではなく、固有の名前を入力してください。";return;}
   if(!existing&&(list.length>=PLAN_LIMIT||list.some(p=>npcKey(p.name)===npcKey(plan.name)))){feedback.textContent="同じ名前が登録済み、または上限に達しています。";return;}
   const next=existing?list.map(p=>npcKey(p.name)===npcKey(existing.name)?plan:p):[...list,plan];

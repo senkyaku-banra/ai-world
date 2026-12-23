@@ -114,21 +114,6 @@ return result;
 }catch(e){imageStatus(str(e.message)||"画像生成失敗");throw e;}
 finally{clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);}
 }
-async function manualExpression(name,requestedMood){
-refreshUsage();const blocked=imageBlockReason();if(blocked){status(blocked);return;}
-const w=current(),n=w?.info.npcs.find(x=>x.name===name);if(!n)return;
-if(!n.appearance&&!n.portraitPrompt){status("先に外見を設定してください。");return;}
-const mood=requestedMood||prompt("生成する表情：笑顔 / 怒り / 悲しみ / 驚き","笑顔");
-if(!MOODS.slice(1).includes(mood))return;
-if(!confirm(n.name+"の「"+mood+"」を"+(n.expressions?.[mood]?"再生成":"生成")+"しますか？ 画像生成枠を1回消費します。"))return;
-busy=true;refreshUsage();renderInfo();status(n.name+"の表情を生成中…");
-try{
-const img=await requestImage("Anime visual novel character portrait, one fully clothed character, consistent appearance, plain background, no text. Expression: "+mood+"; Appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese appearance: "+n.appearance,320,0.55,90000);
-const old=n.expressions;n.expressions={...old,[mood]:img};if(!await persist()){n.expressions=old;throw Error("保存容量不足");}
-imageStatus(n.name+"："+mood+"の画像を保存しました。");
-status("表情差分を保存しました。物語のアイコンは通常画像に固定されています。");
-}catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
-}
 async function generateBackground(){
 refreshUsage();const blocked=imageBlockReason();if(blocked){status(blocked);return;}
 const w=current(),place=w?.scene.place;if(!place)return;
@@ -162,172 +147,30 @@ status("背景を保存しました。");
 function manualControl(text,action){
  const btn=makeButton(text,"secondary",action);btn.type="button";btn.setAttribute("data-manual-image","");btn.disabled=busy||storageBlocked;return btn;
 }
-function npcManualPanel(w,n,quickActions=false,editor=false){
- const pickBatch=(zip=false,mood="")=>editor?pickEditorBatch(n.name,zip,mood):pickManualBatch(n.name,zip);
- const pickOne=mood=>editor?pickEditorBatch(n.name,false,mood):pickManualImage({kind:"npc",name:n.name,mood});
- const removeOne=mood=>editor?removeEditorNpcImage(n.name,mood):removeManualImage({kind:"npc",name:n.name,mood});
- const panel=document.createElement("details");panel.className="manual-image-panel";panel.open=true;
- const count=MOODS.filter(m=>manualNpcImage(w,n.name,m)).length;
- const summary=document.createElement("summary");summary.textContent="自分の画像を登録（"+count+"/5）";panel.appendChild(summary);
- if(!quickActions){const batch=manualControl("＋ 画像をまとめて選ぶ（最大5枚）",()=>pickBatch());panel.appendChild(batch);panel.appendChild(manualControl("＋ ZIPで画像を一括登録",()=>pickBatch(true)));}
- const grid=document.createElement("div");grid.className="manual-slot-grid";
- for(const mood of MOODS){
-  const card=document.createElement("div");card.className="manual-slot";
-  const image=manualNpcImage(w,n.name,mood);
-  const pick=manualControl("",()=>pickOne(mood));pick.className="manual-slot-pick";
-  pick.setAttribute("aria-label",n.name+"の"+mood+"画像を"+(image?"変更":"登録"));
-  const preview=document.createElement(image?"img":"span");
-  if(image){preview.src=image;preview.alt=mood;preview.loading="lazy";}else{preview.className="manual-slot-empty";preview.textContent="＋";preview.setAttribute("aria-hidden","true");}
-  const label=document.createElement("strong");label.textContent=mood;
-  const state=document.createElement("small");state.textContent=image?"変更":"画像を選ぶ";
-  pick.append(preview,label,state);card.appendChild(pick);
-  if(image){const del=manualControl("外す",()=>removeOne(mood));del.classList.add("manual-slot-remove");del.setAttribute("aria-label",n.name+"の"+mood+"手動画像を外す");card.appendChild(del);}
-  grid.appendChild(card);
- }
- panel.appendChild(grid);
- if(editor){if(editorBatchDraft?.session===editorImageSession&&npcKey(editorBatchDraft.name)===npcKey(n.name))panel.appendChild(renderManualBatch(w,editorBatchDraft));}
- else if(manualBatchDraft?.workId===w.id&&npcKey(manualBatchDraft.name)===npcKey(n.name))panel.appendChild(renderManualBatch(w,manualBatchDraft));
- const hint=document.createElement("p");hint.className="small";hint.textContent=editor?"画像を確認して編集に追加し、最後に「作品を保存」で確定します。AI画像は残ります。":"画像枠をタップして登録。まとめて選ぶとファイル名から表情を推定し、保存前に確認できます。AI画像は残ります。";panel.appendChild(hint);
- return panel;
-}
-function guessImageMood(filename){
- const name=str(filename).normalize("NFKC").toLowerCase().replace(/\.[^.]+$/,"");
- const matches=[];
- const patterns=[["通常",/(?:通常|基本|標準|通常立ち絵)|(?:^|[ _.-])(?:normal|neutral|base|default|portrait)(?:$|[ _.-])/],["笑顔",/(?:笑顔|微笑|笑い)|(?:^|[ _.-])(?:smile|smiling|happy|happiness|joy)(?:$|[ _.-])/],["怒り",/(?:怒り|怒顔|怒る)|(?:^|[ _.-])(?:anger|angry|mad)(?:$|[ _.-])/],["悲しみ",/(?:悲しみ|悲しい|泣き|涙)|(?:^|[ _.-])(?:sad|sadness|cry|crying)(?:$|[ _.-])/],["驚き",/(?:驚き|驚く|びっくり)|(?:^|[ _.-])(?:surprise|surprised|shock|shocked)(?:$|[ _.-])/]];
- for(const [mood,re] of patterns)if(re.test(name))matches.push(mood);
- return matches.length===1?matches[0]:"";
-}
-function assignBatchMoods(files,manifest={}){
- const seen=new Set();
- const guessed=files.map(file=>{const key=npcKey(planFilename(file.name)),matches=MOODS.filter(m=>manifest[m]?.file&&npcKey(planFilename(manifest[m].file))===key);return matches.length===1?matches[0]:matches.length>1?"":guessImageMood(file.name);});
- const assigned=guessed.map(m=>{if(!m||seen.has(m))return "";seen.add(m);return m;});
- if(files.length===5&&seen.size===4&&!seen.has("通常")&&guessed.filter(m=>!m).length===1)assigned[guessed.indexOf("")]="通常";
- return assigned;
-}
+// One active portrait per NPC. Legacy expression data is kept only for old saves.
 function npcImageTargetExists(w,name){
  return !!w&&(w.info.npcs.some(n=>npcKey(n.name)===npcKey(name))||!!plannedNpc(w,name));
 }
-function pickManualBatch(name,zip=false){
- const w=current();if(!w||busy||storageBlocked||!npcImageTargetExists(w,name))return;
- if(!manualNpc(w,name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
- if(manualBatchDraft&&!confirm("未保存の一括選択を破棄して新しく画像を選びますか？"))return;
- pendingManualBatch={name,workId:w.id};const field=$(zip?"manualImageZipFile":"manualImageBatchFile");field.value="";field.click();
-}
-function renderManualBatch(w,draft){
- const wrap=document.createElement("div");wrap.className="manual-batch-list";wrap.setAttribute("data-batch-preview","");
- const title=document.createElement("strong");title.textContent=draft.editor?"画像と表情を確認して編集に追加":"画像と表情を確認して保存";wrap.appendChild(title);
- const selectors=[];
- for(const [i,item] of draft.items.entries()){
-  const row=document.createElement("div");row.className="manual-batch-row";
-  const img=document.createElement("img");img.src=item.image;img.alt=item.filename;
-  const content=document.createElement("div"),file=document.createElement("small");file.textContent=item.filename;
-  const select=document.createElement("select");select.setAttribute("aria-label",item.filename+"の表情");select.setAttribute("data-manual-image","");
-  for(const m of ["",...MOODS]){const opt=document.createElement("option");opt.value=m;opt.textContent=m?m+(manualNpcImage(w,draft.name,m)?"（登録済み・変更）":""):"選択しない";select.appendChild(opt);}
-  select.value=item.mood;select.disabled=busy||storageBlocked;
-  select.onchange=()=>{item.mood=select.value;validate();};selectors.push(select);content.append(file,select);row.append(img,content);wrap.appendChild(row);
- }
- const feedback=document.createElement("p");feedback.className="small";feedback.setAttribute("role","status");wrap.appendChild(feedback);
+function npcManualPanel(w,n,quickActions=false,editor=false){
+ const panel=document.createElement("div");panel.className="manual-image-panel";
+ const image=manualNpcImage(w,n.name);
  const row=document.createElement("div");row.className="row";
- const save=manualControl(draft.editor?"選んだ画像を編集に追加":"選んだ画像を保存",()=>draft.editor?saveEditorBatch(draft):saveManualBatch(draft));save.removeAttribute("data-manual-image");
- const cancel=manualControl("キャンセル",()=>{if(draft.editor){if(editorBatchDraft===draft){editorBatchDraft=null;refreshEditorImages();}}else if(manualBatchDraft===draft){manualBatchDraft=null;renderInfo();} });row.append(save,cancel);wrap.appendChild(row);
- function validate(){
-  const moods=draft.items.map(x=>x.mood).filter(Boolean),duplicate=new Set(moods).size!==moods.length;
-  feedback.textContent=duplicate?"同じ表情を複数選んでいます。1枚ずつ割り当ててください。":moods.length?moods.length+"枚を保存します。未選択の画像・既存の他の表情は変更しません。":"保存する画像の表情を選択してください。";
-  save.disabled=busy||storageBlocked||duplicate||!moods.length;
- }
- validate();return wrap;
+ row.append(manualControl(image?"立ち絵を変更":"＋ 立ち絵を登録",()=>editor?pickEditorPortrait(n.name):pickManualImage({kind:"npc",name:n.name,mood:"通常"})));
+ if(image)row.append(manualControl("手動画像を外す",()=>editor?removeEditorNpcImage(n.name):removeManualImage({kind:"npc",name:n.name,mood:"通常"})));
+ panel.appendChild(row);
+ if(!quickActions&&image){const preview=document.createElement("img");preview.src=image;preview.alt=n.name;preview.loading="lazy";panel.appendChild(preview);}
+ if(editor&&editorPortraitDraft?.session===editorImageSession&&npcKey(editorPortraitDraft.name)===npcKey(n.name))panel.appendChild(renderEditorPortraitDraft(editorPortraitDraft));
+ return panel;
 }
-function mergeNpcBatchData(old,name,items){
- const assignments=items.filter(x=>x.mood);
- if(!assignments.length||assignments.some(x=>!MOODS.includes(x.mood)||!imageData(x.image,90000))||new Set(assignments.map(x=>x.mood)).size!==assignments.length)throw Error("画像の表情またはデータを確認してください。");
+function mergeNpcPortraitData(old,name,image){
+ if(image&&!imageData(image,90000))throw Error("画像データを確認してください。");
  const next=cleanManualImages(old);
- let n=next.npcs.find(x=>npcKey(x.name)===npcKey(name));
- if(!n){if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name,portrait:"",expressions:{}};next.npcs.push(n);}
- for(const item of assignments){if(item.mood==="通常")n.portrait=item.image;else n.expressions[item.mood]=item.image;}
- return {next,count:assignments.length};
+ let n=next.npcs.find(n=>npcKey(n.name)===npcKey(name));
+ if(!n){if(!image)return next;if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name,portrait:"",expressions:{}};next.npcs.push(n);}
+ n.portrait=image;
+ next.npcs=next.npcs.filter(n=>n.portrait||Object.keys(n.expressions||{}).length);
+ return next;
 }
-async function applyNpcImageBatch(w,name,items){
- if(!npcImageTargetExists(w,name))throw Error("対象の人物が見つかりません。");
- const old=w.manualImages,{next,count}=mergeNpcBatchData(old,name,items);
- w.manualImages=next;if(!await persist()){w.manualImages=old;throw Error("保存容量が不足しています。以前の画像とセーブは保持されています。");}
- return count;
-}
-async function saveManualBatch(draft){
- const w=current();if(busy||storageBlocked||manualBatchDraft!==draft||!w||w.id!==draft.workId)return;
- const replacements=draft.items.filter(x=>x.mood&&manualNpcImage(w,draft.name,x.mood));
- if(replacements.length&&!confirm("登録済みの "+replacements.map(x=>x.mood).join("・")+" の手動画像を変更しますか？ AI画像や他の表情は残ります。"))return;
- try{const count=await applyNpcImageBatch(w,draft.name,draft.items);manualBatchDraft=null;renderInfo();showStory();status(count+"枚の手動画像を保存しました。AI通信は使用していません。");}catch(e){status(e.message);}
-}
-const ZIP_MAX_BYTES=30*1024*1024,ZIP_MAX_TOTAL=60*1024*1024;
-const ZIP_IMAGE_TYPES={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",heic:"image/heic",heif:"image/heif",avif:"image/avif"};
-function zipCrc32(bytes){
- let crc=0xffffffff;
- for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
- return (crc^0xffffffff)>>>0;
-}
-async function inflateZipImage(bytes,method,size){
- if(method===0){if(bytes.length!==size)throw Error("ZIPの画像サイズが一致しません。");return bytes;}
- if(method!==8)throw Error("このZIP圧縮方式には対応していません。");
- if(typeof DecompressionStream!=="function")throw Error("このブラウザはZIP展開に未対応です。iPhoneのSafariを更新するか、展開済み画像を選択してください。");
- let stream;
- try{stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));}catch(e){throw Error("このブラウザではZIPを展開できません。展開済み画像を選択してください。");}
- const reader=stream.getReader(),output=new Uint8Array(size);let offset=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>size)throw Error("ZIPの展開サイズが上限を超えました。");output.set(value,offset);offset+=value.length;}}
- catch(e){await reader.cancel().catch(()=>{});throw e;}
- finally{reader.releaseLock();}
- if(offset!==size)throw Error("ZIPの画像サイズが一致しません。");return output;
-}
-async function unpackImageZip(file){
- if(!file||file.size>ZIP_MAX_BYTES||file.size<22)throw Error("30MB以下の正常なZIPを選択してください。");
- const bytes=new Uint8Array(await file.arrayBuffer()),v=new DataView(bytes.buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
- let end=-1;
- for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}}
- if(end<0)throw Error("ZIPが破損しているか、対応外の形式です。");
- const count=u16(end+10),centralSize=u32(end+12),centralStart=u32(end+16),centralEnd=centralStart+centralSize;
- if(u16(end+4)||u16(end+6)||u16(end+8)!==count||count>256||centralEnd>end)throw Error("分割ZIP、ZIP64、または項目数の多いZIPには対応していません。");
- const entries=[];let pos=centralStart,total=0;
- for(let i=0;i<count;i++){
-  if(pos+46>centralEnd||u32(pos)!==0x02014b50)throw Error("ZIPの目録が破損しています。");
-  const flags=u16(pos+8),method=u16(pos+10),crc=u32(pos+16),compressed=u32(pos+20),size=u32(pos+24),nameLen=u16(pos+28),extra=u16(pos+30),comment=u16(pos+32),offset=u32(pos+42);
-  const next=pos+46+nameLen+extra+comment;if(next>centralEnd)throw Error("ZIPの目録が破損しています。");
-  let path;const encoded=bytes.subarray(pos+46,pos+46+nameLen);
-  try{path=new TextDecoder("utf-8",{fatal:true}).decode(encoded);}catch{path=new TextDecoder("shift_jis").decode(encoded);}
-  pos=next;const parts=path.replace(/\\/g,"/").split("/"),name=parts[parts.length-1],ext=name.split(".").pop().toLowerCase(),type=ZIP_IMAGE_TYPES[ext];
-  if(!name||typeof type!=="string"||parts.some(x=>x==="__MACOSX"||x.startsWith(".")))continue;
-  if(flags&1)throw Error("パスワード付きZIPには対応していません。");
-  if(method!==0&&method!==8)throw Error("このZIP圧縮方式には対応していません。");
-  total+=size;if(!size||size>ZIP_MAX_BYTES||total>ZIP_MAX_TOTAL||entries.length>=5)throw Error("ZIPには画像5枚まで、各30MB以下・展開後合計60MB以下で入れてください。");
-  if(offset+30>centralStart||u32(offset)!==0x04034b50||u16(offset+8)!==method||(u16(offset+6)&1))throw Error("ZIPの画像情報が破損しています。");
-  const start=offset+30+u16(offset+26)+u16(offset+28);
-  if(start+compressed>centralStart)throw Error("ZIPの画像データが破損しています。");
-  entries.push({name,type,method,crc,size,start,compressed});
- }
- if(pos!==centralEnd)throw Error("ZIPの目録サイズが一致しません。");
- if(!entries.length)throw Error("ZIPの中に対応する画像がありません。");
- const files=[];
- for(const e of entries){const data=await inflateZipImage(bytes.subarray(e.start,e.start+e.compressed),e.method,e.size);if(zipCrc32(data)!==e.crc)throw Error("ZIP内の画像が破損しています。");files.push(new File([data],e.name,{type:e.type}));}
- return files;
-}
-async function handleManualBatch(field,zip=false){
- let files=Array.from(field.files||[]);const target=pendingManualBatch,w=current();pendingManualBatch=null;field.value="";
- if(!files.length||!target||!w||w.id!==target.workId||busy||storageBlocked)return;
- busy=true;refreshUsage();
- try{
-  if(zip){status("ZIPを展開中…");files=await unpackImageZip(files[0]);}
-  if(files.length>5)throw Error("画像は一度に5枚まで選択してください。");
-  if(files.some(f=>f.size>30*1024*1024||f.type&&!f.type.startsWith("image/")))throw Error("30MB以下の画像を選択してください。");
-  const moods=assignBatchMoods(files,plannedNpc(w,target.name)?.expressions||{}),items=[];
-  for(const [i,file] of files.entries()){
-   status("画像を圧縮中… "+(i+1)+"/"+files.length);const url=URL.createObjectURL(file);
-   try{items.push({filename:file.name||"画像 "+(i+1),mood:moods[i],image:await compressedImage(url,320,.6,90000)});}finally{URL.revokeObjectURL(url);}
-  }
-  if(current()!==w||!npcImageTargetExists(w,target.name))throw Error("対象の人物が変わったため選択を中止しました。");
-  manualBatchDraft={...target,items};status("画像の表情を確認して保存してください。");
- }catch(e){status(e.message||"画像を読み込めませんでした。JPEG・PNGなどでお試しください。");}
- finally{busy=false;refreshUsage();renderInfo();if(manualBatchDraft?.workId===w.id&&npcKey(manualBatchDraft.name)===npcKey(target.name)){const root=$(activeGameTab==="Plans"?"panePlans":"panePeople");root?.querySelector("[data-batch-preview]")?.scrollIntoView({block:"nearest"});}}
-}
-$("manualImageBatchFile").addEventListener("change",()=>handleManualBatch($("manualImageBatchFile")));
-$("manualImageZipFile").addEventListener("change",()=>handleManualBatch($("manualImageZipFile"),true));
 function renderPlayerImage(w){
  const panel=$("playerImagePanel");panel.replaceChildren();panel.className="manual-image-panel";
  if(w.manualImages?.player){const img=document.createElement("img");img.src=w.manualImages.player;img.alt="主人公の画像";panel.appendChild(img);}
@@ -344,21 +187,18 @@ function pickEventImage(){
 }
 function pickManualImage(target){
  const w=current();if(!w||busy||storageBlocked)return;
- if(target.kind==="npc"&&!w.info.npcs.some(n=>n.name===target.name)&&!plannedNpc(w,target.name))return;
+ if(target.kind==="npc"&&(!npcImageTargetExists(w,target.name)||(target.mood&&target.mood!=="通常")))return;
  if(target.kind==="npc"&&!manualNpc(w,target.name)&&w.manualImages.npcs.length>=MANUAL_NPC_LIMIT){status("手動画像を登録できる人物は1作品100人までです。");return;}
  const previous=target.kind==="player"?w.manualImages.player:target.kind==="npc"?manualNpcImage(w,target.name,target.mood):"";
  if(previous&&!confirm("登録済みの手動画像を変更しますか？ AI画像はそのまま残ります。"))return;
  pendingManualImage={...target,workId:w.id};const field=$("manualImageFile");field.value="";field.click();
 }
 async function updateManualImage(w,target,image){
- const old=w.manualImages,next=cleanManualImages(old);
+ const old=w.manualImages;let next=cleanManualImages(old);
  if(target.kind==="player")next.player=image;
  else if(target.kind==="npc"){
-  if(!MOODS.includes(target.mood)||(!w.info.npcs.some(n=>n.name===target.name)&&!plannedNpc(w,target.name)))throw Error("対象の人物が見つかりません。");
-  let n=next.npcs.find(n=>npcKey(n.name)===npcKey(target.name));
-  if(!n){if(!image)return;if(next.npcs.length>=MANUAL_NPC_LIMIT)throw Error("人物画像の登録上限です。");n={name:target.name,portrait:"",expressions:{}};next.npcs.push(n);}
-  if(target.mood==="通常")n.portrait=image;else if(image)n.expressions[target.mood]=image;else delete n.expressions[target.mood];
-  next.npcs=next.npcs.filter(n=>n.portrait||Object.keys(n.expressions).length);
+  if((target.mood&&target.mood!=="通常")||!npcImageTargetExists(w,target.name))throw Error("対象の人物または立ち絵を確認してください。");
+  next=mergeNpcPortraitData(old,target.name,image);
  }else if(target.kind==="event"){
   if(next.events.length>=MANUAL_EVENT_LIMIT)throw Error("イベント画像の登録上限です。");
   if(!eventScenes(w).some(p=>p.turn===target.turn&&p.anchor===target.anchor))throw Error("選んだ場面が変更されています。");

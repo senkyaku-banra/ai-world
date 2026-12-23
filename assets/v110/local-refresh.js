@@ -121,7 +121,7 @@ async function refreshLocalNpcs(){
  const w=current();if(!w||busy||storageBlocked)return;
  const {npcs,changes}=localNpcProposal(w);
  if(!changes.length){status("キャラクター図鑑を照合しました。明確な更新候補はありません。（AI通信なし）");return;}
- if(!confirm("過去の遭遇・最新の鑑定記録を図鑑に反映しますか？\n\n"+changes.join("\n\n")+"\n\n画像・表情差分・手動設定は維持します。"))return;
+ if(!confirm("過去の遭遇・最新の鑑定記録を図鑑に反映しますか？\n\n"+changes.join("\n\n")+"\n\n立ち絵・手動設定は維持します。"))return;
  const next=clone(w);next.info.npcs=npcs;next.draft=$("action").value;
  if(await replaceCurrent(w,next)){syncGame(next);status("キャラクター図鑑を更新しました。（AI通信なし）");}
 }

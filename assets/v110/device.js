@@ -8,11 +8,13 @@ function renderAlbum(w){
 const album=$("albumGrid");album.replaceChildren();renderEventOptions(w);
 const images=[];
 if(w.manualImages?.player)images.push({src:w.manualImages.player,label:"主人公 ・ 手動画像"});
-for(const n of w.manualImages?.npcs||[]){if(n.portrait)images.push({src:n.portrait,label:n.name+" ・ 手動画像"});for(const [mood,pic] of Object.entries(n.expressions||{}))images.push({src:pic,label:n.name+" ・ "+mood+"（手動）"});}
+// List one effective portrait per NPC, including planned/archived characters.
+const albumNpcs=new Map();
+for(const n of storyNpcList(w))albumNpcs.set(npcKey(n.name),n);
+for(const n of w.manualImages?.npcs||[])if(!albumNpcs.has(npcKey(n.name)))albumNpcs.set(npcKey(n.name),{name:n.name});
+for(const n of albumNpcs.values()){const pic=npcImageFor(n,"通常",w);if(pic)images.push({src:pic,label:n.name+" ・ 立ち絵"});}
 const scenes=eventScenes(w);for(const e of w.manualImages?.events||[])images.push({src:e.image,label:e.title+" ・ "+(scenes.some(p=>p.turn===e.turn&&p.anchor===e.anchor)?(e.turn?"ターン "+e.turn:"導入"):"過去の場面・アルバムのみ"),eventId:e.id});
 if(w.cover)images.push({src:w.cover,label:"作品サムネイル"});
-for(const n of w.info.npcs){if(n.portrait)images.push({src:n.portrait,label:n.name});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood});}
-for(const e of w.npcArchive||[]){const n=e.npc;if(n.portrait)images.push({src:n.portrait,label:n.name+" ・ 削除済み記録"});for(const [mood,pic] of Object.entries(n.expressions||{}))if(pic)images.push({src:pic,label:n.name+" ・ "+mood+"（削除済み記録）"});}
 for(const [place,src] of Object.entries(w.backgrounds||{}))if(src)images.push({src,label:place+" ・ 背景"});
 if(!images.length){const empty=document.createElement("div");empty.className="empty-feed";empty.textContent="まだ保存済み画像がありません。";album.appendChild(empty);return;}
 for(const item of images){
@@ -207,10 +209,6 @@ card.appendChild(title);
 const registered=phoneHasContact(w,n.name);
 const phoneButton=makeButton(registered?"電話帳に登録済み・開く":"＋ 電話帳に登録","phone-register",()=>registered?selectGameTab("Phone"):addPhoneContact(n.name));
 phoneButton.disabled=busy||storageBlocked||(!registered&&!phoneNpcAvailable(w,n.name));card.appendChild(phoneButton);
-const imageActions=document.createElement("div");imageActions.className="npc-image-actions";
-imageActions.append(manualControl("＋ 自分の画像を貼る",()=>pickManualImage({kind:"npc",name:n.name,mood:"通常"})),manualControl("＋ 表情画像をまとめて登録",()=>pickManualBatch(n.name)));
-const zipButton=manualControl("＋ ZIPで画像を一括登録",()=>pickManualBatch(n.name,true));zipButton.classList.add("zip-upload");imageActions.appendChild(zipButton);
-card.appendChild(imageActions);
 if(avatarFor(n)){const img=document.createElement("img");img.src=avatarFor(n);img.alt=n.name;img.style.cssText="width:100%;max-width:15rem;border-radius:.625rem;display:block;margin:.5rem auto";card.appendChild(img);}
 card.appendChild(npcManualPanel(w,n,true));
 const edit=makeButton("外見を編集","secondary",()=>editAppearance(n.name));edit.disabled=busy||storageBlocked;card.appendChild(edit);
@@ -218,24 +216,6 @@ const b=makeButton(n.portrait?"画像を再生成":"画像を生成","secondary"
 if(n.portraitError){const error=document.createElement("p");error.className="small portrait-error";error.textContent="前回の画像生成："+n.portraitError;card.appendChild(error);}
 else if(!n.portrait&&!manualNpcImage(w,n.name)){const pending=document.createElement("p");pending.className="small";pending.textContent=n.socialOnly?"まだ直接出会っていない人物です。":usableText(n.appearance)||usableText(n.portraitPrompt)?"画像未生成・手動でも生成できます。":"外見情報が未設定です。";card.appendChild(pending);}
 const profile=makeButton("人格・口調を編集","secondary",()=>editNpcProfile(n.name));profile.disabled=busy||storageBlocked;card.appendChild(profile);
-const gallery=document.createElement("div");gallery.className="expression-gallery";
-const galleryTitle=document.createElement("h4");galleryTitle.textContent="表情差分";gallery.appendChild(galleryTitle);
-const note=document.createElement("p");note.className="expression-note";note.textContent="会話の感情に合わせて保存済み画像を自動表示。未生成時は通常画像を使用します。";gallery.appendChild(note);
-const grid=document.createElement("div");grid.className="expression-grid";
-const icons=["🙂","😠","😢","😲"];
-for(const [i,mood] of MOODS.slice(1).entries()){
- const manual=manualNpcImage(w,n.name,mood),has=!!n.expressions?.[mood],shown=manual||n.expressions?.[mood];
- const opt=makeButton("","expression-option",()=>manualExpression(n.name,mood));
- opt.setAttribute("data-image-generate","");
- const visual=document.createElement(shown?"img":"span");
- if(shown){visual.src=shown;visual.alt=n.name+"・"+mood;}else{visual.className="expression-placeholder";visual.textContent=icons[i];visual.setAttribute("aria-hidden","true");}
- const label=document.createElement("strong");label.textContent=mood;
- const state=document.createElement("small");state.textContent=manual?"手動画像／AI"+(has?"再生成":"生成"):has?"再生成":"生成（1回）";
- opt.setAttribute("aria-label",n.name+"の"+mood+"を"+(has?"再生成":"生成"));opt.append(visual,label,state);grid.appendChild(opt);
-}
-gallery.appendChild(grid);card.appendChild(gallery);
-
-
 const detail=document.createElement("div");
 detail.className="info";
 
