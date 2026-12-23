@@ -1,1 +1,13 @@
 .rpg-card,.rpg-section{border:1px solid #504858;border-radius:.75rem;background:#252333;padding:.8rem;margin:.65rem 0;overflow-wrap:anywhere}.rpg-section h4{margin:0 0 .6rem}.rpg-person{display:flex;gap:.7rem;align-items:center;margin-bottom:.5rem}.rpg-person img{width:3.2rem;height:3.2rem;object-fit:cover;border-radius:.65rem}.rpg-person p,.rpg-item p{margin:.25rem 0}.rpg-metric{display:flex;justify-content:space-between;gap:.4rem;margin:.45rem 0 .15rem}.rpg-card progress{width:100%;height:.65rem;accent-color:#a77ae3}.rpg-item{border-top:1px solid #504858;padding:.65rem 0;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:space-between}.rpg-actions{display:flex;gap:.35rem;flex-wrap:wrap}.rpg-actions button,.rpg-item button,.map-node button{font-size:inherit;width:auto;min-height:2.5rem;padding:.45rem .7rem}.rpg-money{font-weight:700;font-size:1.25em;margin:.4rem 0;color:#e8c080}.map-node button{display:block;margin:.4rem 0 0}.rpg-section p{white-space:pre-wrap}
+/* Manual asset editor: native modal, usable on a narrow phone. */
+.asset-editor{box-sizing:border-box;width:min( calc(100% - 24px),480px);max-height:85dvh;overflow:auto;border:1px solid #635677;background:#201d2b;color:#f5f1ff;border-radius:16px;padding:18px;box-shadow:0 14px 50px #0009}
+.asset-editor::backdrop{background:#000a}
+.asset-editor-form{display:grid;gap:12px;margin:0}
+.asset-editor-form h3{margin:0 0 4px;font-size:1.15rem}
+.asset-editor-form label{display:grid;gap:5px}
+.asset-editor-form input{box-sizing:border-box;width:100%;min-width:0;font-size:16px}
+.asset-editor-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.asset-editor-actions button{flex:1;min-height:44px;white-space:nowrap}
+.asset-editor-delete{color:#ffb5bc!important}
+.asset-editor-error{color:#ffb5bc;margin:0;font-size:.9rem}
+.asset-editor-error:empty{display:none}
