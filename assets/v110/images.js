@@ -126,7 +126,7 @@ try{
 const img=await requestImage("Anime visual novel character portrait, one fully clothed character, consistent appearance, plain background, no text. Expression: "+mood+"; Appearance: "+(n.portraitPrompt||n.appearance)+"; Japanese appearance: "+n.appearance,320,0.55,90000);
 const old=n.expressions;n.expressions={...old,[mood]:img};if(!await persist()){n.expressions=old;throw Error("保存容量不足");}
 imageStatus(n.name+"："+mood+"の画像を保存しました。");
-status("表情を保存しました。対応する感情の会話で自動表示されます。");
+status("表情差分を保存しました。物語のアイコンは通常画像に固定されています。");
 }catch(e){imageStatus(e.message||"画像生成失敗");status(e.message||"画像生成失敗");}finally{busy=false;refreshUsage();renderInfo();showStory();}
 }
 async function generateBackground(){

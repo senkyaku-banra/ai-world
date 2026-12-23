@@ -5,8 +5,8 @@ for(const row of Array.isArray(raw)?raw.slice(-1000):[]){
  const seen=new Set(),lines=[];
  for(const item of row.lines.slice(0,50)){
   const name=trimField(item?.name,100);
-  if(!name||!Number.isInteger(item.line)||item.line<1||item.line>100||!MOODS.includes(item.mood)||seen.has(item.line))continue;
-  seen.add(item.line);const entry={line:item.line,name,mood:item.mood};
+  if(!name||!Number.isInteger(item.line)||item.line<1||item.line>100||(item.mood!==undefined&&!MOODS.includes(item.mood))||seen.has(item.line))continue;
+  seen.add(item.line);const entry={line:item.line,name,mood:item.mood||"通常"};
   for(const k of ["start","quoteStart"]){if(Number.isInteger(item[k])&&item[k]>=0&&item[k]<=1000000)entry[k]=item[k];}
   if(typeof item.quote==="string"&&item.quote.length<=2000)entry.quote=item.quote;
   if(Number.isInteger(item.occurrence)&&item.occurrence>=1&&item.occurrence<=100)entry.occurrence=item.occurrence;

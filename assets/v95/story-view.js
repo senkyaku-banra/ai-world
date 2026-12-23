@@ -6,7 +6,9 @@ while((m=re.exec(history))){if(m.index>last)parts.push({story:history.slice(last
 if(last<history.length)parts.push({story:history.slice(last)});
 return parts;
 }
-function avatarFor(n){return npcImageFor(n,n?.mood||"通常");}
+function avatarFor(n){return npcImageFor(n,"通常");}
+// Three readable dialogue colors, assigned in first-speaking order per story.
+function dialogueColor(name,colors){const key=npcKey(name);if(!colors.has(key))colors.set(key,colors.size%3);return colors.get(key);}
 function speakerTone(name){
 let hash=2166136261;
 for(const c of npcKey(name)){hash=Math.imul(hash^c.codePointAt(0),16777619);}
@@ -201,7 +203,7 @@ function storyDialogueTokens(body,npcs,record){
  }
  return tokens;
 }
-function renderNarrative(block,body,npcs,record){
+function renderNarrative(block,body,npcs,record,colors=new Map(),portraits=new Map()){
  const tokens=storyDialogueTokens(body,npcs,record);
  for(const t of tokens){
   if(t.type==="narration"){
@@ -209,18 +211,18 @@ function renderNarrative(block,body,npcs,record){
    const narrator=document.createElement("div");narrator.className="story-turn";
    narrator.textContent=t.text.trim();block.appendChild(narrator);continue;
   }
-  const n=t.npc,name=t.name,emotion=t.mood;
+  const n=t.npc,name=t.name,key=npcKey(name);
   const bubble=document.createElement("div");bubble.className="speaker";
   bubble.setAttribute("data-speaker-tone",String(speakerTone(name)));
-  bubble.setAttribute("data-speaker-mood",emotion);
-  const pic=npcImageFor(n,emotion);
+  bubble.setAttribute("data-dialogue-color",String(dialogueColor(name,colors)));
+  if(!portraits.has(key))portraits.set(key,npcImageFor(n,"通常"));
+  const pic=portraits.get(key);
   const avatar=document.createElement(pic?"img":"div");
-  if(pic){avatar.src=pic;avatar.alt=name+"・"+((manualNpcImage(current(),name,emotion)||n?.expressions?.[emotion])?emotion:"通常");}
+  if(pic){avatar.loading="lazy";avatar.decoding="async";avatar.src=pic;avatar.alt=name;}
   else{avatar.className="speaker-icon";avatar.textContent=Array.from(name)[0]||"?";}
   const detail=document.createElement("div");
   const head=document.createElement("div");head.className="speaker-heading";
   const speaker=document.createElement("strong");speaker.textContent=name;head.appendChild(speaker);
-  if(emotion!=="通常"){const mood=document.createElement("span");mood.className="speaker-mood";mood.textContent=emotion;head.appendChild(mood);}
   const p=document.createElement("p");p.textContent=t.quote;
   detail.append(head,p);bubble.append(avatar,detail);block.appendChild(bubble);
  }
@@ -249,6 +251,7 @@ cancelStoryEdit();
 const w=current(), box=$("story");box.replaceChildren();
 const parts=storyParts(w?.history||"");
 const moodTurns=new Map((w?.dialogueMoods||[]).map(x=>[x.turn,x]));
+const colors=new Map(),portraits=new Map(),npcs=storyNpcList(w);
 const appraisalTurns=new Map();for(const a of (w?.appraisals||[])){if(!appraisalTurns.has(a.turn))appraisalTurns.set(a.turn,[]);appraisalTurns.get(a.turn).push(a);}
 if(!parts.length)box.textContent="ここから物語が始まります。";
  appendEventImages(box,w,0,eventAnchor(null));
@@ -256,7 +259,7 @@ let turn=0;
 for(const p of parts){
 const block=document.createElement("div");block.className="turn";
 if(p.action!==undefined){turn++;const user=document.createElement("div");user.className="user-turn";user.textContent=p.action;if(w.manualImages?.player){const img=document.createElement("img");img.className="player-avatar";img.src=w.manualImages.player;img.alt="主人公";user.prepend(img);}block.appendChild(user);}
-renderNarrative(block,p.story,storyNpcList(w),p.action!==undefined?moodTurns.get(turn):undefined);
+renderNarrative(block,p.story,npcs,p.action!==undefined?moodTurns.get(turn):undefined,colors,portraits);
 if(p.action!==undefined)for(const a of appraisalTurns.get(turn)||[])block.appendChild(appraisalCard(a));
  appendEventImages(block,w,turn,eventAnchor(p));
 box.appendChild(block);

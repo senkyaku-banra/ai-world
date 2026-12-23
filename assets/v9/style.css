@@ -602,3 +602,9 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 .user-turn .player-avatar{width:2.5rem;height:2.5rem;object-fit:cover;border-radius:.55rem;float:right;margin:0 0 .3rem .6rem}
 .album-card button{margin:.25rem;width:calc(100% - .5rem);font-size:.85rem}
 
+
+/* Ver.11.9: fixed NPC portraits and three accessible dialogue text colors. */
+.speaker[data-dialogue-color="0"]{--speaker-accent:#8dcbff;--speaker-border:#527b9e;--speaker-bg:#202a3a}
+.speaker[data-dialogue-color="1"]{--speaker-accent:#ffe194;--speaker-border:#9c8650;--speaker-bg:#302b21}
+.speaker[data-dialogue-color="2"]{--speaker-accent:#a9edb0;--speaker-border:#578961;--speaker-bg:#213127}
+.speaker[data-dialogue-color] p{color:var(--speaker-accent)}
