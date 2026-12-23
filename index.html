@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.11.5</title>
+<title>AI WORLD｜個人ワールド Ver.11.6</title>
 <link rel="stylesheet" href="assets/v9/style.css?v=1140">
 <link rel="stylesheet" href="assets/app/player-status.css?v=1140">
 <link rel="stylesheet" href="assets/v93/rpg.css?v=1140">
@@ -13,7 +13,7 @@
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.5</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.6</p></header>
 <p id="storageHealthHome" class="storage-health-notice" role="status" aria-live="polite" hidden></p><div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -39,6 +39,12 @@
 <label for="aiProvider">物語AI</label>
 <select id="aiProvider"><option value="gemini">Gemini（従来の設定）</option><option value="glm-auto">GLM-4.7-Flash（無料・予備4.5）</option><option value="glm45">GLM-4.5-Flash（無料）</option><option value="cfglm">GLM-4.7-Flash（Cloudflare無料枠）</option></select>
 <p id="aiProviderStatus" class="small">Z.aiのGLMはAPIキー設定が必要です。Cloudflare無料枠のGLMはキー不要です。有料GLMには自動接続しません。</p>
+<div id="cfSavingPanel" hidden>
+<label><input id="cfSaving" type="checkbox" checked style="width:auto"> 無料枠節約モード</label>
+<p class="small">指示を短縮し、遠方NPCの外見を省略、思考の無効化を指定します。NPC自動画像は1ターン最大1枚。OFFで通常モードに戻せます。作品の記録は削除しません。</p>
+<p id="cfMeterStatus" class="small" aria-live="polite">本日の計測：まだありません。</p>
+<p class="small">この端末で取得したGLMのトークン数からの推計です。画像・他端末・失敗時の未報告消費は含まず、公式残量ではありません。Freeプラン維持が必要です。</p>
+</div>
 <button type="button" id="glmKeyCheck" class="secondary">GLM接続設定を確認（AI通信なし）</button>
 <p id="glmKeyCheckResult" class="small" aria-live="polite"></p>
 <button type="button" id="glmConnectTest" class="secondary">GLM接続テスト（1回の通信）</button>
@@ -202,8 +208,8 @@
 <script src="assets/v110/device.js?v=1140"></script>
 <script src="assets/v110/characters.js?v=1140"></script>
 <script src="assets/v102/world-engine.js?v=1140"></script>
-<script src="assets/v112/story-prompt.js?v=1140"></script>
-<script src="assets/v115/story-engine.js?v=1150"></script>
+<script src="assets/v116/story-prompt.js?v=1160"></script>
+<script src="assets/v116/story-engine.js?v=1160"></script>
 <script src="assets/v110/images.js?v=1140"></script>
 <script src="assets/v94/editor-images.js?v=1140"></script>
 <script src="assets/v111/storage-health.js?v=1140"></script>
