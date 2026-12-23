@@ -2,12 +2,15 @@
 // GLM model names are server-controlled: never accept an arbitrary model from the client.
 const GLM_MODELS=Object.freeze({glm:"glm-4.7-flash",glm45:"glm-4.5-flash",vision:"glm-4.6v-flash"});
 const inFlight=new Map();
+function glmKey(env){return typeof env.ZAI_API_KEY==="string"?env.ZAI_API_KEY.trim():"";}
+function glmKeyState(env){const key=glmKey(env);return !key?"missing":key==="ZAI_API_KEY"?"clipboard":"present";}
 async function glmReply(body,env,cors){
  const headers={...cors,"Content-Type":"application/json","Cache-Control":"no-store"};
- const fail=(status,error)=>new Response(JSON.stringify({error}),{status,headers});
+ const fail=(status,error,reason)=>new Response(JSON.stringify({error,...(reason?{reason}:{})}),{status,headers});
  const provider=body.provider;
  if(!Object.hasOwn(GLM_MODELS,provider))return fail(400,"Unsupported provider");
- if(!env.ZAI_API_KEY)return fail(424,"GLM API key not configured");
+ const keyState=glmKeyState(env);
+ if(keyState!=="present")return fail(424,"GLM API key not configured",keyState);
  if(typeof body.message!=="string"||!body.message.trim()||body.message.length>500000)return fail(400,"Invalid message");
  let content=body.message;
  if(provider==="vision"){
@@ -21,10 +24,10 @@ async function glmReply(body,env,cors){
  try{
   const payload={model:GLM_MODELS[provider],messages:[{role:"system",content:"必ず日本語で回答してください。ユーザーが指定した出力形式を厳守してください。"},{role:"user",content}],stream:false,max_tokens:provider==="vision"?1024:8192,temperature:0.7};
   if(provider==="glm")payload.thinking={type:"disabled"};
-  const upstream=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.ZAI_API_KEY},body:JSON.stringify(payload),signal:controller.signal});
+  const upstream=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+glmKey(env)},body:JSON.stringify(payload),signal:controller.signal});
   if(!upstream.ok){
    const status=upstream.status;
-   return fail([401,402,403].includes(status)?424:status===429?429:status>=500?502:status,"GLM request failed");
+   return fail([401,402,403].includes(status)?424:status===429?429:status>=500?502:status,"GLM request failed",({401:"auth",402:"balance",403:"permission"})[status]);
   }
   const data=await upstream.json(),choice=data?.choices?.[0],reply=choice?.message?.content;
   if(choice?.finish_reason==="length"||typeof reply!=="string"||!reply.trim())return fail(502,"Incomplete GLM response");
@@ -43,7 +46,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (request.method === "GET") {
-      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1,glmDiagnostics:1}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       return new Response("AI WORLD API Ready", { headers: cors });
     }
     if (request.method !== "POST") {
@@ -54,6 +57,7 @@ export default {
       if (!env.TEST_PASSWORD || body.password !== env.TEST_PASSWORD) {
         return new Response("Unauthorized", { status: 401, headers: cors });
       }
+      if(body.type==="glm-check"&&body.provider==="glm-check")return new Response(JSON.stringify({state:glmKeyState(env)}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       if (body.type === "portrait") {
         if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000) {
           return new Response("Invalid prompt", {status:400, headers:cors});
