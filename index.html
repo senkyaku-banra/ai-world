@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.11.4.2</title>
+<title>AI WORLD｜個人ワールド Ver.11.5</title>
 <link rel="stylesheet" href="assets/v9/style.css?v=1140">
 <link rel="stylesheet" href="assets/app/player-status.css?v=1140">
 <link rel="stylesheet" href="assets/v93/rpg.css?v=1140">
@@ -13,7 +13,7 @@
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.4.2</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.5</p></header>
 <p id="storageHealthHome" class="storage-health-notice" role="status" aria-live="polite" hidden></p><div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -37,9 +37,9 @@
 <button type="button" class="secondary" id="forgetPassword">保存したパスワードを解除</button>
 <p id="passwordStatus" class="small">自分専用の端末でのみ保存してください。</p>
 <label for="aiProvider">物語AI</label>
-<select id="aiProvider"><option value="gemini">Gemini（従来の設定）</option><option value="glm-auto">GLM-4.7-Flash（無料・予備4.5）</option><option value="glm45">GLM-4.5-Flash（無料）</option></select>
-<p id="aiProviderStatus" class="small">GLMはサーバーのAPIキー設定後に選択してください。有料GLMには接続しません。</p>
-<button type="button" id="glmKeyCheck" class="secondary">GLMキー設定を確認（AI通信なし）</button>
+<select id="aiProvider"><option value="gemini">Gemini（従来の設定）</option><option value="glm-auto">GLM-4.7-Flash（無料・予備4.5）</option><option value="glm45">GLM-4.5-Flash（無料）</option><option value="cfglm">GLM-4.7-Flash（Cloudflare無料枠）</option></select>
+<p id="aiProviderStatus" class="small">Z.aiのGLMはAPIキー設定が必要です。Cloudflare無料枠のGLMはキー不要です。有料GLMには自動接続しません。</p>
+<button type="button" id="glmKeyCheck" class="secondary">GLM接続設定を確認（AI通信なし）</button>
 <p id="glmKeyCheckResult" class="small" aria-live="polite"></p>
 <button type="button" id="glmConnectTest" class="secondary">GLM接続テスト（1回の通信）</button>
 <p class="small">短いテスト文だけを送ります。作品の記録は変更しません。</p>
@@ -203,7 +203,7 @@
 <script src="assets/v110/characters.js?v=1140"></script>
 <script src="assets/v102/world-engine.js?v=1140"></script>
 <script src="assets/v112/story-prompt.js?v=1140"></script>
-<script src="assets/v1142/story-engine.js?v=1142"></script>
+<script src="assets/v115/story-engine.js?v=1150"></script>
 <script src="assets/v110/images.js?v=1140"></script>
 <script src="assets/v94/editor-images.js?v=1140"></script>
 <script src="assets/v111/storage-health.js?v=1140"></script>

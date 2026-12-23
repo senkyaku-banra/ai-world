@@ -40,6 +40,35 @@ async function glmReply(body,env,cors){
  }catch(e){return fail(e?.name==="AbortError"?504:502,"GLM request unavailable",e?.name==="AbortError"?"timeout":"network");}
  finally{clearTimeout(timer);const next=(inFlight.get(provider)||1)-1;if(next>0)inFlight.set(provider,next);else inFlight.delete(provider);}
 }
+const CF_GLM_MODEL="@cf/zai-org/glm-4.7-flash";
+async function cfGlmReply(body,env,cors){
+ const headers={...cors,"Content-Type":"application/json","Cache-Control":"no-store"};
+ const fail=(status,reason,providerCode)=>new Response(JSON.stringify({error:"Cloudflare GLM request failed",reason,...(providerCode?{providerCode}:{})}),{status,headers});
+ if(body.cfFreePlan!==true)return fail(422,"cf_plan");
+ if(typeof env.AI?.run!=="function")return fail(503,"cf_unbound");
+ if(typeof body.message!=="string"||!body.message.trim()||body.message.length>500000)return fail(400,"invalid_message");
+ if(inFlight.get("cfglm"))return fail(429,"cf_busy");
+ inFlight.set("cfglm",1);
+ try{
+  const test=body.type==="glm-test";
+  const result=await env.AI.run(CF_GLM_MODEL,{messages:[{role:"system",content:"必ず日本語で回答してください。ユーザーが指定した出力形式を厳守してください。"},{role:"user",content:test?"日本語で「接続成功」とだけ返してください。":body.message}],stream:false,max_completion_tokens:test?1024:8192,temperature:0.7});
+  const choice=result?.choices?.[0];
+  if(choice?.finish_reason==="length")return fail(502,"length");
+  if(choice?.finish_reason==="content_filter")return fail(422,"filtered");
+  let reply=choice?.message?.content??result?.response;
+  if(typeof reply!=="string")return fail(502,"empty");
+  reply=reply.replace(/<think>[\s\S]*?<\/think>/gi,"").trim();
+  if(!reply||/<think>/i.test(reply))return fail(502,"reasoning_only");
+  return new Response(JSON.stringify({reply,model:CF_GLM_MODEL}),{headers});
+ }catch(e){
+  const message=String(e?.message||"");
+  const code=String(e?.code||"").match(/^(3036|3040|3007|3008)$/)?.[0]||message.match(/\b(3036|3040|3007|3008)\b/)?.[0];
+  if(code==="3036"||/neuron|quota/i.test(message))return fail(429,"cf_quota",code);
+  if(code==="3040"||/capacity|rate.limit/i.test(message))return fail(429,"cf_busy",code);
+  if(["3007","3008"].includes(code)||/timeout|timed out/i.test(message))return fail(504,"cf_timeout",code);
+  return fail(502,"cf_error",code);
+ }finally{inFlight.delete("cfglm");}
+}
 export default {
   async fetch(request, env) {
     const cors = {
@@ -51,7 +80,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (request.method === "GET") {
-      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1,glmDiagnostics:2}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1,glmDiagnostics:2,cfGlm:1}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       return new Response("AI WORLD API Ready", { headers: cors });
     }
     if (request.method !== "POST") {
@@ -62,6 +91,7 @@ export default {
       if (!env.TEST_PASSWORD || body.password !== env.TEST_PASSWORD) {
         return new Response("Unauthorized", { status: 401, headers: cors });
       }
+      if(body.type==="cfglm-check"&&body.provider==="cfglm-check")return new Response(JSON.stringify({state:typeof env.AI?.run==="function"?"present":"missing"}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       if(body.type==="glm-check"&&body.provider==="glm-check")return new Response(JSON.stringify({state:glmKeyState(env)}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       if (body.type === "portrait") {
         if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000) {
@@ -83,6 +113,7 @@ export default {
         if (!image?.image) return new Response("Image unavailable", {status:502, headers:cors});
         return new Response(JSON.stringify({image:image.image}), {headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       }
+      if(body.provider==="cfglm")return cfGlmReply(body,env,cors);
       if(body.provider!==undefined&&body.provider!=="gemini")return glmReply(body,env,cors);
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
