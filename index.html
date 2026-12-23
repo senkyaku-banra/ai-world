@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.11.4.1</title>
+<title>AI WORLD｜個人ワールド Ver.11.4.2</title>
 <link rel="stylesheet" href="assets/v9/style.css?v=1140">
 <link rel="stylesheet" href="assets/app/player-status.css?v=1140">
 <link rel="stylesheet" href="assets/v93/rpg.css?v=1140">
@@ -13,7 +13,7 @@
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.4.1</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.4.2</p></header>
 <p id="storageHealthHome" class="storage-health-notice" role="status" aria-live="polite" hidden></p><div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -41,6 +41,9 @@
 <p id="aiProviderStatus" class="small">GLMはサーバーのAPIキー設定後に選択してください。有料GLMには接続しません。</p>
 <button type="button" id="glmKeyCheck" class="secondary">GLMキー設定を確認（AI通信なし）</button>
 <p id="glmKeyCheckResult" class="small" aria-live="polite"></p>
+<button type="button" id="glmConnectTest" class="secondary">GLM接続テスト（1回の通信）</button>
+<p class="small">短いテスト文だけを送ります。作品の記録は変更しません。</p>
+<p id="glmConnectResult" class="small" aria-live="polite"></p>
 <details><summary>画像認識（無料GLM・任意）</summary>
 <p class="small">選んだ画像をZ.aiに送信します。物語や端末の記録は変更しません。1回のAI通信に含みます。</p>
 <input id="glmVisionFile" type="file" accept="image/jpeg,image/png,image/webp">
@@ -200,7 +203,7 @@
 <script src="assets/v110/characters.js?v=1140"></script>
 <script src="assets/v102/world-engine.js?v=1140"></script>
 <script src="assets/v112/story-prompt.js?v=1140"></script>
-<script src="assets/v1141/story-engine.js?v=1141"></script>
+<script src="assets/v1142/story-engine.js?v=1142"></script>
 <script src="assets/v110/images.js?v=1140"></script>
 <script src="assets/v94/editor-images.js?v=1140"></script>
 <script src="assets/v111/storage-health.js?v=1140"></script>

@@ -6,13 +6,14 @@ function glmKey(env){return typeof env.ZAI_API_KEY==="string"?env.ZAI_API_KEY.tr
 function glmKeyState(env){const key=glmKey(env);return !key?"missing":key==="ZAI_API_KEY"?"clipboard":"present";}
 async function glmReply(body,env,cors){
  const headers={...cors,"Content-Type":"application/json","Cache-Control":"no-store"};
- const fail=(status,error,reason)=>new Response(JSON.stringify({error,...(reason?{reason}:{})}),{status,headers});
+ const fail=(status,error,reason,upstreamStatus,providerCode)=>new Response(JSON.stringify({error,...(reason?{reason}:{}),...(upstreamStatus?{upstreamStatus}:{}),...(providerCode?{providerCode}:{})}),{status,headers});
  const provider=body.provider;
  if(!Object.hasOwn(GLM_MODELS,provider))return fail(400,"Unsupported provider");
  const keyState=glmKeyState(env);
  if(keyState!=="present")return fail(424,"GLM API key not configured",keyState);
  if(typeof body.message!=="string"||!body.message.trim()||body.message.length>500000)return fail(400,"Invalid message");
- let content=body.message;
+ const test=body.type==="glm-test"&&provider!=="vision";
+ let content=test?"日本語で「接続成功」とだけ返してください。":body.message;
  if(provider==="vision"){
   if(typeof body.image!=="string"||body.image.length>1450000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(body.image))return fail(400,"Invalid image");
   content=[{type:"image_url",image_url:{url:body.image}},{type:"text",text:body.message}];
@@ -20,19 +21,23 @@ async function glmReply(body,env,cors){
  const active=inFlight.get(provider)||0, limit=provider==="glm45"?2:1;
  if(active>=limit)return fail(429,"Model busy");
  inFlight.set(provider,active+1);
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),42000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),test?25000:65000);
  try{
-  const payload={model:GLM_MODELS[provider],messages:[{role:"system",content:"必ず日本語で回答してください。ユーザーが指定した出力形式を厳守してください。"},{role:"user",content}],stream:false,max_tokens:provider==="vision"?1024:8192,temperature:0.7};
-  if(provider==="glm")payload.thinking={type:"disabled"};
+  const payload={model:GLM_MODELS[provider],messages:[{role:"system",content:"必ず日本語で回答してください。ユーザーが指定した出力形式を厳守してください。"},{role:"user",content}],stream:false,max_tokens:test?256:provider==="vision"?1024:8192,temperature:0.7};
+  if(provider==="glm"||provider==="glm45")payload.thinking={type:"disabled"};
   const upstream=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+glmKey(env)},body:JSON.stringify(payload),signal:controller.signal});
   if(!upstream.ok){
    const status=upstream.status;
-   return fail([401,402,403].includes(status)?424:status===429?429:status>=500?502:status,"GLM request failed",({401:"auth",402:"balance",403:"permission"})[status]);
+   let providerCode;try{const err=await upstream.json();const c=String(err?.error?.code??err?.code??"");if(/^\d{3,6}$/.test(c))providerCode=c;}catch(e){}
+   return fail([401,402,403].includes(status)?424:status===429?429:status>=500?502:status,"GLM request failed",({401:"auth",402:"balance",403:"permission",429:"rate"})[status]||"upstream",status,providerCode);
   }
-  const data=await upstream.json(),choice=data?.choices?.[0],reply=choice?.message?.content;
-  if(choice?.finish_reason==="length"||typeof reply!=="string"||!reply.trim())return fail(502,"Incomplete GLM response");
+  let data;try{data=await upstream.json();}catch(e){return fail(502,"Invalid GLM response","bad_json");}
+  const choice=data?.choices?.[0],reply=choice?.message?.content;
+  if(choice?.finish_reason==="length")return fail(502,"Incomplete GLM response","length");
+  if(choice?.finish_reason==="content_filter")return fail(422,"GLM response filtered","filtered");
+  if(typeof reply!=="string"||!reply.trim())return fail(502,"Empty GLM response",choice?.message?.reasoning_content?"reasoning_only":"empty");
   return new Response(JSON.stringify({reply,model:GLM_MODELS[provider]}),{headers});
- }catch(e){return fail(e?.name==="AbortError"?504:502,"GLM request unavailable");}
+ }catch(e){return fail(e?.name==="AbortError"?504:502,"GLM request unavailable",e?.name==="AbortError"?"timeout":"network");}
  finally{clearTimeout(timer);const next=(inFlight.get(provider)||1)-1;if(next>0)inFlight.set(provider,next);else inFlight.delete(provider);}
 }
 export default {
@@ -46,7 +51,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (request.method === "GET") {
-      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1,glmDiagnostics:1}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1,glmDiagnostics:2}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       return new Response("AI WORLD API Ready", { headers: cors });
     }
     if (request.method !== "POST") {
