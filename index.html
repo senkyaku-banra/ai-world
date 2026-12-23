@@ -4,16 +4,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.11.3</title>
-<link rel="stylesheet" href="assets/v9/style.css?v=1130">
-<link rel="stylesheet" href="assets/app/player-status.css?v=1130">
-<link rel="stylesheet" href="assets/v93/rpg.css?v=1130">
+<title>AI WORLD｜個人ワールド Ver.11.4</title>
+<link rel="stylesheet" href="assets/v9/style.css?v=1140">
+<link rel="stylesheet" href="assets/app/player-status.css?v=1140">
+<link rel="stylesheet" href="assets/v93/rpg.css?v=1140">
 <style>.storage-health-notice{margin:.4rem 0;padding:.6rem .75rem;border:1px solid #d3a05b;border-radius:.65rem;background:#352b24;color:#ffdfb0;font-size:var(--small-font,.9rem);line-height:1.45}.storage-health-notice[hidden]{display:none}body.playing #storageHealthHome{display:none}</style>
 </head>
 <body>
 <main>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.3</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.11.4</p></header>
 <p id="storageHealthHome" class="storage-health-notice" role="status" aria-live="polite" hidden></p><div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -36,10 +36,18 @@
 <button type="button" class="secondary" id="rememberPassword">パスワードを保存・変更</button>
 <button type="button" class="secondary" id="forgetPassword">保存したパスワードを解除</button>
 <p id="passwordStatus" class="small">自分専用の端末でのみ保存してください。</p>
+<label for="aiProvider">物語AI</label>
+<select id="aiProvider"><option value="gemini">Gemini（従来の設定）</option><option value="glm-auto">GLM-4.7-Flash（無料・予備4.5）</option><option value="glm45">GLM-4.5-Flash（無料）</option></select>
+<p id="aiProviderStatus" class="small">GLMはサーバーのAPIキー設定後に選択してください。有料GLMには接続しません。</p>
+<details><summary>画像認識（無料GLM・任意）</summary>
+<p class="small">選んだ画像をZ.aiに送信します。物語や端末の記録は変更しません。1回のAI通信に含みます。</p>
+<input id="glmVisionFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button type="button" id="glmVisionSend" class="secondary">画像を読み取る</button>
+<p id="glmVisionResult" class="small" style="white-space:pre-wrap" aria-live="polite"></p></details>
 <label>1日の送信上限</label>
 <input id="dailyLimit" type="number" min="1" max="1000" value="500">
 <button onclick="saveLimit()">上限を保存</button>
-<p class="small">独自の送信上限です。Gemini公式の残量ではありません。再通信も送信回数に含まれます。</p>
+<p class="small">独自の送信上限です。AI提供元の公式残量ではありません。再通信も送信回数に含まれます。</p>
 </details>
 </div>
 
@@ -172,29 +180,29 @@
 <input id="manualImageZipFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 </main>
 
-<script src="assets/v9/core.js?v=1130"></script>
-<script src="assets/v9/social-data.js?v=1130"></script>
-<script src="assets/v110/phone.js?v=1130"></script>
-<script src="assets/v91/appraisal.js?v=1130"></script>
-<script src="assets/v1012/rpg.js?v=1130"></script>
-<script src="assets/v113/local-assets.js?v=1130"></script>
-<script src="assets/v112/exchange.js?v=1130"></script>
-<script src="assets/v112/extras.js?v=1130"></script>
-<script src="assets/v111/storage.js?v=1130"></script>
-<script src="assets/v110/navigation.js?v=1130"></script>
-<script src="assets/v95/story-view.js?v=1130"></script>
-<script src="assets/v110/social-view.js?v=1130"></script>
-<script src="assets/v110/local-refresh.js?v=1130"></script>
-<script src="assets/v1013/player-status.js?v=1130"></script>
-<script src="assets/v110/device.js?v=1130"></script>
-<script src="assets/v110/characters.js?v=1130"></script>
-<script src="assets/v102/world-engine.js?v=1130"></script>
-<script src="assets/v112/story-prompt.js?v=1130"></script>
-<script src="assets/v113/story-engine.js?v=1130"></script>
-<script src="assets/v110/images.js?v=1130"></script>
-<script src="assets/v94/editor-images.js?v=1130"></script>
-<script src="assets/v111/storage-health.js?v=1130"></script>
-<script src="assets/v110/startup.js?v=1130"></script>
+<script src="assets/v9/core.js?v=1140"></script>
+<script src="assets/v9/social-data.js?v=1140"></script>
+<script src="assets/v110/phone.js?v=1140"></script>
+<script src="assets/v91/appraisal.js?v=1140"></script>
+<script src="assets/v1012/rpg.js?v=1140"></script>
+<script src="assets/v113/local-assets.js?v=1140"></script>
+<script src="assets/v112/exchange.js?v=1140"></script>
+<script src="assets/v112/extras.js?v=1140"></script>
+<script src="assets/v111/storage.js?v=1140"></script>
+<script src="assets/v110/navigation.js?v=1140"></script>
+<script src="assets/v95/story-view.js?v=1140"></script>
+<script src="assets/v110/social-view.js?v=1140"></script>
+<script src="assets/v110/local-refresh.js?v=1140"></script>
+<script src="assets/v1013/player-status.js?v=1140"></script>
+<script src="assets/v110/device.js?v=1140"></script>
+<script src="assets/v110/characters.js?v=1140"></script>
+<script src="assets/v102/world-engine.js?v=1140"></script>
+<script src="assets/v112/story-prompt.js?v=1140"></script>
+<script src="assets/v114/story-engine.js?v=1140"></script>
+<script src="assets/v110/images.js?v=1140"></script>
+<script src="assets/v94/editor-images.js?v=1140"></script>
+<script src="assets/v111/storage-health.js?v=1140"></script>
+<script src="assets/v110/startup.js?v=1140"></script>
 </body>
 </html>
 

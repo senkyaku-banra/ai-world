@@ -1,4 +1,37 @@
 // GitHub automatic deployment test
+// GLM model names are server-controlled: never accept an arbitrary model from the client.
+const GLM_MODELS=Object.freeze({glm:"glm-4.7-flash",glm45:"glm-4.5-flash",vision:"glm-4.6v-flash"});
+const inFlight=new Map();
+async function glmReply(body,env,cors){
+ const headers={...cors,"Content-Type":"application/json","Cache-Control":"no-store"};
+ const fail=(status,error)=>new Response(JSON.stringify({error}),{status,headers});
+ const provider=body.provider;
+ if(!Object.hasOwn(GLM_MODELS,provider))return fail(400,"Unsupported provider");
+ if(!env.ZAI_API_KEY)return fail(424,"GLM API key not configured");
+ if(typeof body.message!=="string"||!body.message.trim()||body.message.length>500000)return fail(400,"Invalid message");
+ let content=body.message;
+ if(provider==="vision"){
+  if(typeof body.image!=="string"||body.image.length>1450000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(body.image))return fail(400,"Invalid image");
+  content=[{type:"image_url",image_url:{url:body.image}},{type:"text",text:body.message}];
+ }
+ const active=inFlight.get(provider)||0, limit=provider==="glm45"?2:1;
+ if(active>=limit)return fail(429,"Model busy");
+ inFlight.set(provider,active+1);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),42000);
+ try{
+  const payload={model:GLM_MODELS[provider],messages:[{role:"system",content:"必ず日本語で回答してください。ユーザーが指定した出力形式を厳守してください。"},{role:"user",content}],stream:false,max_tokens:provider==="vision"?1024:8192,temperature:0.7};
+  if(provider==="glm")payload.thinking={type:"disabled"};
+  const upstream=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.ZAI_API_KEY},body:JSON.stringify(payload),signal:controller.signal});
+  if(!upstream.ok){
+   const status=upstream.status;
+   return fail([401,402,403].includes(status)?424:status===429?429:status>=500?502:status,"GLM request failed");
+  }
+  const data=await upstream.json(),choice=data?.choices?.[0],reply=choice?.message?.content;
+  if(choice?.finish_reason==="length"||typeof reply!=="string"||!reply.trim())return fail(502,"Incomplete GLM response");
+  return new Response(JSON.stringify({reply,model:GLM_MODELS[provider]}),{headers});
+ }catch(e){return fail(e?.name==="AbortError"?504:502,"GLM request unavailable");}
+ finally{clearTimeout(timer);const next=(inFlight.get(provider)||1)-1;if(next>0)inFlight.set(provider,next);else inFlight.delete(provider);}
+}
 export default {
   async fetch(request, env) {
     const cors = {
@@ -10,6 +43,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (request.method === "GET") {
+      if(new URL(request.url).searchParams.get("capabilities")==="1")return new Response(JSON.stringify({glmProtocol:1}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       return new Response("AI WORLD API Ready", { headers: cors });
     }
     if (request.method !== "POST") {
@@ -40,6 +74,7 @@ export default {
         if (!image?.image) return new Response("Image unavailable", {status:502, headers:cors});
         return new Response(JSON.stringify({image:image.image}), {headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
       }
+      if(body.provider!==undefined&&body.provider!=="gemini")return glmReply(body,env,cors);
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
