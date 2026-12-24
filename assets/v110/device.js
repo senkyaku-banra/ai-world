@@ -25,6 +25,7 @@ const label=document.createElement("span");label.textContent=item.label;card.app
 }
 function renderDevice(w){
 const past=countTurns(w.history);
+syncGachaWork(w);
 $("deviceTurn").textContent="ターン "+past;
 $("devicePlace").textContent=w.scene.place||"場所未確定";
 $("deviceDate").textContent=[w.scene.date,w.scene.time,w.scene.season].filter(Boolean).join(" ・ ")||"日時未確定";
@@ -82,6 +83,7 @@ return old?{...n,portrait:old.portrait,expressions:old.expressions,portraitAttem
 });
 Object.assign(out,state,{history:w.history.slice(0,cp.historyLength),draft:cp.action,setting:cp.setting});
 out.info.npcs=filterArchivedNpcs(out,out.info.npcs);
+applyGachaClock(out);
 return out;
 }
 async function replaceCurrent(old,next){
@@ -145,6 +147,7 @@ async function loadSlot(i){
 const w=current(),slot=w?.slots[i];if(!slot||busy||storageBlocked)return;
 if(!confirm("このスロットをロードしますか？ 現在の進行は置き換わります。"))return;
 const next={...clone(w),...clone(slot.state),setting:slot.setting,undo:[]};
+applyGachaClock(next);
 next.info.npcs=filterArchivedNpcs(next,next.info.npcs);
 if(await replaceCurrent(w,next)){syncGame(next);status("スロット "+(i+1)+" をロードしました。");}
 }
@@ -324,10 +327,11 @@ if(!w)return;
 const backup=clone(w);
 
 w.history="";
+w.gacha=resetGacha(w.gacha);
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
-w.scene=cleanScene();w.rpg=cleanRpg();w.extras=cleanExtras();w.choices=[];w.socialPosts=[];w.phone=cleanPhone();w.appraisals=[];w.dialogueMoods=[];w.undo=[];w.revisionNote="";w.lastActive=0;
+w.scene=cleanScene();applyGachaClock(w);w.rpg=cleanRpg();w.extras=cleanExtras();w.choices=[];w.socialPosts=[];w.phone=cleanPhone();w.appraisals=[];w.dialogueMoods=[];w.undo=[];w.revisionNote="";w.lastActive=0;
 
 if(!await persist()){
 Object.assign(w,backup);

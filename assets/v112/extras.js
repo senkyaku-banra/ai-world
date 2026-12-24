@@ -208,6 +208,7 @@ async function executeShopTrade(shopKey,itemName,direction){
   const next=clone(w),action=SHOP_ACTION+shop.name+"で"+item.name+" × "+qty+"を"+verb,story=shop.name+"で"+item.name+"を"+qty+"個、合計"+total+" "+item.currency+"で"+verb+"した。";
   const safe=s=>s.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
   next.rpg=rpg;next.extras=extras;next.history+="\n\n【あなた】\n"+safe(action)+"\n\n【物語】\n"+safe(story);
+  applyGachaClock(next,true);
   const lines=shopAssetLines(rpg);next.scene.inventory=("所持金："+lines.wallet+"／所持品："+lines.bag).slice(0,1300);
   const oldPlayer=str(next.info.player).split("\n").filter(l=>!/^(?:所持金|所持品)[：:]/.test(l)).join("\n");next.info.player=[oldPlayer,"所持金："+lines.wallet,"所持品："+lines.bag].filter(Boolean).join("\n");
   next.undo=[...w.undo,{...snapshot(w),historyLength:w.history.length,action,setting:w.setting}].slice(-UNDO_LIMIT);next.choices=[];next.draft=$("action").value;next.lastActive=Date.now();

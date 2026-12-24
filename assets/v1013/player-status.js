@@ -75,6 +75,8 @@ function mergePlayerStatus(previous,incoming){
 }
 function renderPlayerCards(w){
  const panel=$("playerInfo"),raw=str(w.info?.player),data=playerCardData(raw);
+ const gacha=cleanGacha(w.gacha);
+ for(const s of [...gacha.skills].reverse()){data.skills=data.skills.filter(v=>gachaKey(v.name)!==gachaKey(s.name));data.skills.unshift({name:s.name,detail:s.detail,kind:s.rarity+" ・ ガチャ",rarity:s.rarity});}
  panel.replaceChildren();
  const refresh=makeButton("↻ 主人公を更新（通信なし）","secondary",refreshLocalPlayer);refresh.disabled=busy||storageBlocked;panel.appendChild(refresh);
  const el=(tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=value;return node;};
@@ -93,6 +95,7 @@ function renderPlayerCards(w){
  const grid=el("div","player-skill-grid");
  for(const skill of data.skills){
   const card=el("article","player-skill-card"),icon=el("span","player-skill-icon","✦"),body=el("div","player-skill-body");
+  if(skill.rarity){card.classList.add("gacha-skill");card.dataset.rarity=skill.rarity;}
   icon.setAttribute("aria-hidden","true");
   body.append(el("span","player-skill-kind",skill.kind),el("strong","player-skill-name",skill.name));
   if(skill.detail)body.appendChild(el("p","player-skill-detail",skill.detail));

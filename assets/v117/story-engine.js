@@ -233,13 +233,14 @@ const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた�
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
 const appraisalCount=appendAppraisals(base,next,result,action);
 next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),format:3,lines:matchDialogueMoods(escapedStory,result.dialogueMoods,storyNpcList(next))}],countTurns(next.history));
+const gachaReward=applyGachaClock(next,!regenerate);
 next.draft=regenerate?$("action").value:"";
 next.revisionNote=turn.protectedAssets?"前回は価格確認のみ。購入・支払い・装備変更は確定していない。確定済み資産を優先し、誤った取引描写を次回に引き継がない。":partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";
 next.lastActive=Date.now();
 next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
 if(!await replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
 syncGame(next);
-status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":"")+(newlyRegisteredPlans.length?" ／ 図鑑登録："+newlyRegisteredPlans.join("・"):"")+(rpgSkipped?" ／ 所持品等の不整合を検知：以前の記録を保持":"")+(walletMismatch?" ／ 所持金の記述と端末に差異あり：端末の「情報を更新（通信なし）」で確認してください。":"")+(turn.protectedAssets?" ／ 価格確認のみ：取引・資産変更を確定せず以前の記録を保持":""));
+status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(gachaReward?" ／ ガチャチケット +"+gachaReward+"枚":"")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":"")+(newlyRegisteredPlans.length?" ／ 図鑑登録："+newlyRegisteredPlans.join("・"):"")+(rpgSkipped?" ／ 所持品等の不整合を検知：以前の記録を保持":"")+(walletMismatch?" ／ 所持金の記述と端末に差異あり：端末の「情報を更新（通信なし）」で確認してください。":"")+(turn.protectedAssets?" ／ 価格確認のみ：取引・資産変更を確定せず以前の記録を保持":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const candidates=autoPortraitCandidates(w,next,namedNpcUpdates,result.story);

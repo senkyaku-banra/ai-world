@@ -185,7 +185,7 @@ appraisals:cleanAppraisals(raw?.appraisals,includeHistory?countTurns(raw?.histor
 dialogueMoods:cleanDialogueMoods(raw?.dialogueMoods,includeHistory?countTurns(raw?.history):Infinity),
 revisionNote:trimField(raw?.revisionNote,1600),lastActive:Number.isFinite(raw?.lastActive)?Math.max(0,raw.lastActive):0
 };
-if(includeHistory){state.history=str(raw?.history);state.draft=str(raw?.draft);}
+if(includeHistory){state.history=str(raw?.history);state.draft=str(raw?.draft);if(raw?.gacha)state.gacha=cleanGacha(raw.gacha);}
 return state;
 }
 function cleanUndo(raw,history){
@@ -228,6 +228,7 @@ backgrounds:cleanBackgrounds(w.backgrounds),
 manualImages:cleanManualImages(w.manualImages),
 revisionNote:trimField(w.revisionNote,1600),
 lastActive:Number.isFinite(w.lastActive)?Math.max(0,w.lastActive):0,
+gacha:cleanGacha(w.gacha),
 autonomous:w.autonomous===true
 };
 }

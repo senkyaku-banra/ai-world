@@ -1,5 +1,5 @@
 const GAME_TABS=["Story","Terminal","Social"];
-const DEVICE_APPS=["Phone","Appraisal","People","Plans","Relations","Assets","Shops","Exchange","Player","Party","World","Quest","Memory","Records","Album","Settings"];
+const DEVICE_APPS=["Phone","Appraisal","People","Plans","Relations","Assets","Shops","Exchange","Gacha","Player","Party","World","Quest","Memory","Records","Album","Settings"];
 let activeGameTab="Story";
 let phoneScale=1;
 let viewportHoldUntil=0,restingHeight=0,restingWidth=0,restingLayoutWidth=0,restingScale=1;
@@ -114,6 +114,7 @@ if(app===name)pane.scrollTop=0;
 if(name==="Story"){
 const story=$("story");story.scrollTop=story.scrollHeight;resizeComposer();
 }else if(name==="Social"){const feed=$("paneSocial");feed.scrollTop=0;if(current())renderSocial(current(),true);}
+if(name==="Gacha"&&current()){if(!current().gacha?.enabled)return selectGameTab("Terminal");renderGacha(current());}
 if(name==="Phone"&&current())renderPhone(current());
 if(name==="Appraisal"&&current())renderAppraisals(current());
 if(name==="Plans"&&current())renderPlanPanel("game",current());
@@ -240,6 +241,8 @@ $("editorTitle").textContent=w?"作品を編集":"新しい作品";
 $("titleInput").value=w?.title||"";
 $("description").value=w?.description||"";
 $("settingInput").value=w?.setting||"";
+$("editorGachaEnabled").checked=!!w?.gacha?.enabled;
+$("editorGachaUr").checked=!!w?.gacha?.urOnly;
 $("imageInput").value="";
 
 cover=w?.cover||"";
@@ -339,11 +342,13 @@ id:old?.id||uid(),
 title,
 description:$("description").value,
 setting:$("settingInput").value,
+gacha:configureGacha(old?.gacha,$("editorGachaEnabled").checked,$("editorGachaUr").checked,old?.history),
 plannedNpcs:editorPlanDraft,
 manualImages:editorManualDraft,
 cover
 });
 
+applyGachaClock(work);
 const backup=db.works.slice();
 
 if(old){
@@ -371,6 +376,7 @@ db.works.push({
 id:uid(),
 title:w.title+"（コピー）",
 history:"",
+gacha:resetGacha(w.gacha),
 memory:"",
 draft:"",
 info:emptyInfo(),

@@ -83,6 +83,7 @@ ${w.title}
 
 【世界設定】
 ${w.setting}
+${gachaStoryContext(w)}
 
 【長期記憶】
 ${w.memory}
