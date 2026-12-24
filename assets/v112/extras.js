@@ -208,6 +208,8 @@ async function executeShopTrade(shopKey,itemName,direction){
   const next=clone(w),action=SHOP_ACTION+shop.name+"で"+item.name+" × "+qty+"を"+verb,story=shop.name+"で"+item.name+"を"+qty+"個、合計"+total+" "+item.currency+"で"+verb+"した。";
   const safe=s=>s.replace(/【あなた】/g,"［あなた］").replace(/【物語】/g,"［物語］");
   next.rpg=rpg;next.extras=extras;next.history+="\n\n【あなた】\n"+safe(action)+"\n\n【物語】\n"+safe(story);
+  // Local shop operations are not submitted story comments; keep the fixed interval unchanged.
+  if(cleanTimeFlow(w.timeFlow).started){const flow=cleanTimeFlow(w.timeFlow),pos=Math.max(0,countTurns(w.history)-flow.anchor);flow.steps=flow.steps.slice(0,pos);while(flow.steps.length<pos)flow.steps.push(2);flow.steps.push(0);next.timeFlow=flow;}
   applyGachaClock(next,true);
   const lines=shopAssetLines(rpg);next.scene.inventory=("所持金："+lines.wallet+"／所持品："+lines.bag).slice(0,1300);
   const oldPlayer=str(next.info.player).split("\n").filter(l=>!/^(?:所持金|所持品)[：:]/.test(l)).join("\n");next.info.player=[oldPlayer,"所持金："+lines.wallet,"所持品："+lines.bag].filter(Boolean).join("\n");

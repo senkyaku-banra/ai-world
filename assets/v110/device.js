@@ -26,6 +26,7 @@ const label=document.createElement("span");label.textContent=item.label;card.app
 function renderDevice(w){
 const past=countTurns(w.history);
 syncGachaWork(w);
+renderTimeFlow(w);
 $("deviceTurn").textContent="ターン "+past;
 $("devicePlace").textContent=w.scene.place||"場所未確定";
 $("deviceDate").textContent=[w.scene.date,w.scene.time,w.scene.season].filter(Boolean).join(" ・ ")||"日時未確定";
@@ -162,7 +163,8 @@ w.draft=$("action").value;storeDraftJournal(w);
 }
 async function advanceWorld(){
 if(busy||storageBlocked)return;
-const value=prompt("どのくらい時間を進めますか？（例：30分、翌朝、3日）","1時間");
+const flow=cleanTimeFlow(current()?.timeFlow);
+const value=flow.mode!=="normal"?TIME_MODES[flow.mode].label:prompt("どのくらい時間を進めますか？（例：30分、翌朝、3日）","1時間");
 if(value===null||!value.trim())return;
 if($("action").value.trim()&&!confirm("入力中の行動を時間経過に置き換えますか？"))return;
 $("action").value="時間を進める："+value.trim().slice(0,120)+"。私の意思や行動は決めず、周囲とNPCの変化を描写して。";
@@ -327,7 +329,7 @@ if(!w)return;
 const backup=clone(w);
 
 w.history="";
-w.gacha=resetGacha(w.gacha);
+w.gacha=resetGacha(w.gacha);w.timeFlow=resetTimeFlow(w.timeFlow);
 w.memory="";
 w.draft="";
 w.info=emptyInfo();

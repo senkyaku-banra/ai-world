@@ -587,3 +587,14 @@ body.touch-composer.phone-composing .phone-call-log{max-height:7rem}
 .speaker[data-dialogue-color="1"]{--speaker-accent:#ffe194;--speaker-border:#9c8650;--speaker-bg:#302b21}
 .speaker[data-dialogue-color="2"]{--speaker-accent:#a9edb0;--speaker-border:#578961;--speaker-bg:#213127}
 .speaker[data-dialogue-color] p{color:var(--speaker-accent)}
+
+/* Expanded NPC and companion dialogue palette, fixed per speaker. */
+.speaker[data-dialogue-color="3"]{--speaker-accent:#ffb6d2;--speaker-border:#a66b84;--speaker-bg:#322333}
+.speaker[data-dialogue-color="4"]{--speaker-accent:#d2adff;--speaker-border:#8266a3;--speaker-bg:#282137}
+.speaker[data-dialogue-color="5"]{--speaker-accent:#ffba8a;--speaker-border:#ab765e;--speaker-bg:#342822}
+.speaker[data-dialogue-color="6"]{--speaker-accent:#8ce6e8;--speaker-border:#568e9b;--speaker-bg:#1c3038}
+.speaker[data-dialogue-color="7"]{--speaker-accent:#ffaaa8;--speaker-border:#ac656e;--speaker-bg:#35262d}
+.speaker[data-dialogue-color="8"]{--speaker-accent:#aab8ff;--speaker-border:#637eb2;--speaker-bg:#232b3c}
+.speaker[data-dialogue-color="9"]{--speaker-accent:#a4f2d0;--speaker-border:#518f7c;--speaker-bg:#1d332e}
+.speaker[data-dialogue-color="10"]{--speaker-accent:#ffd1a6;--speaker-border:#a18055;--speaker-bg:#322a23}
+.speaker[data-dialogue-color="11"]{--speaker-accent:#f3b5f6;--speaker-border:#95649c;--speaker-bg:#32243b}

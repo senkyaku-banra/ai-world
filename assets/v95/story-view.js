@@ -7,8 +7,8 @@ if(last<history.length)parts.push({story:history.slice(last)});
 return parts;
 }
 function avatarFor(n){return npcImageFor(n,"通常");}
-// Three readable dialogue colors, assigned in first-speaking order per story.
-function dialogueColor(name,colors){const key=npcKey(name);if(!colors.has(key))colors.set(key,colors.size%3);return colors.get(key);}
+// Twelve readable dialogue colors, assigned in first-speaking order per story.
+function dialogueColor(name,colors){const key=npcKey(name);if(!colors.has(key))colors.set(key,colors.size%12);return colors.get(key);}
 function speakerTone(name){
 let hash=2166136261;
 for(const c of npcKey(name)){hash=Math.imul(hash^c.codePointAt(0),16777619);}

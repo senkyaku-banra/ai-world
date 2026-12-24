@@ -13,22 +13,22 @@ function cleanGacha(raw={}){
  }
  return {enabled:raw.enabled===true,urOnly:raw.urOnly===true,started:raw.started===true||raw.enabled===true,tickets:gachaInt(raw.tickets),startTurn:gachaInt(raw.startTurn),rewardDay:gachaInt(raw.rewardDay),skills};
 }
-function configureGacha(raw,enabled,urOnly,history){
+function configureGacha(raw,enabled,urOnly,history,timeFlow){
  const g=cleanGacha(raw);
  if(enabled&&!g.started){g.started=true;g.tickets=1;g.startTurn=countTurns(history);g.rewardDay=0;}
- if(enabled&&!g.enabled&&g.started)g.rewardDay=Math.max(g.rewardDay,Math.floor(Math.max(0,countTurns(history)-g.startTurn)/3));
+ if(enabled&&!g.enabled&&g.started)g.rewardDay=Math.max(g.rewardDay,Math.floor(Math.max(0,timeTicksAt({history,timeFlow})-timeTicksAt({history,timeFlow},g.startTurn))/6));
  g.enabled=!!enabled;g.urOnly=!!urOnly;return g;
 }
 function resetGacha(raw){
  const g=cleanGacha(raw);
  return configureGacha({},g.enabled,g.urOnly,"");
 }
-function gachaClock(w,offset=0){
- const g=cleanGacha(w.gacha),turn=Math.max(0,countTurns(w.history)-g.startTurn+offset);
- return {day:Math.floor(turn/3)+1,phase:GACHA_PHASES[turn%3]};
+function gachaClock(w,offset=0,regenerate=false){
+ const g=cleanGacha(w.gacha),ticks=timeTicksAt(w)-timeTicksAt(w,g.startTurn)+(offset?timeStep(w,regenerate):0);
+ return clockForTicks(ticks);
 }
 function applyGachaClock(w,reward=false){
- const g=cleanGacha(w.gacha);if(!g.enabled)return 0;
+ const g=cleanGacha(w.gacha);if(!g.enabled){applyFixedTime(w);return 0;}
  const clock=gachaClock(w),earned=reward?Math.max(0,clock.day-1-g.rewardDay):0;
  if(earned){g.tickets+=earned;g.rewardDay=clock.day-1;}
  w.gacha=g;w.scene.time=clock.phase;w.scene.date=clock.day+"日目";
@@ -38,10 +38,10 @@ function rollGachaRarity(urOnly,random=Math.random){
  if(urOnly)return "UR";
  let v=random()*100;for(const [rarity,weight] of GACHA_RATES){v-=weight;if(v<0)return rarity;}return "UR";
 }
-function gachaStoryContext(w){
+function gachaStoryContext(w,regenerate=false){
  const g=cleanGacha(w.gacha);if(!g.enabled&&!g.skills.length)return "";
- const clock=gachaClock(w),next=gachaClock(w,1);
- return "\n【端末の確定ガチャ記録】\n"+(g.enabled?"現在は"+clock.day+"日目・"+clock.phase+"。今回の行動終了後は"+next.day+"日目・"+next.phase+"。scene.date/timeをこの進行に合わせる。端末だけがガチャ抽選・チケット管理を行う。物語側で抽選、チケット付与、取得済み能力の消去・変更をしない。\n":"")+"以下の習得済み能力は既に使用可能。内容を保持し、プレイヤーが使うときに効果を反映する。\n"+JSON.stringify(g.skills.map(({name,detail,rarity})=>({name,detail,rarity})))+"\n";
+ const clock=gachaClock(w),next=gachaClock(w,1,regenerate);
+ return "\n【端末の確定ガチャ記録】\n"+(g.enabled?"現在は"+clock.day+"日目・"+clock.phase+"。今回の行動終了後は"+next.day+"日目・"+next.phase+"。経過時間："+(timeStep(w,regenerate)/6)+"日。scene.date/timeをこの進行に合わせる。長期間の場合はNPCと世界の変化を自然に要約し、主人公の行動や意思は勝手に決めない。端末だけがガチャ抽選・チケット管理を行う。物語側で抽選、チケット付与、取得済み能力の消去・変更をしない。\n":"")+"以下の習得済み能力は既に使用可能。内容を保持し、プレイヤーが使うときに効果を反映する。\n"+JSON.stringify(g.skills.map(({name,detail,rarity})=>({name,detail,rarity})))+"\n";
 }
 function gachaPrompt(w,mode,wish,rarity){
  const known=[...cleanGacha(w.gacha).skills.map(s=>s.name),...playerCardData(w.info?.player).skills.map(s=>s.name)];

@@ -233,6 +233,7 @@ const escapedStory=result.story.trim().replace(/【あなた】/g,"［あなた�
 next.history+="\n\n【あなた】\n"+escapedAction+"\n\n【物語】\n"+escapedStory;
 const appraisalCount=appendAppraisals(base,next,result,action);
 next.dialogueMoods=cleanDialogueMoods([...(base.dialogueMoods||[]),{turn:countTurns(next.history),format:3,lines:matchDialogueMoods(escapedStory,result.dialogueMoods,storyNpcList(next))}],countTurns(next.history));
+recordTimeFlow(base,next,regenerate);
 const gachaReward=applyGachaClock(next,!regenerate);
 next.draft=regenerate?$("action").value:"";
 next.revisionNote=turn.protectedAssets?"前回は価格確認のみ。購入・支払い・装備変更は確定していない。確定済み資産を優先し、誤った取引描写を次回に引き継がない。":partialResult(result)?base.revisionNote||"前回の返答で一部の更新情報が不足した。直近の物語をもとに記録を再照合する。":"";

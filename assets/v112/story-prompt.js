@@ -83,7 +83,8 @@ ${w.title}
 
 【世界設定】
 ${w.setting}
-${gachaStoryContext(w)}
+${gachaStoryContext(w,regenerate)}
+${timeFlowContext(w,regenerate)}
 
 【長期記憶】
 ${w.memory}
