@@ -21,18 +21,19 @@ function manualAssetEdit(w,key,original,fields,remove=false){
   if(n===null)throw Error(isWallet?"所持金は0以上の整数を入力してください。":"数量は1以上の整数を入力してください。");
   if(rows.some((x,j)=>j!==oldIndex&&rpgKey(x[nameKey])===rpgKey(name)))throw Error("同じ名前の記録があります。既存の行を編集してください。");
  }
- const changedRow=isWallet?{currency:name,amount:n}:{name,qty:n,kind:trimField(fields.kind,40),detail:trimField(fields.detail,200)};
+ const changedRow=isWallet?{currency:name,amount:n}:{name,qty:n,kind:trimField(fields.kind,40),detail:trimField(fields.detail,200),bonus:gearBonuses(old?.bonus)};
  if(remove)rows.splice(oldIndex,1);else if(oldIndex>=0)rows[oldIndex]=changedRow;else rows.push(changedRow);
  if(rows.length>(isWallet?20:100))throw Error("登録上限に達しています。");
  let unequipped=[];
  if(!isWallet&&old){
-  const equipped=(state.equipment||[]).filter(e=>rpgKey(e.item)===rpgKey(old.name));
+  const equipped=(state.equipment||[]).filter(e=>gearFindItem(state.items||rows,e.item)?.name===old.name||rpgKey(e.item)===rpgKey(old.name));
   if(equipped.length){
-   if(remove||n<equipped.length){unequipped=equipped.map(e=>e.slot+"："+e.item);state.equipment=state.equipment.filter(e=>rpgKey(e.item)!==rpgKey(old.name));}
-   else if(name!==old.name)state.equipment=state.equipment.map(e=>rpgKey(e.item)===rpgKey(old.name)?{...e,item:name}:e);
+   if(remove||n<equipped.length){unequipped=equipped.map(e=>e.slot+"："+e.item);state.equipment=state.equipment.filter(e=>!equipped.includes(e));}
+   else if(name!==old.name)state.equipment=state.equipment.map(e=>equipped.includes(e)?{...e,item:name}:e);
   }
  }
  state[key]=rows;
+ if(!isWallet)state.gearManualAt=countTurns(w.history);
  return {state,unequipped};
 }
 function manualAssetSync(w){
@@ -88,3 +89,4 @@ function openManualAssetEditor(key,original=null){
 function manualAssetButton(label,key,original=null){
  const b=makeButton(label,"secondary",()=>openManualAssetEditor(key,original));b.type="button";b.disabled=busy||saving||storageBlocked;return b;
 }
+
