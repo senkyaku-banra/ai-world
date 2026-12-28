@@ -1,6 +1,6 @@
 // 主人公ステータス：保存済み文字列の読み取り・更新・カード描画。
 // 保存形式は従来の info.player (string) のまま。
-const PLAYER_STATUS_LABELS={name:"名前",age:"年齢",rank:"ランク",level:"レベル",job:"職業・役割",title:"称号",hp:"体力・HP",mp:"MP",exp:"経験値"};
+const PLAYER_STATUS_LABELS={name:"名前",age:"年齢",rank:"ランク",level:"レベル",job:"職業・役割",title:"称号",hp:"体力・HP",mp:"MP",exp:"経験値",str:"筋力",vit:"耐久力",agi:"敏捷性",int:"知力",dex:"器用さ",luk:"幸運"};
 function playerStatusKey(label){
  const key=label.toUpperCase().replace(/\.$/,"");
  if(/^(?:主人公(?:の)?名前|主人公名|主人公|名前|氏名)$/.test(key))return "name";
@@ -12,6 +12,7 @@ function playerStatusKey(label){
  if(/^(?:体力・HP|HP・体力|体力|HP)$/.test(key))return "hp";
  if(key==="MP")return "mp";
  if(/^(?:経験値|EXP|XP)$/.test(key))return "exp";
+ for(const [k,re] of Object.entries({str:/^(?:筋力|STR)$/,vit:/^(?:耐久力|VIT)$/,agi:/^(?:敏捷性|AGI)$/,int:/^(?:知力|INT)$/,dex:/^(?:器用さ|DEX)$/,luk:/^(?:幸運|LUK)$/}))if(re.test(key))return k;
  return "";
 }
 function playerStatusUncertain(value){
@@ -19,7 +20,7 @@ function playerStatusUncertain(value){
 }
 function playerStatusParts(raw){
  const source=str(raw).replace(/\r\n?/g,"\n").trim();
- const labels="主人公(?:の)?名前|主人公名|主人公|名前|氏名|年齢|能力・スキル|スキル・能力|固有スキル|特殊能力|特殊技能|習得スキル|保有スキル|スキル一覧|能力一覧|スキル|能力|技能|特技|冒険者ランク|所属ランク|現在のランク|ランク|等級|階級|RANK|現在のレベル|レベル|LV\\.?|LEVEL|職業・役割|職業|役割|クラス|ジョブ|称号|体力・HP|HP・体力|体力|HP|MP|経験値|EXP|XP|現在地|日時|日付|時刻|所持金|所持品|装備|種族|性別|状態|その他";
+ const labels="主人公(?:の)?名前|主人公名|主人公|名前|氏名|年齢|能力・スキル|スキル・能力|固有スキル|特殊能力|特殊技能|習得スキル|保有スキル|スキル一覧|能力一覧|スキル|能力|技能|特技|冒険者ランク|所属ランク|現在のランク|ランク|等級|階級|RANK|現在のレベル|レベル|LV\\.?|LEVEL|職業・役割|職業|役割|クラス|ジョブ|称号|体力・HP|HP・体力|体力|HP|MP|経験値|EXP|XP|筋力|STR|耐久力|VIT|敏捷性|AGI|知力|INT|器用さ|DEX|幸運|LUK|現在地|日時|日付|時刻|所持金|所持品|装備|種族|性別|状態|その他";
  const pattern=new RegExp("(?:^|[\\n、,，;；])[ \\t\\u3000]*(?:[-・*][ \\t\\u3000]*)?(?:\\*\\*)?("+labels+")(?:\\*\\*)?[ \\t\\u3000]*[:：][ \\t\\u3000]*(?:\\*\\*)?","gi");
  const matches=[...source.matchAll(pattern)];
  return {source,parts:matches.map((m,i)=>{
@@ -29,7 +30,7 @@ function playerStatusParts(raw){
 }
 function playerCardData(raw){
  const {parts}=playerStatusParts(raw);
- const result={name:"",age:"",rank:"",level:"",job:"",title:"",hp:"",mp:"",exp:"",skills:[]};
+ const result={name:"",age:"",rank:"",level:"",job:"",title:"",hp:"",mp:"",exp:"",str:"",vit:"",agi:"",int:"",dex:"",luk:"",skills:[]};
  const seen=new Set();
  const unknown=/^(?:不明|未設定|未確定|未判明|なし|無し|未習得|該当なし|ない|特になし|[―—ー-]+)$/;
  for(const {label,key,value} of parts){
@@ -78,10 +79,11 @@ function renderPlayerCards(w){
  const gacha=cleanGacha(w.gacha);
  for(const s of [...gacha.skills].reverse()){data.skills=data.skills.filter(v=>gachaKey(v.name)!==gachaKey(s.name));data.skills.unshift({name:s.name,detail:s.detail,kind:s.rarity+" ・ ガチャ",rarity:s.rarity});}
  panel.replaceChildren();
- const refresh=makeButton("↻ 主人公を更新（通信なし）","secondary",refreshLocalPlayer);refresh.disabled=busy||storageBlocked;panel.appendChild(refresh);
+ const refresh=makeButton("↻ 主人公を更新（通信なし）","secondary",refreshLocalPlayer);refresh.disabled=busy||storageBlocked;panel.appendChild(refresh);xpRender(w,panel);
  const el=(tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=value;return node;};
  const identity=el("div","player-card-identity");
  for(const [key,label] of Object.entries(PLAYER_STATUS_LABELS)){
+  if(xpEnabled(w)&&["level","exp"].includes(key))continue;
   const value=data[key]||(["name","age","rank","level"].includes(key)?"未確定":"");
   if(!value)continue;
   const field=el("div","player-card-field");
@@ -105,4 +107,5 @@ function renderPlayerCards(w){
  panel.appendChild(grid);
  if(raw){const details=el("details","player-card-original"),summary=el("summary","","詳細ステータス・元の記録");details.append(summary,el("div","player-card-raw",raw));panel.appendChild(details);}
 }
+
 
