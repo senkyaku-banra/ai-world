@@ -329,7 +329,7 @@ if(!w)return;
 const backup=clone(w);
 
 w.history="";
-w.gacha=resetGacha(w.gacha);w.timeFlow=resetTimeFlow(w.timeFlow);
+w.progression=cleanProgression(null,"");w.gacha=resetGacha(w.gacha);w.timeFlow=resetTimeFlow(w.timeFlow);
 w.memory="";
 w.draft="";
 w.info=emptyInfo();
@@ -347,4 +347,5 @@ showStory();
 renderInfo();
 status("物語を初期化しました。");
 }
+
 
