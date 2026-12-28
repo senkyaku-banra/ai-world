@@ -223,9 +223,11 @@ updateSocialContacts(next,result);
 next.info.npcs.forEach(assignNpcVoice);
 next.scene=mergeScene(base.scene,result.scene);
 if(turn.policy.priceInquiry)next.scene.inventory=base.scene.inventory;
-const rpgSkipped=applyRpg(base,next,result);
+const rpgSkipped=applyRpg(base,next,result,!turn.policy.priceInquiry&&/(?:装備|着用|身につけ|身に付け|外す|脱ぐ|持ち替え)/.test(action)&&!/(?:確認|鑑定|教えて|一覧|どう|おすすめ|？|\?)/.test(action));
 const walletMismatch=localWalletMismatch(next,result.story);
 applyExtras(base,next,result);
+// The local RPG values, not narrative-only snapshots, are authoritative.
+if(!turn.policy.priceInquiry&&["items","wallet","equipment"].some(k=>next.rpg[k]!==null))manualAssetSync(next);
 const xpResult=xpAward(base,next,result,!turn.policy.priceInquiry&&!turn.protectedAssets);
 next.choices=cleanChoices(result.choices);
 const postCount=appendSocialTurn(base,next,result);
@@ -243,7 +245,7 @@ next.lastActive=Date.now();
 next.undo=regenerate?w.undo: [...w.undo,{...snapshot(base),historyLength:base.history.length,action,setting:base.setting}].slice(-UNDO_LIMIT);
 if(!await replaceCurrent(w,next))throw new Error("保存容量が不足している可能性があります。\n今回の物語は確定していません。以前の記録と入力内容は保持されています。");
 syncGame(next);xpNotify(xpResult);
-status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(xpResult?.amount?" ／ EXP +"+xpResult.amount+(xpResult.count?" ／ Lv."+xpResult.level:""):"")+(gachaReward?" ／ ガチャチケット +"+gachaReward+"枚":"")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":"")+(newlyRegisteredPlans.length?" ／ 図鑑登録："+newlyRegisteredPlans.join("・"):"")+(rpgSkipped?" ／ 所持品等の不整合を検知：以前の記録を保持":"")+(walletMismatch?" ／ 所持金の記述と端末に差異あり：端末の「情報を更新（通信なし）」で確認してください。":"")+(turn.protectedAssets?" ／ 価格確認のみ：取引・資産変更を確定せず以前の記録を保持":""));
+status((partialResult(result)?"物語を保存しました。一部更新情報が不足したため既存記録を維持しました。":"記憶・図鑑・世界更新／自動セーブ完了！")+(xpResult?.amount?" ／ EXP +"+xpResult.amount+(xpResult.count?" ／ Lv."+xpResult.level:""):"")+(gachaReward?" ／ ガチャチケット +"+gachaReward+"枚":"")+(postCount?" SNS："+postCount+"件の新着投稿":next.info.npcs.length?" SNS投稿は今回はありません。":"")+(socialReplyCount?" ／ NPCから"+socialReplyCount+"件の返信":"")+(appraisalCount?" ／ 鑑定結果 "+appraisalCount+"件":"")+(newlyRegisteredPlans.length?" ／ 図鑑登録："+newlyRegisteredPlans.join("・"):"")+(rpgSkipped?" ／ 記録保護："+rpgSkipped:"")+(walletMismatch?" ／ 所持金の記述と端末に差異あり：端末の「情報を更新（通信なし）」で確認してください。":"")+(turn.protectedAssets?" ／ 価格確認のみ：取引・資産変更を確定せず以前の記録を保持":""));
 if(db.audio?.enabled)speakText(escapedStory,next.info.npcs[next.info.npcs.length-1]?.voiceGender||"neutral");
 if($("autoPortrait").checked){
 const candidates=autoPortraitCandidates(w,next,namedNpcUpdates,result.story);
@@ -258,5 +260,6 @@ busy=false;$("gameSetting").disabled=false;$("memory").disabled=false;$("action"
 refreshUsage();renderChoices();renderInfo();
 }
 }
+
 
 
