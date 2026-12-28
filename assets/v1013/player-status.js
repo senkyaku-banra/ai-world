@@ -81,14 +81,15 @@ function renderPlayerCards(w){
  panel.replaceChildren();
  const refresh=makeButton("↻ 主人公を更新（通信なし）","secondary",refreshLocalPlayer);refresh.disabled=busy||storageBlocked;panel.appendChild(refresh);xpRender(w,panel);
  const el=(tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=value;return node;};
- const identity=el("div","player-card-identity");
+ const identity=el("div","player-card-identity"),bonuses=gearTotal(w);
  for(const [key,label] of Object.entries(PLAYER_STATUS_LABELS)){
   if(xpEnabled(w)&&["level","exp"].includes(key))continue;
   const value=data[key]||(["name","age","rank","level"].includes(key)?"未確定":"");
   if(!value)continue;
   const field=el("div","player-card-field");
   field.dataset.statusKey=key;
-  field.append(el("span","player-card-label",label),el("strong","player-card-value",value));
+  field.append(el("span","player-card-label",label),el("strong","player-card-value",gearEffective(value,key,bonuses)||value));
+  if(bonuses[key])field.append(el("small","gear-bonus","基礎 "+value+" ／ 装備 "+(bonuses[key]>0?"+":"")+bonuses[key]));
   identity.appendChild(field);
  }
  panel.appendChild(identity);
@@ -107,5 +108,6 @@ function renderPlayerCards(w){
  panel.appendChild(grid);
  if(raw){const details=el("details","player-card-original"),summary=el("summary","","詳細ステータス・元の記録");details.append(summary,el("div","player-card-raw",raw));panel.appendChild(details);}
 }
+
 
 
