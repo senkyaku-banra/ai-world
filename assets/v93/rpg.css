@@ -11,3 +11,5 @@
 .asset-editor-delete{color:#ffb5bc!important}
 .asset-editor-error{color:#ffb5bc;margin:0;font-size:.9rem}
 .asset-editor-error:empty{display:none}
+
+.gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.gear-bonus{color:#b9e9ae;font-size:.85em}.asset-editor-form select{width:100%;min-height:44px;font-size:16px}.asset-editor-form [hidden]{display:none!important}.asset-editor-form input{min-height:44px}
