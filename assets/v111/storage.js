@@ -178,6 +178,7 @@ async function readSavedDb(){
 
 function cleanState(raw={},includeHistory=false,legacyHistory=str(raw?.history)){
 const state={
+progression:cleanProgression(raw?.progression,raw?.info?.player),
 memory:str(raw?.memory),info:normalizeInfo(raw?.info,legacyHistory),scene:cleanScene(raw?.scene),rpg:cleanRpg(raw?.rpg,raw?.scene),extras:cleanExtras(raw?.extras,includeHistory?countTurns(raw?.history):Infinity),choices:cleanChoices(raw?.choices),
 socialPosts:cleanSocialPosts(raw?.socialPosts,includeHistory?countTurns(raw?.history):Infinity),
 phone:cleanPhone(raw?.phone,includeHistory?countTurns(raw?.history):Infinity),
@@ -228,6 +229,8 @@ backgrounds:cleanBackgrounds(w.backgrounds),
 manualImages:cleanManualImages(w.manualImages),
 revisionNote:trimField(w.revisionNote,1600),
 lastActive:Number.isFinite(w.lastActive)?Math.max(0,w.lastActive):0,
+progression:cleanProgression(w.progression,w.info?.player),
+xpConfig:defaultXpConfig(w),
 gacha:cleanGacha(w.gacha),
 timeFlow:cleanTimeFlow(w.timeFlow),
 autonomous:w.autonomous===true
@@ -354,4 +357,5 @@ db.limit=old;
 
 refreshUsage();
 }
+
 
