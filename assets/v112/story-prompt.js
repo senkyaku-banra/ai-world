@@ -85,6 +85,7 @@ ${w.title}
 ${w.setting}
 ${gachaStoryContext(w,regenerate)}
 ${timeFlowContext(w,regenerate)}
+${xpStoryContext(w)}
 
 【長期記憶】
 ${w.memory}
@@ -169,6 +170,7 @@ Markdown、コードブロック、前置きは禁止。
 
 {
 "story":"今回の物語と会話",
+"xpEvents":[{"kind":"weak|normal|strong|boss|capture|training|quest|skill のいずれか","evidence":"今回storyの完了成果の連続原文"}],
 "appraisals":[{"target":"対象の正確な名前","kind":"人物・主人公・武器・装備・道具・魔物・生物・スキル・能力・場所・その他の分類から1種類","status":"success / partial / failed のいずれか","fields":[{"label":"世界観に適した項目名","value":"判明した具体的な値、または不明"}],"note":"必要なら制約・不明の理由、なければ空文字"}],
 "dialogueMoods":[{"line":1,"name":"会話した人物の正式名","speakerId":"登録済み人物の指定ID、未登録なら空文字","quote":"「storyのセリフ原文」","occurrence":1}],
 "memory":"更新後の長期記憶全文",
@@ -231,4 +233,5 @@ rpg初期化配列の要素形式：items=[{"name":"品名","qty":1,"kind":"種�
 JSONを途中で終了しない。
 `;
 }
+
 
