@@ -52,6 +52,7 @@ function localPlayerProposal(w){
  }
  const changes=[],edits=[],append=[],parsed=playerStatusParts(old);
  for(const [key,f] of fields){
+  if(xpEnabled(w)&&xpState(w).level&&["level","exp"].includes(key))continue;
   if(conflicts.has(key)||data[key]===f.value)continue;
   if(key==="name"&&data.name&&!playerStatusUncertain(data.name))continue;
   // Preserve unparsed multi-line content rather than deleting it.
@@ -125,3 +126,4 @@ async function refreshLocalNpcs(){
  const next=clone(w);next.info.npcs=npcs;next.draft=$("action").value;
  if(await replaceCurrent(w,next)){syncGame(next);status("キャラクター図鑑を更新しました。（AI通信なし）");}
 }
+
