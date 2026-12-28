@@ -242,6 +242,7 @@ $("editorTitle").textContent=w?"作品を編集":"新しい作品";
 $("titleInput").value=w?.title||"";
 $("description").value=w?.description||"";
 $("settingInput").value=w?.setting||"";
+xpEditorLoad(w);
 $("editorGachaEnabled").checked=!!w?.gacha?.enabled;
 $("editorGachaUr").checked=!!w?.gacha?.urOnly;
 $("imageInput").value="";
@@ -337,12 +338,14 @@ return;
 
 const old=db.works.find(w=>w.id===editingId);
 
+let xpConfig;try{xpConfig=xpEditorRead();}catch(e){status(e.message);return;}
 const work=normalizeWork({
 ...old,
 id:old?.id||uid(),
 title,
 description:$("description").value,
 setting:$("settingInput").value,
+xpConfig,
 gacha:configureGacha(old?.gacha,$("editorGachaEnabled").checked,$("editorGachaUr").checked,old?.history,old?.timeFlow),
 plannedNpcs:editorPlanDraft,
 manualImages:editorManualDraft,
@@ -377,6 +380,7 @@ db.works.push({
 id:uid(),
 title:w.title+"（コピー）",
 history:"",
+progression:cleanProgression(null,""),
 gacha:resetGacha(w.gacha),
 timeFlow:resetTimeFlow(w.timeFlow),
 memory:"",
@@ -433,4 +437,5 @@ renderInfo();
 refreshUsage();
 status("");
 }
+
 
