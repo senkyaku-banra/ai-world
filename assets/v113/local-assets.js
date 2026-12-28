@@ -95,7 +95,7 @@ function localAssetProposal(w){
  if(!latest||str(latest.action).startsWith("店舗取引（確定）："))return {rpg,changes};
  const body=str(latest.story).normalize("NFKC");
  // Only the latest completed turn. No replay of past changes or speculative transactions.
- const wallet=localWalletStatement(body,w),items=localItemStatement(body),equipment=localEquipmentStatement(body);
+ const wallet=localWalletStatement(body,w),manualCurrent=rpg.gearManualAt===countTurns(w.history),items=manualCurrent?null:localItemStatement(body),equipment=manualCurrent?null:localEquipmentStatement(body);
  if(wallet!==null){
   const map=new Map((rpg.wallet||[]).map(x=>[rpgKey(x.currency),{...x}]));
   const before=rpg.wallet;
@@ -110,22 +110,23 @@ function localAssetProposal(w){
  if(items!==null){
   const map=new Map((priorItems||[]).map(x=>[rpgKey(x.name),{...x}]));
   if(!items.length)map.clear();
-  for(const x of items){const k=rpgKey(x.name),old=map.get(k);if(x.qty===0)map.delete(k);else map.set(k,{name:old?.name||x.name,qty:x.qty,kind:old?.kind||"",detail:old?.detail||""});}
+  for(const x of items){const matched=gearFindItem([...map.values()],x.name),k=rpgKey(matched?.name||x.name),old=map.get(k);if(x.qty===0)map.delete(k);else map.set(k,{name:old?.name||x.name,qty:x.qty,kind:old?.kind||"",detail:old?.detail||"",bonus:gearBonuses(old?.bonus)});}
   if(map.size<=100)nextItems=[...map.values()];
  }
  if(equipment!==null){
   const map=new Map((priorEquip||[]).map(x=>[rpgKey(x.slot),{...x}]));
   if(!equipment.length)map.clear();
-  for(const x of equipment){const k=rpgKey(x.slot);if(!x.item)map.delete(k);else map.set(k,{slot:map.get(k)?.slot||x.slot,item:x.item});}
+  for(const x of equipment){const slot=gearResolveSlot(gearSlots(rpg.gearSlots,[...map.values()]),x.slot),k=rpgKey(slot);if(!x.item)map.delete(k);else map.set(k,{slot:map.get(k)?.slot||slot,item:gearFindItem(nextItems,x.item)?.name||x.item});}
   if(map.size<=30)nextEquip=[...map.values()];
  }
  // Never correct the bag or gear into a contradictory state.
  const counts=new Map();
  for(const x of nextEquip||[]){const k=rpgKey(x.item);counts.set(k,(counts.get(k)||0)+1);}
- const consistent=counts.size===0||nextItems!==null&&[...counts].every(([k,n])=>nextItems.some(x=>rpgKey(x.name)===k&&x.qty>=n));
+ const consistent=counts.size===0||nextItems!==null&&gearConsistent(nextItems,nextEquip);
  if(consistent){
   for(const [key,label,before,after] of [["items","所持品",priorItems,nextItems],["equipment","装備",priorEquip,nextEquip]])if(JSON.stringify(before)!==JSON.stringify(after)){rpg[key]=after;changes.push({label,before:localAssetDisplay(key,before),after:localAssetDisplay(key,after)});}
  }
+ rpg.gearSlots=gearSlots(rpg.gearSlots,rpg.equipment);
  return {rpg,changes};
 }
 function localAssetDisplay(key,rows){
@@ -151,3 +152,4 @@ async function refreshLocalAssets(){
  next.revisionNote=("端末でユーザーが所持品・装備・所持金の照合結果を確認して更新。現在のrpg確定値を過去の物語より優先する。 "+ str(next.revisionNote)).slice(0,1600);
  if(await replaceCurrent(w,next)){syncGame(next);status("所持品・装備・所持金の記録を更新しました！（AI通信なし）");}
 }
+
