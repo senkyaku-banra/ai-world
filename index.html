@@ -4,17 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI WORLD｜個人ワールド Ver.12.2</title>
+<title>AI WORLD｜個人ワールド Ver.12.3</title>
 <link rel="stylesheet" href="assets/v9/style.css?v=1220">
 <link rel="stylesheet" href="assets/app/player-status.css?v=1140">
 <link rel="stylesheet" href="assets/v93/rpg.css?v=1180">
 <link rel="stylesheet" href="assets/v121/gacha.css?v=1210">
+<link rel="stylesheet" href="assets/v123/progression.css?v=1230">
 <style>.storage-health-notice{margin:.4rem 0;padding:.6rem .75rem;border:1px solid #d3a05b;border-radius:.65rem;background:#352b24;color:#ffdfb0;font-size:var(--small-font,.9rem);line-height:1.45}.storage-health-notice[hidden]{display:none}body.playing #storageHealthHome{display:none}</style>
 </head>
 <body>
 <main>
+<div id="xpNotice" class="xp-notice" role="status" aria-live="polite" hidden></div>
 
-<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.12.2</p></header>
+<header id="appHeader"><h1>AI WORLD</h1><p class="subtitle">個人ワールド · Ver.12.3</p></header>
 <p id="storageHealthHome" class="storage-health-notice" role="status" aria-live="polite" hidden></p><div id="globalStatusAnchor"><p id="status" role="status" aria-live="polite"></p></div>
 
 <div id="homeSettingsAnchor">
@@ -69,6 +71,7 @@
 <textarea id="description" rows="2"></textarea>
 <label>世界観・ゲーム設定</label>
 <textarea id="settingInput" rows="10"></textarea>
+<details><summary>経験値・進化設定</summary><label><input type="checkbox" id="editorXpEnabled"> この作品で経験値機能を使用</label><label for="editorXpMultiplier">経験値倍率（0.1〜100）</label><input id="editorXpMultiplier" type="number" min="0.1" max="100" step="0.1"><label for="editorXpEvolution">進化条件（レベル｜種族名｜必要スキル・任意）</label><textarea id="editorXpEvolution" rows="5" placeholder="10｜ホブゴブリン&#10;25｜ゴブリンロード"></textarea><button type="button" class="secondary" onclick="xpPreset()">魔物転生プリセット（3倍）</button><p class="small">作品ごとに保存。進化は候補通知のみで、本人の選択が必要です。</p></details>
 <details><summary>スキルガチャ設定</summary><label><input type="checkbox" id="editorGachaEnabled"> この作品でスキルガチャを使う</label><label><input type="checkbox" id="editorGachaUr"> UR確定モード</label><p class="small">初回1枚、物語が朝→昼→夜→翌朝と進むたびに1枚。ランダム・願望ガチャは各1枚消費。</p></details>
 <details><summary>登場予定キャラクター・画像登録</summary><div id="editorPlans"></div></details>
 <details id="editorRegisteredImageSection" class="hidden"><summary>図鑑登録済みキャラクターの画像</summary><div id="editorRegisteredImages"></div></details>
@@ -182,23 +185,25 @@
 <script src="assets/v112/extras.js?v=1220"></script>
 <script src="assets/v122/time-flow.js?v=1220"></script>
 <script src="assets/v121/skill-gacha.js?v=1220"></script>
-<script src="assets/v111/storage.js?v=1220"></script>
-<script src="assets/v110/navigation.js?v=1220"></script>
+<script src="assets/v123/progression.js?v=1230"></script>
+<script src="assets/v111/storage.js?v=1230"></script>
+<script src="assets/v110/navigation.js?v=1230"></script>
 <script src="assets/v95/story-view.js?v=1220"></script>
 <script src="assets/v110/social-view.js?v=1140"></script>
-<script src="assets/v110/local-refresh.js?v=1200"></script>
-<script src="assets/v1013/player-status.js?v=1210"></script>
-<script src="assets/v110/device.js?v=1220"></script>
+<script src="assets/v110/local-refresh.js?v=1230"></script>
+<script src="assets/v1013/player-status.js?v=1230"></script>
+<script src="assets/v110/device.js?v=1230"></script>
 <script src="assets/v110/characters.js?v=1200"></script>
 <script src="assets/v102/world-engine.js?v=1140"></script>
-<script src="assets/v112/story-prompt.js?v=1220"></script>
-<script src="assets/v117/story-engine.js?v=1220"></script>
+<script src="assets/v112/story-prompt.js?v=1230"></script>
+<script src="assets/v117/story-engine.js?v=1230"></script>
 <script src="assets/v110/images.js?v=1200"></script>
 <script src="assets/v94/editor-images.js?v=1200"></script>
 <script src="assets/v111/storage-health.js?v=1140"></script>
 <script src="assets/v110/startup.js?v=1140"></script>
 </body>
 </html>
+
 
 
 
